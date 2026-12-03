@@ -1630,6 +1630,11 @@ def analyze(module: ir.Module, src: bytes, rules: list[Rule],
 
 # ---------- 글자 단위 이스케이프 루프 (손수 쓴 인코더) ----------
 
+_BACKSLASH = chr(92)
+#: 16진 탈출 한 글자(역슬래시 + 16진 두 자리). 치환값에서 이것을 걷어낸 나머지를 본다.
+_HEX_ESCAPE = re.compile(re.escape(_BACKSLASH) + "[0-9A-Fa-f]{2}")
+
+
 def _char_of(node: ir.Node, ctx: Ctx) -> str | None:
     """case 라벨의 글자. 탈출 표기(역슬래시·유니코드·NUL)는 풀어서 준다."""
     text = ctx.src[node.loc.start_byte:node.loc.end_byte].decode("utf-8", "ignore").strip()
@@ -1645,14 +1650,62 @@ def _char_of(node: ir.Node, ctx: Ctx) -> str | None:
     return ch if len(ch) == 1 else None
 
 
+def _const_text(node: ir.Node, ctx: Ctx) -> str | None:
+    """문자열·문자 리터럴 하나의 값. 이어붙이기·보간처럼 값을 확정할 수 없으면 None."""
+    text = ctx.src[node.loc.start_byte:node.loc.end_byte].decode("utf-8", "ignore").strip()
+    if text.startswith('@"') and text.endswith('"') and len(text) >= 3:
+        return text[2:-1].replace('""', '"')            # C# 축자 문자열: 역슬래시가 그대로다
+    if len(text) >= 2 and text[0] == '"' and text[-1] == '"':
+        body = text[1:-1]
+        if '"' in body.replace(_BACKSLASH + '"', ""):
+            return None                                  # 리터럴 하나가 아니다("a" + "b")
+        try:
+            return body.encode("ascii").decode("unicode_escape")
+        except (UnicodeError, ValueError):
+            return None
+    return _char_of(node, ctx)
+
+
+def _iter_deep(node):
+    """문과 식을 가리지 않고 하위 노드를 전부 훑는다(중첩 if·루프·블록 포함)."""
+    stack = [node]
+    while stack:
+        n = stack.pop()
+        if not isinstance(n, ir.Node):
+            continue
+        yield n
+        for attr in ("body", "then", "orelse", "children", "args"):
+            stack.extend(getattr(n, attr, None) or [])
+        for attr in ("test", "value", "target", "callee", "obj", "index"):
+            if (c := getattr(n, attr, None)) is not None:
+                stack.append(c)
+
+
+def _touches(stmt: ir.Node, builder: str) -> bool:
+    """이 문 어딘가에서 빌더를 건드리는가 — 메서드 호출의 수신자이거나 대입의 대상."""
+    for n in _iter_deep(stmt):
+        if isinstance(n, ir.Call) and (path_of(n.callee) or "").rpartition(".")[0] == builder:
+            return True
+        if isinstance(n, ir.Assign) and path_of(n.target) == builder:
+            return True
+    return False
+
+
 def _escape_switch(node: ir.Node, scrutinee: str, ctx: Ctx) -> tuple[str, set[str]] | None:
     """switch 가 "특수문자는 상수로 치환, 나머지만 원문 그대로" 인 인코더인가.
 
     맞으면 (빌더 경로, 치환되는 문자들). switch 는 정규화 뒤 If 사슬이고, case 마다
     then = [라벨 패턴, 본문…, break], default 는 라벨 패턴이 없는 마지막 If 다.
-    빌더에 붙는 것은 상수이거나, default 에서만 스크루티니(원문 글자)여야 한다 —
-    case 가 원문을 그대로 붙이면 그 문자는 치환되지 않은 것이므로 인코더가 아니다.
+
+    느슨하면 오염을 잘못 지우므로 하나라도 어긋나면 인식을 포기한다:
+    - 빌더에 붙는 것은 값이 확정되는 리터럴이거나, default 에서만 스크루티니(원문 글자).
+      case 가 원문을 그대로 붙이면 그 문자는 치환되지 않은 것이다.
+    - 치환값에서 16진 탈출(역슬래시 + 두 자리)을 걷어낸 나머지에 규칙의 필수 문자가
+      남으면 탈출이 아니다 — `case '*': Append("*")` 는 상수지만 아무것도 막지 않고,
+      역슬래시를 앞에 붙이는 것(역슬래시 + 괄호)도 문자를 그대로 남긴다.
+    - case 본문에 호출 말고 다른 문(중첩 if 등)이 있으면 무엇이 붙는지 보장할 수 없다.
     """
+    need = set(ctx.rule.charwise_escapes)
     labels: set[str] = set()
     builder: str | None = None
     while isinstance(node, ir.If):
@@ -1668,8 +1721,11 @@ def _escape_switch(node: ir.Node, scrutinee: str, ctx: Ctx) -> tuple[str, set[st
                 return None
             builder = recv
             for a in s.args:
-                raw = is_default and isinstance(a, ir.Ident) and a.name == scrutinee
-                if not (raw or _is_const(a)):
+                if is_default and isinstance(a, ir.Ident) and a.name == scrutinee:
+                    continue
+                if not _is_const(a) or (text := _const_text(a, ctx)) is None:
+                    return None
+                if need & set(_HEX_ESCAPE.sub("", text)):
                     return None
         for p in pats:
             if (ch := _char_of(p, ctx)) is None:
@@ -1686,8 +1742,9 @@ def _escape_switch(node: ir.Node, scrutinee: str, ctx: Ctx) -> tuple[str, set[st
 def _charwise_escaped(loop: ir.Loop, ctx: Ctx) -> set[str]:
     """이 루프가 규칙의 필수 문자를 전부 치환하는 인코더로 채우는 빌더들.
 
-    루프 본문에서 `c` 를 switch 하는 자리(맨 Ident 뒤의 If 사슬)를 찾고, 그 switch 밖에서
-    같은 빌더를 건드리는 호출이 없어야 한다(있으면 원문이 다른 길로 들어갈 수 있다).
+    루프 본문에서 `c` 를 switch 하는 자리(맨 Ident 뒤의 If 사슬)를 찾는다. 그 switch 밖의
+    어떤 문도 — 중첩된 if·루프 안까지 — 같은 빌더를 건드리거나 다시 대입해서는 안 된다.
+    있으면 원문이 다른 길로 들어갈 수 있으므로 인식을 포기한다.
     노드와 규칙에만 의존하므로 노드에 규칙별로 메모한다.
     # ponytail: C# 의 switch 정규화 형태(라벨이 *pattern Opaque)에 맞춘 인식이다.
     # 다른 언어는 case 라벨의 IR 모양이 달라 걸리지 않는다 — 필요해지면 그 모양을 더한다.
@@ -1708,8 +1765,7 @@ def _charwise_escaped(loop: ir.Loop, ctx: Ctx) -> set[str]:
         if hit is None:
             continue
         builder, labels = hit
-        outside = (c for j, st in enumerate(body) if j != i + 1 for c in _iter_calls(st))
-        if any((path_of(c.callee) or "").rpartition(".")[0] == builder for c in outside):
+        if any(_touches(st, builder) for j, st in enumerate(body) if j != i + 1):
             continue
         if set(need) <= labels:
             out.add(builder)

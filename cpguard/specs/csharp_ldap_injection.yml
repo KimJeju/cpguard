@@ -213,26 +213,24 @@ sources:
   property:
   - StandardOutput
   - StandardError
+# 필터 문맥의 싱크만. DN·경로 문맥(DirectoryEntry · FindByIdentity · SearchRoot …)은
+# csharp.ldap-dn-injection 으로 나눴다 — 아래 charwise_escapes(필터용 탈출)가 DN 주입까지
+# 씻지 않게. SearchRequest 는 DN 과 필터를 둘 다 받아 양쪽에 둔다.
 sinks:
 - pattern: call
   callee:
   - DirectorySearcher
   - FindAll
   - FindOne
-  - DirectoryEntry
   - DirectorySearcher.FindAll
   - DirectorySearcher.FindOne
-  - LdapConnection
   - SearchRequest
   - LdapConnection.SendRequest
   - SendRequest
   - PrincipalSearcher
   - PrincipalSearcher.FindAll
-  - FindByIdentity
-  - UserPrincipal.FindByIdentity
   - SearchFilter
   - Ldap.Search
-  - DirectorySearcher.SearchRoot
 # 손수 쓴 LDAP 이스케이퍼(글자 단위 루프 + switch)가 정제로 인정되려면 치환해야 하는 문자.
 # RFC 4515 의 필터 특수문자: 역슬래시 * ( ) NUL. 하나라도 빠지면 정제가 아니다.
 charwise_escapes:

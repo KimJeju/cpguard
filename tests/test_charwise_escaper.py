@@ -58,6 +58,29 @@ CASES = [
     ("case-appends-raw", "csharp.ldap-injection", "취약", _switch(_RAW_CASE), _LDAP),
     ("plain-copy-no-switch", "csharp.ldap-injection", "취약", "sb.Append(c);", _LDAP),
     ("ldap-escaper-is-not-sql-sanitizer", "csharp.sqli", "취약", _switch(_FULL), _SQL),
+    # 아래 넷은 "인식이 느슨하면 오염을 잘못 지운다"는 보안 리뷰 지적의 재현이다.
+    # 원문이 switch 밖의 중첩 문으로 빌더에 들어간다 — 얕게만 훑으면 못 본다.
+    ("raw-append-in-nested-if", "csharp.ldap-injection", "취약",
+     "if (i == 0) { sb.Append(c); } " + _switch(_FULL), _LDAP),
+    # 루프 안에서 빌더가 오염값으로 다시 만들어진다.
+    ("builder-reassigned-in-loop", "csharp.ldap-injection", "취약",
+     "sb = new StringBuilder(x); " + _switch(_FULL), _LDAP),
+    # 치환값이 그 문자 자신이다 — 상수이긴 하지만 아무것도 탈출시키지 않는다.
+    ("identity-replacement", "csharp.ldap-injection", "취약",
+     _switch(_FULL.replace(_case("*", "2a"), "case " + _Q + "*" + _Q + ": sb.Append(" + _D + "*" + _D + "); break; ")), _LDAP),
+    # 역슬래시를 앞에 붙이는 것은 LDAP 탈출이 아니다(RFC 4515 는 16진 두 자리) — 괄호가 그대로 남는다.
+    ("backslash-prefix-is-not-hex-escape", "csharp.ldap-injection", "취약",
+     _switch(_FULL.replace(_case("(", "28"), "case " + _Q + "(" + _Q + ": sb.Append(@" + _D + _BS + "(" + _D + "); break; ")), _LDAP),
+]
+
+
+# 필터용 인코더는 필터 싱크에서만 정제다. 같은 값이 DN·경로 싱크(DirectoryEntry)로 가면
+# DN 규칙이 그대로 잡아야 한다 — 탈출해야 하는 문자가 다르기 때문이다(RFC 4514 대 4515).
+_DN = ('\n}\nstring v = sb.ToString();'
+       ' var e = new DirectoryEntry("LDAP://CN=" + v + ",DC=corp");\n} }\n')
+CASES += [
+    ("filter-escaper-does-not-clean-dn-sink", "csharp.ldap-dn-injection", "취약", _switch(_FULL), _DN),
+    ("dn-sink-is-not-a-filter-finding", "csharp.ldap-injection", "안전", _switch(_FULL), _DN),
 ]
 
 

@@ -170,6 +170,8 @@ VULN_EXAMPLE = {
 #: 접미 매칭으로는 조치 유형이 안 잡히는 규칙. 여기 없으면 일반 문구로 떨어지므로
 #: tests/test_remediation_map.py 가 미매핑 규칙을 실패로 잡는다.
 _EXPLICIT_KEY = {
+    # DN·경로 문맥의 LDAP 주입 — 필터 문맥과 규칙은 나눴지만(탈출 문자가 다르다) 조치 권고는 같다.
+    "csharp.ldap-dn-injection": "ldap-injection",
     "sca.vulnerable-dependency": "dependency",
     "infra.ado-connection": "hardcoded-connection",
     "infra.jdbc-connection": "hardcoded-connection",

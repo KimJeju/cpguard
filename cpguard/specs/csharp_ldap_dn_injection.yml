@@ -1,0 +1,268 @@
+id: csharp.ldap-dn-injection
+message: 사용자 입력이 LDAP 경로·DN 으로 흘러 들어갑니다 (LDAP DN 주입).
+severity: high
+cwe: CWE-90
+owasp: A03:2021-Injection
+languages:
+- csharp
+sources:
+- pattern: member
+  object: Request
+  property:
+  - Query
+  - QueryString
+  - Form
+  - Headers
+  - Cookies
+  - Body
+  - Params
+  - Path
+  - RawUrl
+  - Url
+  - UserAgent
+  - ServerVariables
+  - InputStream
+  - RouteValues
+  - Files
+  - UrlReferrer
+  - UserHostAddress
+  - PathInfo
+  - RequestUri
+  - Content
+  - ContentType
+- pattern: member
+  object: request
+  property:
+  - Query
+  - QueryString
+  - Form
+  - Headers
+  - Cookies
+  - Body
+  - Params
+  - Path
+  - RawUrl
+  - Url
+  - UserAgent
+  - ServerVariables
+  - InputStream
+  - RouteValues
+  - Files
+  - UrlReferrer
+  - UserHostAddress
+  - PathInfo
+  - RequestUri
+  - Content
+- pattern: member
+  object: req
+  property:
+  - Query
+  - QueryString
+  - Form
+  - Headers
+  - Cookies
+  - Body
+  - Params
+  - Path
+  - RawUrl
+  - Url
+  - UserAgent
+  - ServerVariables
+  - InputStream
+  - RouteValues
+  - Files
+  - UrlReferrer
+  - UserHostAddress
+  - PathInfo
+  - RequestUri
+  - Content
+- pattern: member
+  object: HttpContext.Request
+  property:
+  - Query
+  - QueryString
+  - Form
+  - Headers
+  - Cookies
+  - Body
+  - Params
+  - Path
+  - RawUrl
+  - Url
+  - UserAgent
+  - ServerVariables
+  - InputStream
+  - RouteValues
+  - Files
+  - UrlReferrer
+  - UserHostAddress
+  - PathInfo
+  - RequestUri
+  - Content
+- pattern: member
+  object: context.Request
+  property:
+  - Query
+  - QueryString
+  - Form
+  - Headers
+  - Cookies
+  - Body
+  - Params
+  - Path
+  - RawUrl
+  - Url
+  - UserAgent
+  - ServerVariables
+  - InputStream
+  - RouteValues
+  - Files
+  - UrlReferrer
+  - UserHostAddress
+  - PathInfo
+  - RequestUri
+  - Content
+- pattern: member
+  object: Context.Request
+  property:
+  - Query
+  - QueryString
+  - Form
+  - Headers
+  - Cookies
+  - Body
+  - Params
+  - Path
+  - RawUrl
+  - Url
+  - UserAgent
+  - ServerVariables
+  - InputStream
+  - RouteValues
+  - Files
+  - UrlReferrer
+  - UserHostAddress
+  - PathInfo
+  - RequestUri
+  - Content
+- pattern: member
+  object: httpContext.Request
+  property:
+  - Query
+  - QueryString
+  - Form
+  - Headers
+  - Cookies
+  - Body
+  - Params
+  - Path
+  - RawUrl
+  - Url
+  - UserAgent
+  - ServerVariables
+  - InputStream
+  - RouteValues
+  - Files
+  - UrlReferrer
+  - UserHostAddress
+  - PathInfo
+  - RequestUri
+  - Content
+- pattern: member
+  object: ctx.Request
+  property:
+  - Query
+  - QueryString
+  - Form
+  - Headers
+  - Cookies
+  - Body
+  - Params
+  - Path
+  - RawUrl
+  - Url
+  - UserAgent
+  - ServerVariables
+  - InputStream
+  - RouteValues
+  - Files
+  - UrlReferrer
+  - UserHostAddress
+  - PathInfo
+  - RequestUri
+  - Content
+- pattern: name
+  name:
+  - Environment.GetCommandLineArgs
+  - Environment.GetEnvironmentVariable
+  - Console.ReadLine
+  - Console.In.ReadLine
+  - HttpContext.Current.Request
+  # 콘솔 앱 진입점의 명령행 인자 Main(string[] args). args[i] 는 경로가 'args.i' 라
+  # startswith('args.') 로 잡힌다. 외부 입력이므로 소스로 본다.
+  - args
+- pattern: annotation
+  name:
+  - FromQuery
+  - FromBody
+  - FromRoute
+  - FromForm
+  - FromHeader
+- pattern: member
+  object: process
+  property:
+  - StandardOutput
+  - StandardError
+# DN·경로 문맥의 싱크. 필터 문맥(csharp.ldap-injection)과 규칙을 나눈 이유: 탈출해야 하는
+# 문자가 다르다(DN 은 RFC 4514 — 쉼표·더하기·따옴표·꺾쇠·세미콜론·등호, 필터는 RFC 4515).
+# 필터용 손수 인코더(charwise_escapes)를 여기서도 정제로 보면 DN 주입을 놓친다 —
+# 그래서 이 규칙에는 charwise_escapes 를 두지 않는다.
+sinks:
+- pattern: call
+  callee:
+  - DirectoryEntry
+  - DirectorySearcher.SearchRoot
+  - LdapConnection
+  - FindByIdentity
+  - UserPrincipal.FindByIdentity
+  - SearchRequest
+sanitizers:
+- callee:
+  - HtmlEncode
+  - HttpUtility.HtmlEncode
+  - HttpUtility.UrlEncode
+  - UrlEncode
+  - AntiXss
+  - AntiXssEncoder
+  - Encoder.HtmlEncode
+  - HtmlEncoder.Default.Encode
+  - JavaScriptEncoder.Default.Encode
+  - int.Parse
+  - Int32.Parse
+  - long.Parse
+  - Int64.Parse
+  - TryParse
+  - int.TryParse
+  - Regex.IsMatch
+  - IsMatch
+  - SqlParameter
+  - AddWithValue
+  - Parameters.Add
+  - Path.GetFileName
+  - GetFileName
+  - Path.GetFullPath
+  - GetFullPath
+  - Uri.EscapeDataString
+  - EscapeDataString
+  - Sanitize
+  - WebUtility.HtmlEncode
+  - WebUtility.UrlEncode
+  - SecurityElement.Escape
+  - Html.Encode
+validators:
+- token: Contains
+- token: IsMatch
+- token: StartsWith
+- token: EndsWith
+- token: TryParse
+- token: Equals
