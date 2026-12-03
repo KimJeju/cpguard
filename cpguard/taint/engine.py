@@ -1425,8 +1425,8 @@ def _run_loop(node: ir.Loop, env: dict[str, Trace], ctx: Ctx) -> dict[str, Trace
         # do-while · while(true) · for(;;) — 본문이 최소 한 번은 돌므로 "0회 실행"
         # 경로(루프 전 상태)는 없다. 그 상태를 합류시키면 본문이 검증해 지운 오염이
         # 루프 전 값으로 되살아난다(SARD C# 의 루프로 감싼 안전 변형이 전부 오탐).
-        return after
-    return _merge(cur, after)
+        return _drop_escaped(after, node, env, ctx)
+    return _drop_escaped(_merge(cur, after), node, env, ctx)
 
 
 def _const_true(test: ir.Node | None) -> bool:
@@ -1626,3 +1626,102 @@ def analyze(module: ir.Module, src: bytes, rules: list[Rule],
         _run(module.body, {}, Ctx(rule=rule, src=src, out=out, summaries=summaries,
                                   file=module.loc.file))
     return out
+
+
+# ---------- 글자 단위 이스케이프 루프 (손수 쓴 인코더) ----------
+
+def _char_of(node: ir.Node, ctx: Ctx) -> str | None:
+    """case 라벨의 글자. 탈출 표기(역슬래시·유니코드·NUL)는 풀어서 준다."""
+    text = ctx.src[node.loc.start_byte:node.loc.end_byte].decode("utf-8", "ignore").strip()
+    if len(text) < 3 or text[0] != "'" or text[-1] != "'":
+        return None
+    body = text[1:-1]
+    if len(body) == 1:
+        return body
+    try:
+        ch = body.encode("ascii").decode("unicode_escape")
+    except (UnicodeError, ValueError):
+        return None
+    return ch if len(ch) == 1 else None
+
+
+def _escape_switch(node: ir.Node, scrutinee: str, ctx: Ctx) -> tuple[str, set[str]] | None:
+    """switch 가 "특수문자는 상수로 치환, 나머지만 원문 그대로" 인 인코더인가.
+
+    맞으면 (빌더 경로, 치환되는 문자들). switch 는 정규화 뒤 If 사슬이고, case 마다
+    then = [라벨 패턴, 본문…, break], default 는 라벨 패턴이 없는 마지막 If 다.
+    빌더에 붙는 것은 상수이거나, default 에서만 스크루티니(원문 글자)여야 한다 —
+    case 가 원문을 그대로 붙이면 그 문자는 치환되지 않은 것이므로 인코더가 아니다.
+    """
+    labels: set[str] = set()
+    builder: str | None = None
+    while isinstance(node, ir.If):
+        pats = [s for s in node.then if isinstance(s, ir.Opaque) and s.kind.endswith("pattern")]
+        is_default = not pats
+        for s in node.then:
+            if s in pats or (isinstance(s, ir.Opaque) and s.kind == "break_statement"):
+                continue
+            if not isinstance(s, ir.Call):
+                return None
+            recv, _, meth = (path_of(s.callee) or "").rpartition(".")
+            if not recv or meth not in _MUTATORS or (builder is not None and recv != builder):
+                return None
+            builder = recv
+            for a in s.args:
+                raw = is_default and isinstance(a, ir.Ident) and a.name == scrutinee
+                if not (raw or _is_const(a)):
+                    return None
+        for p in pats:
+            if (ch := _char_of(p, ctx)) is None:
+                return None
+            labels.add(ch)
+        if not node.orelse:
+            break
+        if len(node.orelse) != 1:
+            return None
+        node = node.orelse[0]
+    return (builder, labels) if builder is not None else None
+
+
+def _charwise_escaped(loop: ir.Loop, ctx: Ctx) -> set[str]:
+    """이 루프가 규칙의 필수 문자를 전부 치환하는 인코더로 채우는 빌더들.
+
+    루프 본문에서 `c` 를 switch 하는 자리(맨 Ident 뒤의 If 사슬)를 찾고, 그 switch 밖에서
+    같은 빌더를 건드리는 호출이 없어야 한다(있으면 원문이 다른 길로 들어갈 수 있다).
+    노드와 규칙에만 의존하므로 노드에 규칙별로 메모한다.
+    # ponytail: C# 의 switch 정규화 형태(라벨이 *pattern Opaque)에 맞춘 인식이다.
+    # 다른 언어는 case 라벨의 IR 모양이 달라 걸리지 않는다 — 필요해지면 그 모양을 더한다.
+    """
+    need = ctx.rule.charwise_escapes
+    if not need:
+        return set()
+    memo = loop.__dict__.setdefault("_charwise_escaped", {})
+    if ctx.rule.id in memo:
+        return memo[ctx.rule.id]
+    out: set[str] = set()
+    body = loop.body
+    for i in range(len(body) - 1):
+        s, sw = body[i], body[i + 1]
+        if not (isinstance(s, ir.Ident) and isinstance(sw, ir.If)):
+            continue
+        hit = _escape_switch(sw, s.name, ctx)
+        if hit is None:
+            continue
+        builder, labels = hit
+        outside = (c for j, st in enumerate(body) if j != i + 1 for c in _iter_calls(st))
+        if any((path_of(c.callee) or "").rpartition(".")[0] == builder for c in outside):
+            continue
+        if set(need) <= labels:
+            out.add(builder)
+    memo[ctx.rule.id] = out
+    return out
+
+
+def _drop_escaped(result: dict[str, Trace], loop: ir.Loop, before: dict[str, Trace],
+                  ctx: Ctx) -> dict[str, Trace]:
+    """인코더 루프가 채운 빌더는 오염이 아니다 — 루프 전부터 오염이던 빌더는 그대로 둔다."""
+    esc = {b for b in _charwise_escaped(loop, ctx) if b not in before}
+    if not esc:
+        return result
+    return {k: v for k, v in result.items()
+            if not any(k == b or k.startswith(b + ".") for b in esc)}

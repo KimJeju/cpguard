@@ -80,6 +80,10 @@ class Rule:
     # FILTER_VALIDATE_INT 면 막는다. 이름만 보면 둘 중 하나는 반드시 틀린다.
     #   callee -> 이 토큰 중 하나가 인자 원문에 있어야 정제로 인정
     sanitizer_args: dict[str, list[str]] = field(default_factory=dict)
+    # 글자 단위 이스케이프 루프(손수 쓴 인코더)가 정제로 인정되려면 반드시 치환해야 하는
+    # 문자들. switch 의 case 라벨이 이 집합을 덮어야 한다. 무엇이 위험 문자인지는 싱크마다
+    # 다르므로(LDAP: 역슬래시 * ( ) NUL) 규칙이 선언한다. 비어 있으면 이 인식은 꺼져 있다.
+    charwise_escapes: list[str] = field(default_factory=list)
 
 
 def _as_list(v) -> list[str]:
@@ -127,11 +131,13 @@ def rule_from_dict(d: dict) -> Rule:
         languages=_as_list(d.get("languages")) or ["javascript", "typescript"],
         sources=sources, sinks=sinks, sanitizers=sanitizers, validators=validators,
         sanitizer_args=sanitizer_args,
+        charwise_escapes=_as_list(d.get("charwise_escapes")),
     )
 
 
 #: 리스트로 이어붙이는 키. 나머지 스칼라 키는 사용자 값이 덮어쓴다.
-_LIST_KEYS = ("sources", "sinks", "sanitizers", "validators", "languages", "legacy_ids")
+_LIST_KEYS = ("sources", "sinks", "sanitizers", "validators", "languages", "legacy_ids",
+              "charwise_escapes")
 
 
 def merge_spec(base: dict, over: dict) -> dict:
