@@ -25,7 +25,7 @@ def _rule_ids() -> list[str]:
 
 def test_every_rule_maps_to_remediation():
     unmapped = [r for r in _rule_ids() if not _rule_key(r)]
-    assert not unmapped, ("조치 권고에 연결되지 않은 규칙 — pdf.REMEDIATION 에 유형을 넣거나 "
+    assert not unmapped, ("조치 권고에 연결되지 않은 규칙 · pdf.REMEDIATION 에 유형을 넣거나 "
                           f"_EXPLICIT_KEY 에 매핑을 추가할 것: {unmapped}")
 
 

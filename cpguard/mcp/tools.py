@@ -1,4 +1,4 @@
-"""도구 구현 — 코어를 호출하고 결과를 성형한다. SDK 비의존(테스트가 직접 부른다).
+"""도구 구현 · 코어를 호출하고 결과를 성형한다. SDK 비의존(테스트가 직접 부른다).
 
 세션 finding 저장소가 여기 산다. stdio 서버 한 프로세스 = 한 대화이므로, 스캔으로
 만든 finding 을 id→Finding 로 들고 있다가 이후 도구(evidence·explain·…)가 id 로
@@ -17,7 +17,7 @@ from . import probe, render
 
 
 def _fp(f: Finding) -> str:
-    """줄에 안 흔들리는 지문 — verify 가 수정 전후를 잇는다(웹 스냅샷 비교와 같은 것)."""
+    """줄에 안 흔들리는 지문 · verify 가 수정 전후를 잇는다(웹 스냅샷 비교와 같은 것)."""
     return fingerprint(f.rule_id, f.file, f.sink.code or "")
 
 
@@ -123,7 +123,7 @@ def explain(store: FindingStore, rule_id: str | None = None,
             finding_id: str | None = None, lang: str = "ko") -> dict:
     """규칙의 설명·CWE·조치 권고·안전 예시. finding_id 또는 rule_id 로 조회.
 
-    LLM 을 부르지 않는다 — 규칙 데이터에서 바로 나온다. 호스트가 고칠 때 쓴다.
+    LLM 을 부르지 않는다 · 규칙 데이터에서 바로 나온다. 호스트가 고칠 때 쓴다.
     """
     if finding_id is not None:
         f = store.get(finding_id)
@@ -164,12 +164,12 @@ def validation_submit(store: FindingStore, finding_id: str, observed: dict) -> d
 
 
 def verify(store: FindingStore, path: str) -> dict:
-    """파일을 고친 뒤 다시 스캔해 직전 상태와 대조한다 — 닫힘 / 남음 / 새로 생김.
+    """파일을 고친 뒤 다시 스캔해 직전 상태와 대조한다 · 닫힘 / 남음 / 새로 생김.
 
     에이전트는 자기가 부른 정제가 흐름을 실제로 끊었는지 모른다. CPGuard 는 안다.
     지문(줄에 안 흔들림) 기준으로 비교하므로 포맷팅·줄 이동에 흔들리지 않는다.
 
-    직전 스캔이 없으면(baseline 없음) 그냥 현재 상태를 새 baseline 으로 잡고 알린다 —
+    직전 스캔이 없으면(baseline 없음) 그냥 현재 상태를 새 baseline 으로 잡고 알린다 ·
     무엇에 견줘야 할지 모르는데 '전부 새로 생김'이라 말하면 거짓이다.
     """
     from cpguard.scanner import scan_file as core_scan_file
@@ -188,7 +188,7 @@ def verify(store: FindingStore, path: str) -> dict:
 
     if prior is None:
         return {"path": str(p), "baseline": "none",
-                "note": "직전 스캔이 없어 대조 불가 — 지금 상태를 baseline 으로 잡았다. "
+                "note": "직전 스캔이 없어 대조 불가 · 지금 상태를 baseline 으로 잡았다. "
                         "고친 뒤 다시 verify 하면 닫힘/남음을 알려준다.",
                 "current": len(findings)}
 

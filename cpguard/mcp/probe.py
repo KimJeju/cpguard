@@ -5,10 +5,10 @@
 실제 발사는 호스트 에이전트가 자기 web 도구로 한다. 발사 결과(observed)를 되돌려받아
 오라클과 대조해 판정한다.
 
-검증 모델은 **오라클 일치**다 — 런타임 트레이스(IAST)가 아니다. 계측이 없으므로
+검증 모델은 **오라클 일치**다 · 런타임 트레이스(IAST)가 아니다. 계측이 없으므로
 "실제 실행 경로 확인"이 아니라 "예측한 관찰이 나타났다"까지만 말한다.
 
-순수 모듈 — MCP SDK 비의존.
+순수 모듈 · MCP SDK 비의존.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ MARKER = "cpg-PROBE-7f3a"
 DELAY_SECONDS = 5
 DELAY_MS = DELAY_SECONDS * 1000
 
-#: sink 유형(rule_key 결과) -> (payload, 오라클). 오라클이 이 도구의 핵심이다 —
+#: sink 유형(rule_key 결과) -> (payload, 오라클). 오라클이 이 도구의 핵심이다 ·
 #: sink 를 아니까 블랙박스가 추측하는 '무엇을 관찰해야 하나'를 정확히 지정한다.
 _ORACLE: dict[str, dict] = {
     "command-injection": {
@@ -55,10 +55,10 @@ _ORACLE: dict[str, dict] = {
                    "expect": "Location 헤더가 외부 도메인(evil.example)으로 향하면 오픈 리다이렉트"}},
 }
 
-#: 자동 오라클을 세우기 어려운 유형 — 에이전트/사람이 직접 판단하도록 남긴다.
+#: 자동 오라클을 세우기 어려운 유형 · 에이전트/사람이 직접 판단하도록 남긴다.
 #: 없는 것을 있는 척하지 않는다.
 _MANUAL_ORACLE = {"type": "manual",
-                  "expect": "자동 오라클 없음 — 흐름을 보고 수동으로 실증 판단 필요"}
+                  "expect": "자동 오라클 없음 · 흐름을 보고 수동으로 실증 판단 필요"}
 
 #: 요청 접근자 -> (HTTP 메서드, 값이 들어가는 자리). 확신하는 것만 넣고 나머지는 unknown.
 _ACCESSOR = {
@@ -77,7 +77,7 @@ _ACCESSOR = {
 }
 
 
-#: 라우트 선언. (프레임워크 verb 그룹) — 메서드·경로·핸들러 참조가 한 줄에 있는 형태.
+#: 라우트 선언. (프레임워크 verb 그룹) · 메서드·경로·핸들러 참조가 한 줄에 있는 형태.
 #: gin: r.POST("/p", handler)  ·  express: app.post("/p", handler)  ·  .Handle("GET","/p",h)
 _ROUTE = re.compile(
     r"""\.(?P<verb>get|post|put|delete|patch|any|all|head|options|handle|handlefunc)\s*\(\s*"""
@@ -105,7 +105,7 @@ def _route_hint(f: Finding) -> tuple[str | None, str] | None:
     """finding 의 파일에서 핸들러에 걸린 라우트를 최선값으로 뽑는다. (메서드, 경로) 또는 None.
 
     라우트 등록이 핸들러와 **같은 파일**에 있고, 그 등록 줄에 핸들러 이름이 나올 때만
-    인정한다. 다른 파일에 있거나 이름이 안 맞으면 None — 에이전트가 확인하게 둔다.
+    인정한다. 다른 파일에 있거나 이름이 안 맞으면 None · 에이전트가 확인하게 둔다.
     익명 핸들러(`app.post("/p", (req,res)=>{...})`)는 라우트 리터럴이 sink 를 감싼
     범위 안에 있으면 그 경로를 쓴다.
     """
@@ -141,7 +141,7 @@ def _route_hint(f: Finding) -> tuple[str | None, str] | None:
 def _entry(f: Finding) -> dict:
     """source 에서 HTTP 진입점을 최선값으로 추출한다. 못 뽑으면 confidence=unknown.
 
-    라우트 경로(/api/x)는 finding 에 없다 — 에이전트가 구동 앱에서 확인해야 한다.
+    라우트 경로(/api/x)는 finding 에 없다 · 에이전트가 구동 앱에서 확인해야 한다.
     여기서 주는 것은 메서드·값 위치·파라미터 이름까지다.
     """
     src = f.source.code or ""
@@ -163,7 +163,7 @@ def _entry(f: Finding) -> dict:
     if route is not None:
         rmethod, path = route
         method = rmethod or method     # 라우트 verb 가 접근자 추정보다 낫다
-        confidence = "resolved"        # 경로까지 나왔다 — 그래도 에이전트가 최종 확인
+        confidence = "resolved"        # 경로까지 나왔다 · 그래도 에이전트가 최종 확인
     return {
         "method": method,
         "location": location,          # query | form | header | path | cookie | body
@@ -179,7 +179,7 @@ def build_probe(f: Finding, finding_id: str) -> dict:
     spec = _ORACLE.get(vuln)
     payload = spec["payload"] if spec else None
     oracle = spec["oracle"] if spec else _MANUAL_ORACLE
-    # 페이로드가 셸에 의존하는 유형은 POSIX 기준이다 — 타깃 셸이 다르면 에이전트가 바꾼다.
+    # 페이로드가 셸에 의존하는 유형은 POSIX 기준이다 · 타깃 셸이 다르면 에이전트가 바꾼다.
     # (런타임 도그푸딩서 확인: `; sleep 5 #` 는 Windows cmd 에서 안 터진다 → `& ping -n 6 …`.)
     shell_dep = vuln in ("command-injection", "sqli")
     return {
@@ -192,12 +192,12 @@ def build_probe(f: Finding, finding_id: str) -> dict:
         "flow": [s.code for s in f.steps],
         "note": ("실제 요청은 에이전트가 자기 web 도구로 발사한다. 라우트 경로가 unknown 이면 "
                  "구동 앱에서 확인할 것. 관찰결과는 validation.submit 으로 되돌려 판정한다."
-                 + (" payload 는 POSIX 셸 기준 — Windows cmd 등 타깃 셸이 다르면 지연 명령을 "
+                 + (" payload 는 POSIX 셸 기준 · Windows cmd 등 타깃 셸이 다르면 지연 명령을 "
                     "바꿔라(예: `& ping -n 6 127.0.0.1`)." if shell_dep else "")),
     }
 
 
-#: 검증 불가 사유 — 재현 실패(NOT_REPRODUCED)와 구분해 보존한다.
+#: 검증 불가 사유 · 재현 실패(NOT_REPRODUCED)와 구분해 보존한다.
 _BLOCKED = {"REQUIRES_AUTH", "UNSAFE_ENVIRONMENT", "VALIDATION_BLOCKED", "REQUIRES_USER_ACTION"}
 
 
@@ -207,7 +207,7 @@ def judge(f: Finding, observed: dict) -> dict:
     observed 는 에이전트가 발사 후 본 것: {elapsed_ms, oast_hit, body_marker,
     file_leak, redirect_external, error_signature, status, blocked}.
 
-    NOT_REPRODUCED != FALSE_POSITIVE 를 지킨다 — 발사했으나 안 터진 것과, 정적으로도
+    NOT_REPRODUCED != FALSE_POSITIVE 를 지킨다 · 발사했으나 안 터진 것과, 정적으로도
     안전한 것은 다르다. blocked 사유가 오면 그대로 실어 재현 실패로 뭉개지 않는다.
     """
     vuln = rule_key(f.rule_id)
@@ -217,7 +217,7 @@ def judge(f: Finding, observed: dict) -> dict:
     if (b := observed.get("blocked")):
         reason = b if b in _BLOCKED else "VALIDATION_BLOCKED"
         return _v("NOT_VALIDATED", otype, reason=reason,
-                  why="검증을 수행하지 못했다 — 재현 실패가 아니다")
+                  why="검증을 수행하지 못했다 · 재현 실패가 아니다")
 
     if observed.get("static_safe"):
         return _v("FALSE_POSITIVE", otype, why="정적으로도 안전(가드 존재 등)으로 보고됨")
@@ -247,7 +247,7 @@ def _match(otype: str, o: dict) -> tuple[bool, bool, str]:
         return bool(o.get("file_leak")), False, "파일 내용 노출 관찰" if o.get("file_leak") else ""
     if otype == "redirect_location":
         return bool(o.get("redirect_external")), False, "외부 도메인으로 리다이렉트" if o.get("redirect_external") else ""
-    # manual: 자동 판정 불가 — 에이전트 판단에 맡긴다
+    # manual: 자동 판정 불가 · 에이전트 판단에 맡긴다
     return False, bool(o.get("agent_confirmed")), "자동 오라클 없음"
 
 

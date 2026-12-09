@@ -1,4 +1,4 @@
-"""패턴 규칙 엔진 검증 — 흐름 없이 단일 지점으로 판정하는 축."""
+"""패턴 규칙 엔진 검증 · 흐름 없이 단일 지점으로 판정하는 축."""
 import pytest
 
 from cpguard.patterns import load_pattern_rules, scan_text
@@ -112,7 +112,7 @@ def test_finding_has_location_and_snippet():
          if x.rule_id == "secret.credential-assignment"][0]
     assert f.steps[0].loc.start_line == 2
     assert f.steps[0].kind == "match"
-    # 탐지값은 마스킹된다 — 산출물이 유출원이 되지 않게
+    # 탐지값은 마스킹된다 · 산출물이 유출원이 되지 않게
     assert "hunter22" not in f.steps[0].code
     assert "password" in f.steps[0].code
     assert f.matched_value.startswith("hunt")

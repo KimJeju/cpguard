@@ -1,4 +1,4 @@
-"""loader 스모크 테스트 — 완성본, 이미 초록불이어야 한다."""
+"""loader 스모크 테스트 · 완성본, 이미 초록불이어야 한다."""
 from cpguard.parse import loader
 
 
@@ -22,7 +22,7 @@ def test_language_name_for():
 
 def test_unsupported_ext():
     import pytest
-    # .rb 는 이제 Ruby 로 지원된다 — 정말 모르는 확장자로 검사
+    # .rb 는 이제 Ruby 로 지원된다 · 정말 모르는 확장자로 검사
     assert loader.language_name_for("foo.rb") == "ruby"
     with pytest.raises(loader.UnsupportedLanguage):
         loader.language_name_for("foo.zzz")

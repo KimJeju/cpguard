@@ -1,4 +1,4 @@
-"""데스크톱 런처 — WebView2 없는 클린 머신용 브라우저 폴백."""
+"""데스크톱 런처 · WebView2 없는 클린 머신용 브라우저 폴백."""
 from __future__ import annotations
 
 import sys
@@ -30,7 +30,7 @@ def test_ensure_std_streams_redirects_when_none(tmp_path, monkeypatch):
 def test_run_in_browser_opens_url_and_returns_when_server_ends(monkeypatch):
     opened: list[str] = []
     monkeypatch.setattr(desktop.webbrowser, "open", lambda u: opened.append(u))
-    # 즉시 끝나는 더미 서버 스레드 — join 이 바로 반환되어 폴백이 종료된다
+    # 즉시 끝나는 더미 서버 스레드 · join 이 바로 반환되어 폴백이 종료된다
     server = threading.Thread(target=lambda: None)
     server.start()
     desktop._run_in_browser("http://127.0.0.1:9/", server, reason="test")
@@ -41,7 +41,7 @@ def test_frameless_window_disables_easy_drag(monkeypatch):
     """easy_drag 기본값(True)이면 창 어디를 눌러 끌든 창이 따라 움직인다.
 
     pywebview 의 easy_drag 는 window 전체에 mousedown 을 걸고 대상을 가리지 않는다.
-    그래서 패널 크기 조절 거터를 끄는 순간 창이 움직이고, 최대화 상태면 그대로 풀린다 —
+    그래서 패널 크기 조절 거터를 끄는 순간 창이 움직이고, 최대화 상태면 그대로 풀린다 ·
     AI 패널·좌측 탐색기 폭 조절이 사실상 불가능해진다. 헤더(.pywebview-drag-region)만
     드래그 영역으로 남기려면 반드시 꺼야 한다.
     """

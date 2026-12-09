@@ -1,4 +1,4 @@
-"""다국어 확장 — Java·Kotlin·Go·Ruby·C/C++·Swift·C# 에서 source→sink taint 탐지.
+"""다국어 확장 · Java·Kotlin·Go·Ruby·C/C++·Swift·C# 에서 source→sink taint 탐지.
 
 언어마다 취약 스니펫 하나를 파일로 쓰고 scan_file 이 해당 규칙을 잡는지 본다.
 정규화기(normalize_cfam)·문법 등록(loader)·스펙(specs/*.yml) 세 층을 한 번에 검증한다.
@@ -84,7 +84,7 @@ def test_java_taint_survives_try_block(tmp_path):
 
 
 def test_java_taint_flows_through_foreach(tmp_path):
-    """for (T v : coll) 의 반복 변수는 순회 대상의 원소 — 대상이 오염되면 변수도 오염."""
+    """for (T v : coll) 의 반복 변수는 순회 대상의 원소 · 대상이 오염되면 변수도 오염."""
     src = ('class A { void f(HttpServletRequest request) {'
            ' javax.servlet.http.Cookie[] cs = request.getCookies();'
            ' String p = "";'
@@ -160,7 +160,7 @@ def test_constfold_gives_up_on_reassigned_name(tmp_path):
 
 
 def test_constfold_never_folds_a_parameter(tmp_path):
-    """파라미터 값은 호출자가 정한다 — 상수로 접으면 안 된다."""
+    """파라미터 값은 호출자가 정한다 · 상수로 접으면 안 된다."""
     from cpguard.parse.constfold import _eval, _UNK
     from cpguard import ir
     loc = ir.Loc("<t>", 1, 0, 1, 1, 0, 1)
@@ -176,7 +176,7 @@ def test_constfold_never_folds_a_parameter(tmp_path):
 # ---- 컨테이너 오염 전파 ----
 
 def test_container_mutation_taints_receiver(tmp_path):
-    """list.add(오염) 은 리스트를 오염시킨다 — 수신자 변경을 모델링하지 않으면 미탐."""
+    """list.add(오염) 은 리스트를 오염시킨다 · 수신자 변경을 모델링하지 않으면 미탐."""
     src = ('class A { void f(HttpServletRequest request) {'
            ' String p = request.getParameter("q");'
            ' java.util.List<String> a = new java.util.ArrayList<String>();'

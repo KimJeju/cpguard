@@ -1,4 +1,4 @@
-"""Word(.docx) 산출 — 합본 진단 결과 보고서.
+"""Word(.docx) 산출 · 합본 진단 결과 보고서.
 
 PDF 는 그대로 제출하는 확정본이고, Word 는 **담당자가 고쳐 쓰는 원본**이다. 진단 결과에
 발주처 양식·기관 표지·현장에서 확인한 정오탐 의견을 얹어 최종 산출물로 만드는 일이
@@ -7,7 +7,7 @@ PDF 는 그대로 제출하는 확정본이고, Word 는 **담당자가 고쳐 �
 구성·문안은 pdf.combined_report 와 같다(표지·개정이력·목차·1~5장·부록). 색은
 report/style.py 의 흑백 팔레트를 공유한다.
 
-목차는 Word 필드로 넣는다 — 여는 시점에 Word 가 쪽번호를 계산해야 편집 후에도 맞는다.
+목차는 Word 필드로 넣는다 · 여는 시점에 Word 가 쪽번호를 계산해야 편집 후에도 맞는다.
 """
 from __future__ import annotations
 
@@ -185,7 +185,7 @@ def combined_report(scan, path, author: str = "CPGuard", lang: str = "ko",
     _kv(doc, cover)
     doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 
-    # ── 문서 개정 이력 ── (목차에는 넣지 않는다 — Heading 스타일을 쓰지 않음)
+    # ── 문서 개정 이력 ── (목차에는 넣지 않는다 · Heading 스타일을 쓰지 않음)
     _para(doc, T("문서 개정 이력"), size=12, bold=True, space_after=6)
     _table(doc, [[T("버전"), T("일자"), T("내용"), T("작성")],
                  [version, today, T("최초 작성"), author]],
@@ -212,7 +212,7 @@ def combined_report(scan, path, author: str = "CPGuard", lang: str = "ko",
               (T("포함 확장자"), langs)])
 
     _heading(doc, T("1.3 진단 방법 및 기준"), 2)
-    method = [(T("진단 방식"), T("정적 분석 — 데이터 흐름(taint) + 패턴 점검")),
+    method = [(T("진단 방식"), T("정적 분석 · 데이터 흐름(taint) + 패턴 점검")),
               (T("분석 도구"), "CPGuard"),
               (T("진단 일시"), scan.created_at.strftime("%Y-%m-%d %H:%M"))]
     _kv(doc, method)
@@ -384,7 +384,7 @@ def combined_report(scan, path, author: str = "CPGuard", lang: str = "ko",
 
 
 def _appendix_sbom(doc, scan, T) -> None:
-    """부록 E. 오픈소스 컴포넌트 목록 — PDF 부록 E 와 같은 표를 담는다."""
+    """부록 E. 오픈소스 컴포넌트 목록 · PDF 부록 E 와 같은 표를 담는다."""
     rows_src, total, vulnerable = sbom_table(scan)
     if not rows_src:
         return
@@ -399,7 +399,7 @@ def _appendix_sbom(doc, scan, T) -> None:
 
 
 def _finding_block(doc, idx, f, SEV, REM, DFT, T, en, slabel) -> None:
-    """취약점 1건 — 제목 줄 + 항목별 상세 표. PDF 의 카드와 같은 정보를 담는다."""
+    """취약점 1건 · 제목 줄 + 항목별 상세 표. PDF 의 카드와 같은 정보를 담는다."""
     sev = f["severity"]
     cwe = f.get("cwe") or ""
     owasp = f.get("owasp") or ""
@@ -449,7 +449,7 @@ def consolidated_report(scans, path, lang: str = "ko", meta: dict | None = None,
                         standards: list[str] | str | None = None) -> None:
     """합본 진단 결과 보고서(Word). 구성·문안은 pdf.consolidated_report 와 같다.
 
-    Word 본이 담당자가 고쳐 쓰는 원본이다 — 발주처 양식·기관 표지·현장 의견을 얹어
+    Word 본이 담당자가 고쳐 쓰는 원본이다 · 발주처 양식·기관 표지·현장 의견을 얹어
     최종 산출물로 만드는 일이 실제 진단의 대부분이다.
     """
     from . import consolidated as C
@@ -570,7 +570,7 @@ def consolidated_report(scans, path, lang: str = "ko", meta: dict | None = None,
     it, ft = D["initial_total"], D["final_total"]
 
     def scale_table(rows, total):
-        # 빌드 라인은 값이 있을 때만 — 이 컬럼이 생기기 전 스캔은 0 이라 빈 열이 된다.
+        # 빌드 라인은 값이 있을 때만 · 이 컬럼이 생기기 전 스캔은 0 이라 빈 열이 된다.
         show = any(r.lines for r in rows)
         head = ([T("프로젝트"), T("파일 수")] + ([T("빌드 라인")] if show else [])
                 + [T("검출")] + [SEV[s] for s in SEV_ORDER])

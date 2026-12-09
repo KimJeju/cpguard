@@ -3,7 +3,7 @@
 scanner 의 `active` 필터가 싱크 리터럴의 텍스트 존재만 보고 언어를 안 봐서, Java 전용
 프로젝트에서도 `exec`·`query`·`write` 같은 흔한 이름 때문에 cpp·js·… 규칙 49개의
 요약을 함수 전부에 대해 계산하고 있었다. 그 요약은 파일별 `applicable`(언어 필터)에서
-한 번도 쓰이지 않는다 — 데이터 흐름 단계 시간의 86% 가 낭비였다(java200: 83s → 17s).
+한 번도 쓰이지 않는다 · 데이터 흐름 단계 시간의 86% 가 낭비였다(java200: 83s → 17s).
 """
 from cpguard import scanner
 from cpguard.taint import engine

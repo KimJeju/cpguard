@@ -10,7 +10,7 @@ import json
 import os
 from pathlib import Path
 
-# (id, 환경변수명, 표시이름, 프로바이더명)  — 프로바이더명은 triage.ask(provider=) 와 일치
+# (id, 환경변수명, 표시이름, 프로바이더명)  · 프로바이더명은 triage.ask(provider=) 와 일치
 KEYS = [
     ("anthropic", "ANTHROPIC_API_KEY", "Claude (Anthropic)", "claude"),
     ("openai", "OPENAI_API_KEY", "ChatGPT (OpenAI)", "openai"),
@@ -23,7 +23,7 @@ EXTRA_ENV = [
     ("anthropic_workspace", "ANTHROPIC_WORKSPACE_ID", "Claude 워크스페이스 ID (신원 연동 키만)"),
 ]
 
-# 보고서 메타 — PDF 표지·개정이력에 들어가는 입력값. (키, 표시이름, 플레이스홀더)
+# 보고서 메타 · PDF 표지·개정이력에 들어가는 입력값. (키, 표시이름, 플레이스홀더)
 # config.json 의 "report" 객체에 저장한다. 비우면 PDF 는 기본값(CPGuard 등)을 쓴다.
 REPORT_FIELDS = [
     ("author", "작성자", "예: 홍길동 (보안팀)"),

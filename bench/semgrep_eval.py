@@ -4,7 +4,7 @@
 6개 유형, 같은 제외 규칙, 같은 점수식으로 다른 도구를 재면 숫자를 나란히 놓을 수 있다.
 채점 로직은 `owasp_benchmark.py` 에서 그대로 가져다 쓴다(두 곳에 두면 어긋난다).
 
-비교의 전제 — 둘 다 빌드 없이 소스만 보는 분석기다. Semgrep OSS 는 파일 내부(intrafile)
+비교의 전제 · 둘 다 빌드 없이 소스만 보는 분석기다. Semgrep OSS 는 파일 내부(intrafile)
 분석이고 CPGuard 는 파일을 넘는 프로시저간 분석이라, 이 벤치마크처럼 sink 가 다른 파일에
 있는 케이스에서는 설계 차이가 그대로 점수 차이로 나타난다. 유료 Semgrep Pro 엔진의
 interfile 분석은 여기 포함되지 않는다.
@@ -82,7 +82,7 @@ def evaluate(semgrep_json: Path, root: Path) -> dict:
 
     return {
         "benchmark": "OWASP Benchmark v1.2 (Java)",
-        "tool": f"Semgrep OSS ({data.get('version', '?')}) — config p/java",
+        "tool": f"Semgrep OSS ({data.get('version', '?')}) · config p/java",
         "findings_total": len(data.get("results", [])),
         "per_category": scored,
         "overall": metrics(agg),
@@ -91,7 +91,7 @@ def evaluate(semgrep_json: Path, root: Path) -> dict:
 
 
 def render(r: dict) -> str:
-    out = ["=" * 86, f"{r['benchmark']} — {r['tool']}", "=" * 86,
+    out = ["=" * 86, f"{r['benchmark']} · {r['tool']}", "=" * 86,
            f"탐지 {r['findings_total']}건 (대상 밖 규칙 포함)", ""]
     head = f"{'카테고리':<12}{'대상':>6}{'TP':>6}{'FN':>6}{'FP':>6}{'TN':>6}{'재현율':>10}{'정밀도':>10}{'F1':>8}{'오탐률':>10}{'점수':>8}"
     out += [head, "-" * 86]

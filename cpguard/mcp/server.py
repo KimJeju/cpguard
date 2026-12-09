@@ -4,12 +4,12 @@
 에이전트가 붙어 도구 목록을 받고 호출되는지 확인한다. 실제 도구는 이후 단계에서 tools
 /probe/jobs 모듈로 들어온다.
 
-MCP SDK(`mcp`)는 선택 의존성이다 — `pip install "cpguard[mcp]"`. SDK 없이도 이 모듈의
+MCP SDK(`mcp`)는 선택 의존성이다 · `pip install "cpguard[mcp]"`. SDK 없이도 이 모듈의
 순수 함수(`health`)는 import·테스트되도록, SDK 의존은 서버를 **만들 때만** 건다.
 
 SDK 버전 주의: mcp 2.x 에서 `FastMCP` 가 `MCPServer`(`mcp.server.mcpserver`)로 개명됐다.
 도구 데코레이터·`run()`·`list_tools()` 시그니처는 그대로다. 1.x 를 쓰면 import 가
-`mcp.server.fastmcp.FastMCP` 로 달라진다 — pyproject 는 `mcp>=1.2` 라 2.x 가 설치된다.
+`mcp.server.fastmcp.FastMCP` 로 달라진다 · pyproject 는 `mcp>=1.2` 라 2.x 가 설치된다.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ SERVER_NAME = "cpguard"
 def health() -> dict:
     """서버가 살아 있고 코어를 import 할 수 있음을 증명하는 고정 형태 응답.
 
-    분석을 돌리지 않는다 — 규칙·언어 수를 세어 코어 연결만 확인한다. 에이전트가
+    분석을 돌리지 않는다 · 규칙·언어 수를 세어 코어 연결만 확인한다. 에이전트가
     "CPGuard 붙었나"를 물을 때의 답이기도 하다.
     """
     from cpguard.patterns import load_pattern_rules
@@ -49,8 +49,8 @@ def build_server():
     from . import jobs, tools
 
     server = MCPServer(SERVER_NAME)
-    store = tools.FindingStore()      # 세션 상태 — 이 서버 프로세스 한 대화 분량
-    runner = jobs.JobRunner(store)    # 비동기 스캔 작업 — 같은 store 를 채운다
+    store = tools.FindingStore()      # 세션 상태 · 이 서버 프로세스 한 대화 분량
+    runner = jobs.JobRunner(store)    # 비동기 스캔 작업 · 같은 store 를 채운다
 
     @server.tool(name="cpguard.health",
                  description="CPGuard 서버 상태와 규칙·언어 수를 반환한다(분석 안 함).")
@@ -93,12 +93,12 @@ def build_server():
     @server.tool(name="scan_status",
                  description="scan_start 작업의 상태를 숫자만 반환한다(queued·running·"
                              "completed·failed, 진행률·심각도별 건수). 완료되면 finding.list "
-                             "로 결과를 가져간다 — findings 를 통째로 붓지 않는다.")
+                             "로 결과를 가져간다 · findings 를 통째로 붓지 않는다.")
     def _scan_status(job_id: str) -> dict:
         return runner.status(job_id)
 
     @server.tool(name="verify",
-                 description="파일을 고친 뒤 다시 스캔해 직전 상태와 대조한다 — 닫힘 / "
+                 description="파일을 고친 뒤 다시 스캔해 직전 상태와 대조한다 · 닫힘 / "
                              "남음 / 새로 생김. 에이전트의 수정이 흐름을 실제로 끊었는지 "
                              "확인한다(지문 기준이라 줄 이동에 안 흔들림). 직전 스캔이 없으면 "
                              "baseline 만 잡는다.")
@@ -106,7 +106,7 @@ def build_server():
         return tools.verify(store, path)
 
     @server.tool(name="probe.get",
-                 description="취약점 하나를 동적 실증용 탐침으로 반환한다 — 진입점(메서드·"
+                 description="취약점 하나를 동적 실증용 탐침으로 반환한다 · 진입점(메서드·"
                              "파라미터)·페이로드·오라클(무엇을 관찰하면 실증인지)·흐름. 서버는 "
                              "요청을 발사하지 않는다. 에이전트가 자기 web 도구로 쏘고 결과를 "
                              "validation.submit 으로 되돌린다.")

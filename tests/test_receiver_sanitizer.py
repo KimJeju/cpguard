@@ -1,4 +1,4 @@
-"""수신자를 씻는 정제 — `sb.Replace("'", "&apos;")` 처럼 반환값을 안 쓰는 이스케이프 호출.
+"""수신자를 씻는 정제 · `sb.Replace("'", "&apos;")` 처럼 반환값을 안 쓰는 이스케이프 호출.
 
     StringBuilder text = new StringBuilder(x);   // text 오염
     text.Replace("&", "&amp;"); text.Replace("'", "&apos;"); …

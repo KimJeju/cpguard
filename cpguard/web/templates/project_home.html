@@ -304,6 +304,12 @@
   // 진단 때 고른 점검 기준의 CWE → 항목명. 있으면 규칙 ID 대신 그 이름으로 부른다.
   var STDN = JSON.parse(document.getElementById('std-names').textContent);
   function nameOf(rule, cwe) { return STDN[String(cwe || '').toUpperCase()] || rule; }
+  // 여러 규칙이 한 항목에 모이면 이름이 겹친다. 막대와 필터는 규칙 단위라, 겹칠 때만 규칙 ID 를 덧붙인다.
+  function ruleLabels(rows) {
+    var seen = {};
+    rows.forEach(function (r) { var n = nameOf(r[0], r[2]); seen[n] = (seen[n] || 0) + 1; });
+    return rows.map(function (r) { var n = nameOf(r[0], r[2]); return seen[n] > 1 ? n + ' · ' + r[0] : n; });
+  }
   var cs = getComputedStyle(document.documentElement);
   // 일부 WebView 는 getComputedStyle 로 CSS 커스텀 속성을 빈 문자열로 돌려준다.
   // 그 경우 SVG 도넛 색이 무효화돼 안 보이므로 폴백 색을 둔다(막대는 CSS var 라 무관).
@@ -360,9 +366,9 @@
   function renderBars(elId, rows, opt) {
     opt = opt||{}; var el=document.getElementById(elId); el.innerHTML='';
     if(!rows.length){ el.innerHTML='<div class="muted-c" style="font-size:12px">없음</div>'; return; }
-    var max = rows[0][1] || 1;
-    rows.forEach(function(r){
-      var label=r[0], n=r[1], shown = opt.filterKey==='rule' ? nameOf(r[0], r[2]) : r[0];
+    var max = rows[0][1] || 1, names = opt.filterKey==='rule' ? ruleLabels(rows) : null;
+    rows.forEach(function(r, i){
+      var label=r[0], n=r[1], shown = names ? names[i] : r[0];
       var row=document.createElement('div'); row.className='barrow';
       if(opt.filterKey && state[opt.filterKey]===label) row.className+=' on';
       row.innerHTML='<span class="lbl" title="'+label+'">'+shown+'</span>'+
@@ -386,7 +392,8 @@
       renderBars('chart-cwe', d.top_cwe||[], {color:col('--high')});
       // 규칙·종류 셀렉트 채우기
       var rs=document.getElementById('f-rule');
-      (d.top_rules||[]).forEach(function(r){ var o=document.createElement('option'); o.value=r[0]; o.textContent=nameOf(r[0], r[2])+' ('+r[1]+')'; rs.appendChild(o); });
+      var rl = ruleLabels(d.top_rules||[]);
+      (d.top_rules||[]).forEach(function(r, i){ var o=document.createElement('option'); o.value=r[0]; o.textContent=rl[i]+' ('+r[1]+')'; rs.appendChild(o); });
       var cs2=document.getElementById('f-cat');
       (d.by_category||[]).forEach(function(r){ var o=document.createElement('option'); o.value=r[0]; o.textContent=(CAT_LABEL[r[0]]||r[0])+' ('+r[1]+')'; cs2.appendChild(o); });
     });
@@ -456,7 +463,7 @@
   document.getElementById('pg-prev').addEventListener('click', function(){ if(state.page>1){ state.page--; loadFindings(); window.scrollTo({top:document.getElementById('explorer').offsetTop-10}); } });
   document.getElementById('pg-next').addEventListener('click', function(){ state.page++; loadFindings(); window.scrollTo({top:document.getElementById('explorer').offsetTop-10}); });
   [].forEach.call(document.querySelectorAll('th[data-sort]'), function(th){
-    th.addEventListener('click', function(){ /* 정렬은 서버가 위험도순 고정 — 표시만 */ });
+    th.addEventListener('click', function(){ /* 정렬은 서버가 위험도순 고정 · 표시만 */ });
   });
 
   loadSummary();

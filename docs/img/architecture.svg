@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="330" viewBox="0 0 880 330" font-family="-apple-system,Segoe UI,Roboto,sans-serif">
   <rect x="0" y="0" width="880" height="330" rx="14" fill="#0f1419"/>
-  <text x="28" y="42" fill="#e6edf3" font-size="19" font-weight="700">CPGuard — 분석 파이프라인</text>
+  <text x="28" y="42" fill="#e6edf3" font-size="19" font-weight="700">CPGuard · 분석 파이프라인</text>
   <text x="28" y="64" fill="#8b98a8" font-size="12.5">CPG 기반 taint + 패턴 두 축 · LLM 트리아지</text>
 
   <!-- 공통 입력 -->

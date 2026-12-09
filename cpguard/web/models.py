@@ -6,10 +6,10 @@ from collections import Counter
 
 from django.db import models
 
-from cpguard.report.finding import stored_fp   # 지문 — 규칙이 개명돼도 판정을 잇는다
+from cpguard.report.finding import stored_fp   # 지문 · 규칙이 개명돼도 판정을 잇는다
 
 # 조치대상에서 빠지는 감사 상태. 합본 보고서(report/consolidated.AUDIT_REASON)와 같은
-# 집합이어야 한다 — 어긋나면 화면과 제출 산출물의 건수가 달라진다(tests 가 감시한다).
+# 집합이어야 한다 · 어긋나면 화면과 제출 산출물의 건수가 달라진다(tests 가 감시한다).
 CLOSED_AUDIT = ("false_positive", "deferred", "fixed")
 
 
@@ -22,7 +22,7 @@ class Scan(models.Model):
     sarif_json = models.TextField(default="{}")
     triage_note = models.CharField(max_length=500, blank=True, default="")
     integrity_note = models.CharField(max_length=500, blank=True, default="")
-    # 탐지가 있는 파일의 원본 — 코드 뷰어가 흐름을 원문 위에 표시하려면 필요하다
+    # 탐지가 있는 파일의 원본 · 코드 뷰어가 흐름을 원문 위에 표시하려면 필요하다
     sources_json = models.TextField(default="{}")
     # 사람이 확정한 감사 결과 (finding 인덱스 -> 상태)
     audit_json = models.TextField(default="{}")
@@ -32,7 +32,7 @@ class Scan(models.Model):
     project = models.CharField(max_length=255, blank=True, default="", db_index=True)
     new_count = models.IntegerField(default=0)        # 이전 스캔 대비 신규
     resolved_count = models.IntegerField(default=0)   # 이전 스캔에 있었으나 사라짐
-    # 위험도별 카운트 비정규화 — 포트폴리오(수백 프로젝트) 목록이 findings_json 을
+    # 위험도별 카운트 비정규화 · 포트폴리오(수백 프로젝트) 목록이 findings_json 을
     # 역직렬화하지 않고 순수 DB 조회로 집계하도록. 저장 시 기록, 마이그레이션으로 백필.
     sev_critical = models.IntegerField(default=0)
     sev_high = models.IntegerField(default=0)
@@ -42,13 +42,13 @@ class Scan(models.Model):
     # 진단 시 고른 점검 기준(쉼표 구분 id). 탐지 결과 자체는 기준과 무관하지만,
     # "무엇으로 진단하기로 했는가"가 남아야 산출물·검토 화면이 그 기준을 기본으로 쓴다.
     standards = models.CharField(max_length=120, blank=True, default="")
-    # 진단 규모 근거 — 합본 보고서의 '빌드 라인 수 / 개발언어' 열이 쓴다.
+    # 진단 규모 근거 · 합본 보고서의 '빌드 라인 수 / 개발언어' 열이 쓴다.
     code_lines = models.IntegerField(default=0)
     languages = models.CharField(max_length=200, blank=True, default="")
-    # 이 스캔에 실제로 적용된 설정 — 제외 경로·제외 규칙·적용 규칙 목록.
+    # 이 스캔에 실제로 적용된 설정 · 제외 경로·제외 규칙·적용 규칙 목록.
     # 보고서의 '제외 정보'·'분석 기준' 절이 이걸 그대로 싣는다(재현·감리 대응).
     scan_config_json = models.TextField(blank=True, default="{}")
-    # 언어별 파일·라인·이슈·밀도 — 보고서 '분석 대상 현황'과 프로젝트 홈 카드
+    # 언어별 파일·라인·이슈·밀도 · 보고서 '분석 대상 현황'과 프로젝트 홈 카드
     stats_json = models.TextField(blank=True, default="{}")
 
     @property
@@ -163,7 +163,7 @@ class Scan(models.Model):
 
     @property
     def open_count(self) -> int:
-        """조치대상 건수 — 오탐·보류·조치완료로 판정한 것을 뺀 나머지.
+        """조치대상 건수 · 오탐·보류·조치완료로 판정한 것을 뺀 나머지.
 
         탐지 총계(finding_count)는 스캔이 찾은 사실이라 감사로 바뀌지 않는다. 사람이
         판정하면서 줄어드는 것은 '앞으로 처리해야 할 것'이고, 합본 보고서의 최종
@@ -187,7 +187,7 @@ class Scan(models.Model):
             qs = self.rows.exclude(idx__in=closed) if closed else self.rows
             counts = {r["severity"]: r["n"] for r in
                       qs.values("severity").annotate(n=models.Count("id"))}
-        # 심각한 순으로 돌려준다 — 화면마다 배지 순서가 제각각이면 볼 때마다 찾아야 한다.
+        # 심각한 순으로 돌려준다 · 화면마다 배지 순서가 제각각이면 볼 때마다 찾아야 한다.
         order = ("critical", "high", "medium", "low", "info")
         return dict(sorted(counts.items(),
                            key=lambda kv: order.index(kv[0]) if kv[0] in order else len(order)))
@@ -210,7 +210,7 @@ class Scan(models.Model):
 
     @property
     def verdict_counts(self) -> dict[str, int]:
-        # dict() 로 감싼다 — Django 템플릿은 {{ d.items }} 를 d["items"] 로 먼저 찾는데
+        # dict() 로 감싼다 · Django 템플릿은 {{ d.items }} 를 d["items"] 로 먼저 찾는데
         # Counter 는 없는 키에 0 을 돌려줘 {% for %} 가 int 를 순회하려 든다.
         return dict(Counter(v for f in self.findings if (v := f.get("verdict"))))
 
@@ -220,7 +220,7 @@ class Scan(models.Model):
 
 
 class ReportTemplate(models.Model):
-    """보고서 양식 — 발주처마다 요구가 다르고 사업별로 쌓인다.
+    """보고서 양식 · 발주처마다 요구가 다르고 사업별로 쌓인다.
 
     지금은 진단원이 Word 로 내려받아 매번 손으로 고쳤다. 어떤 절을 넣을지, 상세에
     소스와 의견을 실을지, 표지 제목과 로고를 무엇으로 할지를 저장해 두고 내보낼 때 고른다.
@@ -279,7 +279,7 @@ class AuditEvent(models.Model):
 
 
 class ProjectSetting(models.Model):
-    """프로젝트별 진단 설정 — 매 진단 반복되는 제외 작업을 저장해 둔다.
+    """프로젝트별 진단 설정 · 매 진단 반복되는 제외 작업을 저장해 둔다.
 
     테스트 코드·벤더 라이브러리·자동생성 코드를 빼는 건 사업마다 고정인데, 지금은
     진단원이 매번 손으로 걸러냈다. 제외 내역은 스캔에도 복사해 두어 보고서가
@@ -307,7 +307,7 @@ class ProjectSetting(models.Model):
 
 
 class FindingRow(models.Model):
-    """탐지 1건의 인덱스된 행 — 서버측 필터·정렬·집계·페이지네이션용(대량 탐지 대응).
+    """탐지 1건의 인덱스된 행 · 서버측 필터·정렬·집계·페이지네이션용(대량 탐지 대응).
 
     findings_json(전체 blob)과 별개로, 5만 건 규모에서도 O(page) 질의가 되도록
     스캔 생성 시 함께 적재한다. 상세 흐름/코드는 여전히 findings_json 에서 본다.

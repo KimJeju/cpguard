@@ -1,4 +1,4 @@
-"""검사 실패면 기본값, 아니면 원본 — if/else 대입 형태의 검증.
+"""검사 실패면 기본값, 아니면 원본 · if/else 대입 형태의 검증.
 
     Match m = r.Match(x);
     if (!m.Success) { v = ""; } else { v = x; }
@@ -23,11 +23,11 @@ _TAIL = ('\nstring q = "SELECT * FROM t WHERE id=\'" + v + "\'";'
          ' var cmd = new MySqlCommand(); cmd.CommandText = q; cmd.ExecuteReader();\n} }\n')
 
 CASES = [
-    ("validated-else-original", "안전",   # 코퍼스 형태 — v 는 "" 아니면 검증된 x
+    ("validated-else-original", "안전",   # 코퍼스 형태 · v 는 "" 아니면 검증된 x
      'if (!m.Success) { v = ""; } else { v = x; }'),
     ("else-assigns-other-taint", "취약",  # else 가 검사와 무관한 오염값을 넣는다
      'if (!m.Success) { v = ""; } else { v = other; }'),
-    ("not-negated-else-is-failure", "취약",  # 부정이 없으면 else 가 실패 쪽 — x 는 미검증
+    ("not-negated-else-is-failure", "취약",  # 부정이 없으면 else 가 실패 쪽 · x 는 미검증
      'if (m.Success) { v = ""; } else { v = x; }'),
     ("then-assigns-taint", "취약",        # then 이 상수가 아니면 합류값이 고정되지 않는다
      'if (!m.Success) { v = other; } else { v = x; }'),

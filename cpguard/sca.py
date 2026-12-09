@@ -1,4 +1,4 @@
-"""SCA — 오픈소스 컴포넌트의 알려진 취약점(CVE) 점검.
+"""SCA · 오픈소스 컴포넌트의 알려진 취약점(CVE) 점검.
 
 정적 분석은 우리가 쓴 코드만 본다. 국내 진단 사업에서 실제로 요구되는 항목 하나는
 "쓰고 있는 오픈소스에 알려진 취약점이 있는가" 인데, 그건 소스가 아니라 의존성 목록에
@@ -12,9 +12,9 @@
   의존성 목록은 그 자체로 정보이므로, 사용자가 ``--sca`` 로 명시할 때만 나간다.
 * **오프라인 조회.** 국내 기반시설 진단은 망분리가 흔하다. OSV 가 공개하는 생태계별
   덤프를 미리 받아 두면 그걸로 조회한다(``--sca-db`` 또는 ``CPGUARD_OSV_DIR``).
-  스냅샷이 있으면 네트워크보다 먼저 쓴다 — 의존성 목록이 밖으로 나가지 않는다.
+  스냅샷이 있으면 네트워크보다 먼저 쓴다 · 의존성 목록이 밖으로 나가지 않는다.
 * **"취약점 없음"과 "조회 못 함"을 구분한다.** 예전에는 둘 다 빈 결과였고 문구로만
-  단서를 달았다. 조회 자체가 안 된 경우는 미수행으로 보고한다 — 진단 산출물에
+  단서를 달았다. 조회 자체가 안 된 경우는 미수행으로 보고한다 · 진단 산출물에
   "없음"으로 적히면 안 되는 값이다.
 
 라이선스는 잠금파일이 이미 들고 있는 것만 읽는다(npm·composer). 나머지 생태계까지
@@ -67,7 +67,7 @@ def _line_of(lines: list[str], *needles: str) -> int:
 # 각 파서는 실패해도 빈 목록을 돌려준다. 의존성 하나 못 읽었다고 진단이 멈추면 안 된다.
 
 def _requirements(path: Path) -> list[Component]:
-    """requirements.txt — ``==`` 로 고정된 것만. 범위 지정은 버전이 확정 안 돼 조회 불가."""
+    """requirements.txt · ``==`` 로 고정된 것만. 범위 지정은 버전이 확정 안 돼 조회 불가."""
     out = []
     for i, raw in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
         line = raw.split("#", 1)[0].strip()
@@ -132,7 +132,7 @@ def _parse_xml(path: Path):
 
 
 def _pom(path: Path) -> list[Component]:
-    """pom.xml — 리터럴 버전만. ``${revision}`` 같은 프로퍼티는 해석하지 않는다."""
+    """pom.xml · 리터럴 버전만. ``${revision}`` 같은 프로퍼티는 해석하지 않는다."""
     root = _parse_xml(path)
     if root is None:
         return []
@@ -151,7 +151,7 @@ def _pom(path: Path) -> list[Component]:
 
 
 def _go_mod(path: Path) -> list[Component]:
-    """go.mod 의 require 블록. ``// indirect`` 도 포함한다 — 실제로 링크되기 때문."""
+    """go.mod 의 require 블록. ``// indirect`` 도 포함한다 · 실제로 링크되기 때문."""
     out = []
     text = path.read_text(encoding="utf-8", errors="replace")
     for i, raw in enumerate(text.splitlines(), 1):
@@ -215,7 +215,7 @@ PARSERS = {
     "composer.lock": _composer_lock,
     "packages.config": _packages_config,
 }
-#: 잠금파일 자체가 들어 있을 리 없는 디렉터리 — 스캔 대상이 아니다.
+#: 잠금파일 자체가 들어 있을 리 없는 디렉터리 · 스캔 대상이 아니다.
 _SKIP_DIRS = {"node_modules", ".git", "vendor", "dist", "build", "target", ".venv", "venv"}
 
 
@@ -290,7 +290,7 @@ def _iter_entries(directory: Path, ecosystem: str):
 def _vkey(version: str):
     """버전 비교용 키. 숫자 조각은 숫자로, 나머지는 문자열로 본다.
 
-    정식 semver 파서를 두지 않는다 — 생태계마다 규칙이 다르고, 애매하면 판정을
+    정식 semver 파서를 두지 않는다 · 생태계마다 규칙이 다르고, 애매하면 판정을
     보류하는 편이 산출물에 잘못 쓰는 것보다 낫다.
     """
     out = []
@@ -378,7 +378,7 @@ def query_osv(components: list[Component], timeout: float = 30.0
               ) -> dict[int, list[dict]] | None:
     """컴포넌트 인덱스 -> 취약점 상세 목록. 조회 자체가 안 되면 None.
 
-    빈 dict("취약점 없음")과 None("조회 못 함")을 구분한다 — 산출물에 "없음"으로
+    빈 dict("취약점 없음")과 None("조회 못 함")을 구분한다 · 산출물에 "없음"으로
     적어도 되는 값인지가 여기서 갈린다.
     """
     hits: dict[int, list[str]] = {}
@@ -389,13 +389,13 @@ def query_osv(components: list[Component], timeout: float = 30.0
         try:
             res = _call(f"{OSV_API}/v1/querybatch", payload, timeout)
         except Exception:
-            return None                 # 오프라인·차단 환경 — 호출측이 '미수행'으로 처리
+            return None                 # 오프라인·차단 환경 · 호출측이 '미수행'으로 처리
         for off, r in enumerate(res.get("results") or []):
             ids = [v["id"] for v in (r.get("vulns") or []) if v.get("id")]
             if ids:
                 hits[start + off] = ids
 
-    # 상세는 취약점 id 기준으로 한 번만 받는다 — 같은 CVE 가 여러 패키지에 걸린다
+    # 상세는 취약점 id 기준으로 한 번만 받는다 · 같은 CVE 가 여러 패키지에 걸린다
     detail: dict[str, dict] = {}
     for vid in {v for ids in hits.values() for v in ids}:
         try:
@@ -414,7 +414,7 @@ def _severity(vuln: dict) -> str:
     """CVSS 점수 -> 우리 등급. 점수가 없으면 OSV database_specific 라벨, 그것도 없으면 medium."""
     for s in vuln.get("severity") or []:
         score = str(s.get("score") or "")
-        # CVSS 벡터만 오고 점수가 없는 항목이 흔하다 — 그건 아래 라벨로 넘긴다
+        # CVSS 벡터만 오고 점수가 없는 항목이 흔하다 · 그건 아래 라벨로 넘긴다
         if m := re.match(r"^([0-9.]+)$", score):
             v = float(m.group(1))
             for lo, name in _SEV_BY_SCORE:
@@ -439,10 +439,10 @@ _SEV_ORDER = ["info", "low", "medium", "high", "critical"]
 
 
 def to_findings(components: list[Component], vulns: dict[int, list[dict]]) -> list[Finding]:
-    """OSV 결과를 일반 탐지로 바꾼다 — 기존 보고서·SARIF·검토 화면이 그대로 처리한다.
+    """OSV 결과를 일반 탐지로 바꾼다 · 기존 보고서·SARIF·검토 화면이 그대로 처리한다.
 
     한 CVE 가 서로 다른 권고(GHSA 등) 여러 건으로 오는 일이 흔하다. 컴포넌트+CVE 로
-    묶어 한 건으로 낸다 — 같은 취약점을 두 번 실으면 진단원이 손으로 걸러야 한다.
+    묶어 한 건으로 낸다 · 같은 취약점을 두 번 실으면 진단원이 손으로 걸러야 한다.
     등급은 가장 높은 것, 수정 버전은 합집합을 쓴다(유지보수 계열이 여럿이면 여럿 나온다).
     """
     merged: dict[tuple[int, str], dict] = {}
@@ -486,7 +486,7 @@ def scan(root: str | Path, timeout: float = 30.0, db_dir: str | Path | None = No
          ) -> tuple[list[Finding], str, list[Component]]:
     """(탐지, 요약 한 줄, 컴포넌트 목록).
 
-    컴포넌트 목록은 취약점이 없어도 돌려준다 — 그 자체가 산출물(SBOM)이다.
+    컴포넌트 목록은 취약점이 없어도 돌려준다 · 그 자체가 산출물(SBOM)이다.
     로컬 스냅샷이 있으면 그것으로 조회한다(망분리 환경 + 의존성 목록 미유출).
     """
     comps = collect(root)
@@ -502,7 +502,7 @@ def scan(root: str | Path, timeout: float = 30.0, db_dir: str | Path | None = No
         vulns, unknown, tail = query_osv(comps, timeout), 0, ""
         where = "OSV.dev"
         if vulns is None:
-            # 여기서 "없음"이라고 쓰면 안 된다 — 조회가 안 된 것과 취약점이 없는 것은
+            # 여기서 "없음"이라고 쓰면 안 된다 · 조회가 안 된 것과 취약점이 없는 것은
             # 산출물에서 전혀 다른 값이다. 미수행으로 보고하고 스냅샷 사용을 안내한다.
             return [], (f"SCA: 컴포넌트 {len(comps)}건을 수집했으나 OSV.dev 조회에 "
                         f"실패해 취약점 점검을 수행하지 못했다(미수행). 망분리 환경이면 "

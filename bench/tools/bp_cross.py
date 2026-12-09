@@ -35,5 +35,5 @@ for cat in sys.argv[3:]:
     print(f"\n===== {suite.name}/{cat} ({rule}) =====")
     print("소스 형태          TP  FN"); 
     for k, (tp, fn) in sorted(by_src.items(), key=lambda kv: -kv[1][1]): print(f"  {k:28s} {tp:3d} {fn:3d}")
-    print("호출(파일 단위)     TP  FN  — FN 많은 순")
+    print("호출(파일 단위)     TP  FN  · FN 많은 순")
     for k, (tp, fn) in sorted(by_sink.items(), key=lambda kv: -kv[1][1])[:10]: print(f"  {k:28s} {tp:3d} {fn:3d}")

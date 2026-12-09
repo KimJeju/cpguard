@@ -148,7 +148,7 @@ def _stmt(node: TSNode, file: str):
             pat = next((b for b in c.named_children if b.type == "case_pattern"), None)
             labels = [b for b in (pat.named_children if pat is not None else [])
                       if b.type != "comment"]
-            # `case _:` 는 라벨이 와일드카드 하나뿐이다 — 나머지 전부를 받는 가지.
+            # `case _:` 는 라벨이 와일드카드 하나뿐이다 · 나머지 전부를 받는 가지.
             if pat is None or not labels or text_of(pat).strip() == "_":
                 default = stmts
                 continue
@@ -218,7 +218,7 @@ def _if(node: TSNode, file: str) -> ir.If:
 def _loop(node: TSNode, file: str) -> ir.Loop:
     cond = child_by_field(node, "condition") or child_by_field(node, "right")
     body = _body_of(node, file)
-    # for x in 오염: — 반복 변수가 대상의 오염을 이어받아야 한다. 지금까지는 반복
+    # for x in 오염: · 반복 변수가 대상의 오염을 이어받아야 한다. 지금까지는 반복
     # 변수가 어디서도 묶이지 않아 `for name in request.form.keys(): open(name)` 같은
     # 흔한 형태가 통째로 미탐이었다. 원소 하나하나를 구분하지 않는 과대근사이고,
     # 컨테이너를 통째로 오염으로 보는 기존 모델과 같은 기준이다.
@@ -232,7 +232,7 @@ def _loop(node: TSNode, file: str) -> ir.Loop:
 
 
 def _with(node: TSNode, file: str) -> list[ir.Node]:
-    """with 문 — 컨텍스트 식을 문으로 살리고 as 이름에 그 값을 잇는다.
+    """with 문 · 컨텍스트 식을 문으로 살리고 as 이름에 그 값을 잇는다.
 
     `with open(사용자경로) as fd:` 는 파이썬에서 파일을 여는 표준 형태인데, 본문만
     펼치면 open(...) 호출 자체가 사라져 sink 검사를 아예 못 한다.
@@ -335,7 +335,7 @@ def _expr(node: TSNode, file: str) -> ir.Node:
             if body is not None else [],
         )
 
-    # 보간이 있는 f-string 은 리터럴이 아니다 — 안에 담긴 값의 오염이 밖으로 흐른다.
+    # 보간이 있는 f-string 은 리터럴이 아니다 · 안에 담긴 값의 오염이 밖으로 흐른다.
     if t == "string":
         interps = [c for c in node.named_children if c.type == "interpolation"]
         if interps:

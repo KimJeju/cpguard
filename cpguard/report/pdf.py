@@ -1,4 +1,4 @@
-"""PDF 산출 — 합본 진단 결과 보고서 · 유형별 조치 가이드.
+"""PDF 산출 · 합본 진단 결과 보고서 · 유형별 조치 가이드.
 
 reportlab(순수 파이썬, 번들 가능) + 시스템 한글 폰트. Windows/macOS/Linux 순으로
 설치된 한글 폰트를 찾아 등록하고, 없으면 Helvetica 로 폴백한다(이 경우 한글이 깨진다).
@@ -33,7 +33,7 @@ _FONT_B = "Helvetica-Bold"
 _KO, _KO_B = "CPGKo", "CPGKoB"
 
 # 플랫폼별 한글 폰트 후보 (정규, 굵게). 앞에서부터 먼저 존재하는 것을 쓴다.
-# reportlab 은 TrueType(glyf) 만 읽는다 — CFF 기반 NotoSansCJK*.otf/ttc 는 등록에 실패하므로
+# reportlab 은 TrueType(glyf) 만 읽는다 · CFF 기반 NotoSansCJK*.otf/ttc 는 등록에 실패하므로
 # 실패하면 다음 후보로 넘어간다.
 _FONT_CANDIDATES = [
     # Windows
@@ -50,7 +50,7 @@ _FONT_CANDIDATES = [
      "/usr/share/fonts/opentype/noto/NotoSansKR-Bold.ttf"),
 ]
 
-# 패키지 동봉 폰트(NanumGothic, OFL-1.1) — 시스템에 한글 폰트가 없는 리눅스 서버에서도
+# 패키지 동봉 폰트(NanumGothic, OFL-1.1) · 시스템에 한글 폰트가 없는 리눅스 서버에서도
 # 산출물이 나오게 하는 최후 보루. 시스템 폰트를 먼저 쓰므로 기존 산출물 모양은 그대로다.
 _BUNDLED = (str(Path(__file__).parent / "fonts" / "NanumGothic-Regular.ttf"),
             str(Path(__file__).parent / "fonts" / "NanumGothic-Bold.ttf"))
@@ -80,7 +80,7 @@ class KoreanFontMissing(RuntimeError):
     """한글 폰트를 못 찾음.
 
     그대로 만들면 글자가 전부 ■ 로 찍힌 PDF 가 발주처로 나간다. 조용히 만드는 것보다
-    멈춰 세우는 편이 낫다 — 리눅스 서버에서는 한글 폰트가 기본 설치되지 않는다."""
+    멈춰 세우는 편이 낫다 · 리눅스 서버에서는 한글 폰트가 기본 설치되지 않는다."""
 
 
 def _register_font(lang: str = "ko") -> None:
@@ -112,12 +112,12 @@ def _register_font(lang: str = "ko") -> None:
 
 
 SEV_KR = {"critical": "매우위험", "high": "위험", "medium": "보통", "low": "낮음", "info": "정보"}
-# 위험도는 색상이 아니라 명도로 구분한다(style.py) — 흑백 출력·복사본에서도 순서가 읽힌다.
+# 위험도는 색상이 아니라 명도로 구분한다(style.py) · 흑백 출력·복사본에서도 순서가 읽힌다.
 SEV_COLOR = {k: colors.HexColor(v) for k, v in S.SEV_INK.items()}
 SEV_ORDER = ["critical", "high", "medium", "low", "info"]
 
 # 조치 권고·안전 예시 테이블은 report/remediation.py 로 분리했다(MCP explain 공용,
-# reportlab 비의존). 이름은 그대로 다시 가져온다 — 기존 참조·테스트가 안 깨지게.
+# reportlab 비의존). 이름은 그대로 다시 가져온다 · 기존 참조·테스트가 안 깨지게.
 from .remediation import (  # noqa: E402
     REMEDIATION, VULN_EXAMPLE, _DEFAULT_REM, rule_key as _rule_key,
 )
@@ -132,9 +132,9 @@ def _styles():
                           textColor=colors.HexColor(S.INK))
     h2 = ParagraphStyle("h2", parent=ss["Heading2"], fontName=_FONT_B, fontSize=12, spaceBefore=10, spaceAfter=5)
     small = ParagraphStyle("small", parent=body, fontSize=8.5, textColor=colors.HexColor(S.INK_SOFT))
-    # 표 셀용 — 긴 항목명이 셀을 넘치지 않게 줄바꿈시킨다
+    # 표 셀용 · 긴 항목명이 셀을 넘치지 않게 줄바꿈시킨다
     cell = ParagraphStyle("cell", parent=body, fontSize=8, leading=10.5)
-    tochd = ParagraphStyle("tochd", parent=h1)      # 목차 제목 — 목차에 자기 자신을 안 넣는다
+    tochd = ParagraphStyle("tochd", parent=h1)      # 목차 제목 · 목차에 자기 자신을 안 넣는다
     lbl = ParagraphStyle("lbl", parent=body, fontName=_FONT_B, fontSize=9, textColor=colors.HexColor(S.INK_SOFT))
     cardt = ParagraphStyle("cardt", parent=body, fontName=_FONT_B, fontSize=10.5, textColor=colors.white, leading=14)
     code = ParagraphStyle("code", parent=body, fontName="Courier", fontSize=8, textColor=colors.HexColor(S.INK),
@@ -147,7 +147,7 @@ def _styles():
 
 
 def _sev_chart(counts, sevmap):
-    """위험도 분포 가로 막대 — 회색·검정 톤, 옅은 회색 테두리.
+    """위험도 분포 가로 막대 · 회색·검정 톤, 옅은 회색 테두리.
 
     주의: reportlab HexColor 는 3자리(#eee)를 6자리로 펼치지 않는다(0x000EEE=파랑).
     반드시 6자리로 쓴다."""
@@ -266,8 +266,8 @@ _CRITERIA = {
     "info": "취약점은 아니나 참고할 정보",
 }
 _CRITERIA_EN = {
-    "critical": "Immediate impact possible — auth bypass, RCE, sensitive data exposure",
-    "high": "High impact if exploited — privilege escalation, injection",
+    "critical": "Immediate impact possible · auth bypass, RCE, sensitive data exposure",
+    "high": "High impact if exploited · privilege escalation, injection",
     "medium": "Exploitable under limited conditions, or information exposure",
     "low": "Low direct impact; recommended as security hygiene",
     "info": "Not a vulnerability; informational",
@@ -278,7 +278,7 @@ def _finding_card(idx, f, SEV, REM, DFT, T, st, en,
                   show_source: bool = True, show_comment: bool = False, audit_notes=None):
     """취약점 1건을 카드형(제목 바 + 항목별 상세)으로.
 
-    show_source / show_comment 는 보고서 양식이 정한다 — 발주처에 따라 소스를 빼거나
+    show_source / show_comment 는 보고서 양식이 정한다 · 발주처에 따라 소스를 빼거나
     진단원 의견을 함께 싣는다."""
     sev = f["severity"]
     color = SEV_COLOR.get(sev, colors.black)
@@ -344,7 +344,7 @@ _ITEM_TABLE_STYLE = [
 
 
 def _item_table(rows_std, std, V, T, st, en):
-    """점검항목 표. 항목 번호는 싣지 않는다 — 기준 문서는 판마다 번호가 달라 대조 부담만
+    """점검항목 표. 항목 번호는 싣지 않는다 · 기준 문서는 판마다 번호가 달라 대조 부담만
     생기고, 실제 진단 산출물도 유형·보안약점명으로 적는다. 공식 코드가 있는 기준만 붙인다."""
     from .. import standards as _sm
     code = std.show_code
@@ -352,7 +352,7 @@ def _item_table(rows_std, std, V, T, st, en):
     data = [head]
     for r in rows_std:
         cw = (", ".join(r["cwes"][:3]) + ("…" if len(r["cwes"]) > 3 else "")) or "-"
-        # 보안약점명은 길다 — 문자열로 두면 셀을 넘치므로 Paragraph 로 줄바꿈시킨다.
+        # 보안약점명은 길다 · 문자열로 두면 셀을 넘치므로 Paragraph 로 줄바꿈시킨다.
         data.append([r["group_en"] if en else r["group"]]
                     + ([r["code"]] if code else [])
                     + [Paragraph(r["name_en"] if en else r["name"], st["cell"]), cw,
@@ -379,7 +379,7 @@ def combined_report(scan, path, author: str = "CPGuard", lang: str = "ko",  # no
                     template: dict | None = None,
                     meta: dict | None = None,
                     standards: list[str] | str | None = None) -> None:
-    """합본 진단 결과 보고서 — 표지·개정이력·목차·개요·요약·항목·상세·총평·부록.
+    """합본 진단 결과 보고서 · 표지·개정이력·목차·개요·요약·항목·상세·총평·부록.
 
     meta: 설정의 보고서 정보(author/org/client/tester/period/version). 비면 기본값.
     standards: 점검 기준 id 목록. 주면 '3. 진단 항목'이 기준별 점검표가 된다."""
@@ -392,7 +392,7 @@ def combined_report(scan, path, author: str = "CPGuard", lang: str = "ko",  # no
     DFT = DEFAULT_REM_EN if en else _DEFAULT_REM
     CRIT = _CRITERIA_EN if en else _CRITERIA
     meta = meta or {}
-    # 보고서 양식 — 절 on/off·상세 옵션·표지 문안. 없으면 전부 포함(기존 동작).
+    # 보고서 양식 · 절 on/off·상세 옵션·표지 문안. 없으면 전부 포함(기존 동작).
     tpl = template or {}
     def _on(key: str) -> bool:
         return bool(tpl.get(key, True))
@@ -427,7 +427,7 @@ def combined_report(scan, path, author: str = "CPGuard", lang: str = "ko",  # no
            logo_path=tpl.get("logo_path") or "", header_note=tpl.get("header_note") or "")
 
     # ── 문서 개정 이력 ──
-    story.append(Paragraph(T("문서 개정 이력"), st["h2"]))   # h2(목차 미등록) — 목차엔 안 넣는다
+    story.append(Paragraph(T("문서 개정 이력"), st["h2"]))   # h2(목차 미등록) · 목차엔 안 넣는다
     rev = [[T("버전"), T("일자"), T("내용"), T("작성")],
            [version, today, T("최초 작성"), author]]
     rt = Table(rev, colWidths=[20 * mm, 30 * mm, 96 * mm, 28 * mm])
@@ -474,7 +474,7 @@ def combined_report(scan, path, author: str = "CPGuard", lang: str = "ko",  # no
         ("진단 일시", scan.created_at.strftime("%Y-%m-%d %H:%M")),
     ], T))
     if scan.integrity_note:
-        note = ("* Partial coverage — some files could not be fully analyzed; results may not "
+        note = ("* Partial coverage · some files could not be fully analyzed; results may not "
                 "represent the whole." if en else "* " + scan.integrity_note)
         story.append(Spacer(1, 2 * mm))
         story.append(Paragraph(f'<b>{_esc(note)}</b>', st["small"]))
@@ -505,7 +505,7 @@ def combined_report(scan, path, author: str = "CPGuard", lang: str = "ko",  # no
                             ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
     story.append(ct)
 
-    # ── 진단 이력 — 같은 프로젝트를 N 회 돌린 경우 최근→과거 표. 각 회차의 신규/해결로
+    # ── 진단 이력 · 같은 프로젝트를 N 회 돌린 경우 최근→과거 표. 각 회차의 신규/해결로
     #    이전 대비 증감을 보여준다(해결된 취약점은 최신 회차 건수에서 이미 빠져 있다).
     Scan = scan.__class__
     runs = list(Scan.objects.filter(project=scan.project).order_by("-created_at")) if scan.project else [scan]
@@ -696,7 +696,7 @@ SBOM_MAX_ROWS = 500
 def sbom_table(scan):
     """(행 목록, 전체 건수, 취약 컴포넌트 수). 행 = [생태계, 이름, 버전, 라이선스, 취약점].
 
-    취약점이 있는 컴포넌트를 위로 올린다 — 발주처가 먼저 보는 것이 그쪽이다.
+    취약점이 있는 컴포넌트를 위로 올린다 · 발주처가 먼저 보는 것이 그쪽이다.
     """
     cfg = getattr(scan, "scan_config", {}) or {}
     rows = cfg.get("sbom") or []
@@ -717,7 +717,7 @@ def sbom_table(scan):
 
 
 def _scope_table(story, st, scan, T) -> None:
-    """분석 대상 현황 — 언어별 파일·라인·탐지·밀도.
+    """분석 대상 현황 · 언어별 파일·라인·탐지·밀도.
 
     발주처 보고서 첫 장에 늘 들어가는 표다. 밀도(1,000라인당 탐지)는 어느 언어부터
     볼지 정하는 근거가 된다."""
@@ -749,7 +749,7 @@ def _appendix_sbom(story, st, scan, T) -> None:
     """부록 E. 오픈소스 컴포넌트 목록(SBOM).
 
     "어떤 오픈소스를 쓰고 있는가" 는 취약점과 별개로 요구되는 산출물이다. 취약점이
-    0건이어도 목록은 실린다 — 점검했다는 근거가 목록 자체이기 때문이다.
+    0건이어도 목록은 실린다 · 점검했다는 근거가 목록 자체이기 때문이다.
     """
     rows_src, total, vulnerable = sbom_table(scan)
     if not rows_src:
@@ -772,7 +772,7 @@ def _appendix_sbom(story, st, scan, T) -> None:
 
 
 def _appendix_scope(story, st, scan, T, SEV, show_excl: bool = True, show_rules: bool = True) -> None:
-    """부록 B·C — 제외 정보와 분석 기준.
+    """부록 B·C · 제외 정보와 분석 기준.
 
     점검표 성격의 산출물은 "무엇이 나왔는가"만큼 "무엇을 점검했고 무엇을 왜 뺐는가"가
     중요하다. 검출 0건인 규칙도 목록에 남아야 발주처가 점검 범위를 확인할 수 있고,
@@ -819,7 +819,7 @@ def _appendix_scope(story, st, scan, T, SEV, show_excl: bool = True, show_rules:
 
 
 def remediation_guide(scan, path, lang: str = "ko", meta: dict | None = None) -> None:
-    """유형별 조치 가이드 — 스캔에 등장한 규칙 유형별 설명·조치·예시."""
+    """유형별 조치 가이드 · 스캔에 등장한 규칙 유형별 설명·조치·예시."""
     _register_font(lang)
     st = _styles()
     en = lang == "en"
@@ -955,7 +955,7 @@ def _tbl(rows, widths, *, sizes=8.5, aligns=None, head=True, wrap_cols=(), st=No
 def _scale_table(rows, total, SEV, T):
     """3.1 / 3.3 의 프로젝트별 규모·검출 표.
 
-    빌드 라인은 값이 있을 때만 싣는다 — 이 컬럼이 생기기 전 스캔은 0 이라, 그대로 내면
+    빌드 라인은 값이 있을 때만 싣는다 · 이 컬럼이 생기기 전 스캔은 0 이라, 그대로 내면
     0 만 늘어선 열이 산출물에 남는다."""
     show_lines = any(r.lines for r in rows)
     head = [T("프로젝트"), T("파일 수")] + ([T("빌드 라인")] if show_lines else []) + [T("검출")]
@@ -975,16 +975,16 @@ def _scale_table(rows, total, SEV, T):
 def consolidated_report(scans, path, lang: str = "ko", meta: dict | None = None,
                         standards: list[str] | str | None = None,
                         template: dict | None = None) -> None:
-    """합본 진단 결과 보고서 — 선택한 프로젝트를 한 건의 진단으로 묶어 낸다.
+    """합본 진단 결과 보고서 · 선택한 프로젝트를 한 건의 진단으로 묶어 낸다.
 
-    구성은 실제 제출 산출물을 따른다. 최초 검출과 최종 조치대상을 나눠 싣는 것이 핵심이다 —
+    구성은 실제 제출 산출물을 따른다. 최초 검출과 최종 조치대상을 나눠 싣는 것이 핵심이다 ·
     정적 분석 결과를 그대로 내면 발주처가 받지 않는다. 진단원이 오탐·제외로 판정한 근거를
     3.2 에 함께 실어야 산출물이 된다.
     """
     from . import consolidated as C
 
     tpl = template or {}
-    def _on(key: str) -> bool:      # noqa: E306 — 보고서 양식의 절 on/off
+    def _on(key: str) -> bool:      # noqa: E306 · 보고서 양식의 절 on/off
         return bool(tpl.get(key, True))
 
     _register_font(lang)
@@ -1223,7 +1223,7 @@ def consolidated_report(scans, path, lang: str = "ko", meta: dict | None = None,
          f"매우위험·위험 항목을 우선 조치하고, 유형별 조치 방안에 따라 입력 검증·출력 인코딩·"
          f"비밀정보 분리·안전한 알고리즘 적용을 권고한다."), st["body"]))
 
-    # 합본에도 단일 보고서와 같은 부록을 붙인다 — 여러 프로젝트를 한 건으로 묶는
+    # 합본에도 단일 보고서와 같은 부록을 붙인다 · 여러 프로젝트를 한 건으로 묶는
     # 산출물일수록 "무엇을 점검했고 무엇을 왜 뺐는가"가 더 필요하다.
     if len(scans) == 1:
         if _on("include_scope"):

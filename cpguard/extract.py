@@ -34,7 +34,7 @@ def _raise_limit(what: str, actual: str, limit: str, env: str) -> None:
     """상한 초과를 알리되 **올리는 방법까지** 말한다.
 
     대형 제품 아카이브는 실제로 8GB 를 넘는다. 상한만 알려주고 끝내면 사용자는
-    도구가 고장난 줄 안다 — 폭탄 방어를 유지하면서 정상 아카이브를 통과시키는 길을
+    도구가 고장난 줄 안다 · 폭탄 방어를 유지하면서 정상 아카이브를 통과시키는 길을
     같은 문장에 적는다.
     """
     raise UnsafeArchive(
@@ -71,7 +71,7 @@ def safe_extract_zip(zip_path: str | Path, dest: str | Path) -> int:
                 raise UnsafeArchive(f"대상 디렉터리 밖 경로(zip-slip): {i.filename!r}")
 
         # 위의 크기·압축률 검사는 아카이브가 스스로 신고한 값을 본다. 헤더는 거짓말할 수
-        # 있으므로 실제로 쓰는 바이트를 세어 같은 상한을 다시 건다 — 이게 없으면 1KB 라고
+        # 있으므로 실제로 쓰는 바이트를 세어 같은 상한을 다시 건다 · 이게 없으면 1KB 라고
         # 적힌 항목이 100GB 로 부풀어도 그대로 디스크에 쏟아진다.
         budget = MAX_TOTAL_BYTES
         for i in infos:
@@ -105,7 +105,7 @@ def _longpath(p: Path) -> str:
     r"""Windows 260자 경로 한계(MAX_PATH) 우회. 깊게 중첩된 대형 프로젝트를 풀 때
     한 파일의 긴 경로가 해제 전체를 crash 시키던 문제를 막는다(\\?\ 확장 경로).
 
-    쓰기뿐 아니라 '탐색'에도 필요하다 — 접두 없이 rglob 하면 260자 넘는 파일은
+    쓰기뿐 아니라 '탐색'에도 필요하다 · 접두 없이 rglob 하면 260자 넘는 파일은
     아예 열거되지 않아 조용히 누락된다(scanner.iter_* 참고)."""
     s = os.path.abspath(str(p))
     if os.name == "nt" and not s.startswith(LONG_PREFIX):
@@ -114,7 +114,7 @@ def _longpath(p: Path) -> str:
 
 
 def longpath(p) -> str:
-    r"""공개 별칭 — \\?\ 확장 경로 문자열."""
+    r"""공개 별칭 · \\?\ 확장 경로 문자열."""
     return _longpath(Path(p))
 
 

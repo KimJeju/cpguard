@@ -161,14 +161,14 @@
   if (exbtn) exbtn.addEventListener('click', function () {
     var ids = selected(); if (!ids.length) return;
     var kind = document.getElementById('exkind').value;
-    // 다운로드는 GET 링크로 — 브라우저가 파일로 저장
+    // 다운로드는 GET 링크로 · 브라우저가 파일로 저장
     window.location = "{% url 'portfolio_export' %}?kind=" + kind + "&ids=" + ids.join(',');
   });
   refresh();
 })();
 </script>
 <script>
-// 보고서 링크에 선택한 양식을 붙인다 — 행마다 셀렉트를 두면 화면이 시끄럽다.
+// 보고서 링크에 선택한 양식을 붙인다 · 행마다 셀렉트를 두면 화면이 시끄럽다.
 (function () {
   var sel = document.getElementById('tplsel');
   if (!sel) return;

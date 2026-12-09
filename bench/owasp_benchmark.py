@@ -70,7 +70,7 @@ PYTHON_CATEGORY_RULE = {
 
 #: BenchProctor 카테고리 -> 규칙 접미. 언어 접두(js/go/ruby/cpp)는 파일 확장자로 정한다.
 #: 여기 없는 카테고리(weakhash·securecookie·csrf 등)는 설정·API 사용 점검이라 taint 대상이
-#: 아니다 — 기존 코퍼스와 같은 기준으로 지표에서 뺀다.
+#: 아니다 · 기존 코퍼스와 같은 기준으로 지표에서 뺀다.
 BENCHPROCTOR_CATEGORY = {
     "sqli": "sqli",
     "nosql": "sqli",
@@ -91,7 +91,7 @@ BENCHPROCTOR_CATEGORY = {
 }
 
 #: 데이터 흐름 대상이지만 **우리가 규칙을 갖고 있지 않은** 유형. 설정 점검이라 빼는 것과
-#: 구별해서 보고한다 — 전자는 범위 밖이고 이쪽은 우리 쪽 공백이다. 있지도 않은 규칙에
+#: 구별해서 보고한다 · 전자는 범위 밖이고 이쪽은 우리 쪽 공백이다. 있지도 않은 규칙에
 #: 매핑해 두면 그 유형이 전부 미탐으로 잡혀, 가진 규칙의 성능까지 같이 깎인다.
 BENCHPROCTOR_NO_RULE = {
     "nosql": "NoSQL 주입", "ssti": "템플릿 주입", "el_injection": "표현식 언어 주입",
@@ -115,7 +115,7 @@ SARD_CSHARP_CWE = {
 def rule_map(prefix: str, table: dict) -> dict:
     """카테고리 -> 규칙 id. 그 언어에 규칙이 없으면 None(지표에서 제외).
 
-    규칙 목록을 실제로 읽어서 정한다 — 없는 규칙을 정답지에 넣어 두면 그 유형이
+    규칙 목록을 실제로 읽어서 정한다 · 없는 규칙을 정답지에 넣어 두면 그 유형이
     전부 미탐으로 잡혀 수치가 실제보다 나쁘게 나온다.
     """
     have = {r.id for r in load_rules(user_dir=False)}
@@ -128,7 +128,7 @@ def rule_map(prefix: str, table: dict) -> dict:
 
 @dataclass
 class Corpus:
-    """코퍼스 하나의 생김새 — 정답지 위치, 테스트 파일 위치, 카테고리 매핑."""
+    """코퍼스 하나의 생김새 · 정답지 위치, 테스트 파일 위치, 카테고리 매핑."""
     name: str
     answers: str                 # 루트 기준 정답지 CSV 경로
     testdir: str                 # 루트 기준 테스트코드 디렉터리
@@ -257,7 +257,7 @@ def _scan_project(root: Path, stems: set[str], workers: int | None
 
     파일 단위 스캔과 달리 파일 경계를 넘는 함수 요약이 붙는다. 파이썬 코퍼스처럼
     테스트가 공용 헬퍼(helpers/utils.py)를 부르는 구조에서는 이쪽이 실제 진단에
-    가깝다 — 파일 단위로 재면 그 헬퍼가 늘 미해석으로 남아 흐름 전부에 '불확실'
+    가깝다 · 파일 단위로 재면 그 헬퍼가 늘 미해석으로 남아 흐름 전부에 '불확실'
     표시가 찍힌다.
 
     흐름이 여러 파일에 걸치므로 finding 은 트레이스가 지나간 테스트 파일에 귀속시킨다.
@@ -343,7 +343,7 @@ def evaluate(root: Path, limit: int | None = None, workers: int | None = None,
 def render(r: dict) -> str:
     out = [
         "=" * 86,
-        f"{r['benchmark']} — CPGuard 탐지 성능",
+        f"{r['benchmark']} · CPGuard 탐지 성능",
         "=" * 86,
         f"스캔한 파일 {r['files_scanned']}개 (파싱 오류 {r['parse_errors']}건) · "
         f"{'프로젝트 단위(파일 간 요약 적용)' if r.get('scan_mode') == 'project' else '파일 단위'}",
@@ -373,13 +373,13 @@ def render(r: dict) -> str:
         out.append("  " + ", ".join(f"{k}({v})" for k, v in ex.items()))
     if gap:
         out.append("")
-        out.append("지표 제외 — 흐름 분석 대상이지만 우리에게 그 규칙이 없다(공백):")
+        out.append("지표 제외 · 흐름 분석 대상이지만 우리에게 그 규칙이 없다(공백):")
         out.append("  " + ", ".join(f"{k}({v})" for k, v in gap.items()))
     u = r.get("uncertain")
     if u and u["findings"]:
         out.append("")
         out.append(f"불확실 표시: 탐지 {u['findings']}건 중 {u['uncertain']}건 "
-                   f"({u['ratio']:.1%}) — 진단원이 다시 봐야 하는 양")
+                   f"({u['ratio']:.1%}) · 진단원이 다시 봐야 하는 양")
     out.append("")
     out.append("점수 = 재현율 - 오탐률 (OWASP Benchmark 공식 지표, 무작위 추측 = 0.000)")
     return "\n".join(out)
@@ -397,7 +397,7 @@ def main() -> int:
     args = ap.parse_args()
 
     result = evaluate(Path(args.root), args.limit, args.workers, args.mode)
-    # JSON 을 먼저 저장한다 — cp949 콘솔에서 render() 출력이
+    # JSON 을 먼저 저장한다 · cp949 콘솔에서 render() 출력이
     # UnicodeEncodeError 로 죽으면 몇 분 돌린 결과가 통째로 날아간다.
     if args.json:
         Path(args.json).write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")

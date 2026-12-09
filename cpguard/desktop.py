@@ -106,7 +106,7 @@ def _serve(host: str, port: int) -> None:
     django.setup()
     from django.core.management import call_command
 
-    # 절대 import — frozen 앱에선 desktop.py 가 __main__ 이라 상대 import(.web...)가 깨진다
+    # 절대 import · frozen 앱에선 desktop.py 가 __main__ 이라 상대 import(.web...)가 깨진다
     from cpguard.web.config import apply_to_env  # 저장된 LLM 키를 환경변수로
     apply_to_env()
     call_command("migrate", verbosity=0, interactive=False)
@@ -114,7 +114,7 @@ def _serve(host: str, port: int) -> None:
 
 
 def _run_in_browser(url: str, server: threading.Thread, reason: str) -> None:
-    """네이티브 창을 못 띄울 때의 폴백 — 기본 브라우저로 열고 서버를 살려둔다.
+    """네이티브 창을 못 띄울 때의 폴백 · 기본 브라우저로 열고 서버를 살려둔다.
 
     클린/에어갭 머신엔 WebView2 런타임이 없을 수 있다. 그런 곳에서도 최소한
     브라우저로는 동작해야 하므로, 창 생성 실패를 치명적 오류로 보지 않는다.
@@ -143,7 +143,7 @@ def launch(port: int | None = None, debug: bool = False) -> None:
     port = port or free_port()
     url = f"http://{host}:{port}/"
 
-    # 서버는 데몬 스레드로 — 창을 닫으면 프로세스와 함께 정리된다
+    # 서버는 데몬 스레드로 · 창을 닫으면 프로세스와 함께 정리된다
     server = threading.Thread(target=_serve, args=(host, port), daemon=True)
     server.start()
 
@@ -155,14 +155,14 @@ def launch(port: int | None = None, debug: bool = False) -> None:
         import webview
     except ImportError as e:
         return _run_in_browser(url, server, reason=f"웹뷰 미탑재: {e!r}")
-    # 기본값 False 면 WebView2 가 다운로드를 막는다 — 산출물(SARIF/CSV/xlsx/PDF) 내려받기 허용
+    # 기본값 False 면 WebView2 가 다운로드를 막는다 · 산출물(SARIF/CSV/xlsx/PDF) 내려받기 허용
     webview.settings["ALLOW_DOWNLOADS"] = True
     try:
         api = _WinApi()
         # frameless: OS 제목표시줄 제거. 대신 앱 헤더가 드래그 영역·창버튼을 제공한다.
         #
         # easy_drag=False 가 중요하다. 기본값(True)이면 pywebview 가 window 전체에
-        # mousedown 을 걸고 대상을 가리지 않은 채 창을 움직인다 — 패널 크기 조절 거터를
+        # mousedown 을 걸고 대상을 가리지 않은 채 창을 움직인다 · 패널 크기 조절 거터를
         # 끄는 순간 창이 따라 움직이고, 최대화 상태면 그대로 풀려버린다(AI 패널·좌측
         # 탐색기 폭 조절이 사실상 불가능). 끄면 .pywebview-drag-region(헤더)만 드래그
         # 영역으로 남아 제목표시줄과 같은 동작이 된다.
@@ -172,7 +172,7 @@ def launch(port: int | None = None, debug: bool = False) -> None:
                                        min_size=(900, 600), confirm_close=False)
         api._set_window(window)
         webview.start(debug=debug)
-    except Exception as e:  # WebView2 런타임 부재 등 — 창 대신 브라우저로
+    except Exception as e:  # WebView2 런타임 부재 등 · 창 대신 브라우저로
         return _run_in_browser(url, server, reason=f"네이티브 창 실패: {e!r}")
 
 

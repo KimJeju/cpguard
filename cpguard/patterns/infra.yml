@@ -1,4 +1,4 @@
-# 내부 인프라 정보 노출 · 위험 설정 — 비밀정보는 아니지만 공격자에게 지도를 준다.
+# 내부 인프라 정보 노출 · 위험 설정 · 비밀정보는 아니지만 공격자에게 지도를 준다.
 defaults:
   category: infra
   all_files: true
@@ -67,7 +67,7 @@ rules:
     pattern: '(?:setJavaScriptEnabled\s*\(\s*true|setAllowFileAccess(?:FromFileURLs)?\s*\(\s*true|addJavascriptInterface|allowUniversalAccessFromFileURLs)'
 
   - id: infra.command-execution-api
-    message: "명령 실행 API 사용 — 인자가 외부 입력이면 명령 주입이 됩니다 (흐름 분석 결과와 대조)."
+    message: "명령 실행 API 사용 · 인자가 외부 입력이면 명령 주입이 됩니다 (흐름 분석 결과와 대조)."
     severity: low
     confidence: low
     category: hygiene
@@ -76,7 +76,7 @@ rules:
     pattern: '(?:Runtime\.getRuntime\(\)\.exec|ProcessBuilder\s*\(|os\.system\s*\(|subprocess\.[A-Za-z_]+\([^)]{0,120}shell\s*=\s*True|shell_exec\s*\(|passthru\s*\()'
 
   - id: hygiene.sql-string-concat
-    message: "SQL 문자열을 결합해 만들고 있습니다 — 파라미터 바인딩을 권장합니다."
+    message: "SQL 문자열을 결합해 만들고 있습니다 · 파라미터 바인딩을 권장합니다."
     severity: low
     confidence: low
     category: hygiene
@@ -85,7 +85,7 @@ rules:
     pattern: '["'']\s*(?:SELECT|INSERT|UPDATE|DELETE)\b[^"'']{0,120}["'']\s*(?:\+|\.|%|\|\|)\s*\w'
 
   - id: hygiene.kr-leftover-comment
-    message: "임시/테스트용 표시가 남아 있습니다 — 운영 반영 전 정리 대상입니다."
+    message: "임시/테스트용 표시가 남아 있습니다 · 운영 반영 전 정리 대상입니다."
     severity: info
     confidence: low
     category: hygiene

@@ -42,7 +42,7 @@ def test_verdicts(call, expected):
 
 
 def test_full_path_beats_method_name():
-    """정적 호출은 경로 전체로 본다 — 메서드 이름만 보면 다른 것과 섞인다."""
+    """정적 호출은 경로 전체로 본다 · 메서드 이름만 보면 다른 것과 섞인다."""
     m = load_library_model(user_dir=False)
     assert m.verdict("Objects.equals", ["java"]) == BLOCK
     assert m.verdict("Arrays.toString", ["java"]) == PROPAGATE   # toString 은 propagate 이기도 하다
@@ -71,7 +71,7 @@ def test_broken_user_file_does_not_break_loading(tmp_path):
 # ── 엔진에 실제로 반영되는가 ────────────────────────────────────────────────
 
 def test_scalar_return_does_not_reach_the_sink(tmp_path):
-    """`equals` 의 리턴은 불리언이라 payload 를 SQL 로 옮길 수 없다 — 오탐이었다."""
+    """`equals` 의 리턴은 불리언이라 payload 를 SQL 로 옮길 수 없다 · 오탐이었다."""
     found = _scan(tmp_path, "Cmp.java", """
         public class Cmp {
           void run(javax.servlet.http.HttpServletRequest request, java.sql.Statement stmt)
@@ -86,7 +86,7 @@ def test_scalar_return_does_not_reach_the_sink(tmp_path):
 
 
 def test_taint_through_declared_propagator_is_still_found(tmp_path):
-    """오염을 끊어서는 안 된다 — substring 은 내용을 그대로 옮긴다."""
+    """오염을 끊어서는 안 된다 · substring 은 내용을 그대로 옮긴다."""
     found = _scan(tmp_path, "Sub.java", """
         public class Sub {
           void run(javax.servlet.http.HttpServletRequest request, java.sql.Statement stmt)
@@ -101,7 +101,7 @@ def test_taint_through_declared_propagator_is_still_found(tmp_path):
 
 
 def test_declared_propagator_is_not_marked_uncertain(tmp_path):
-    """동작이 선언된 함수만 거친 흐름은 확정이다 — 진단원이 확인할 것이 없다."""
+    """동작이 선언된 함수만 거친 흐름은 확정이다 · 진단원이 확인할 것이 없다."""
     found = _scan(tmp_path, "Known.java", """
         public class Known {
           void run(javax.servlet.http.HttpServletRequest request, java.sql.Statement stmt)
@@ -116,7 +116,7 @@ def test_declared_propagator_is_not_marked_uncertain(tmp_path):
 
 
 def test_unknown_function_is_still_uncertain(tmp_path):
-    """모르는 함수는 과대근사 그대로 — 놓치는 쪽보다 낫다는 기존 판단을 유지한다."""
+    """모르는 함수는 과대근사 그대로 · 놓치는 쪽보다 낫다는 기존 판단을 유지한다."""
     found = _scan(tmp_path, "Unknown.java", """
         public class Unknown {
           void run(javax.servlet.http.HttpServletRequest request, java.sql.Statement stmt)
@@ -131,7 +131,7 @@ def test_unknown_function_is_still_uncertain(tmp_path):
 
 
 def test_uncertain_does_not_leak_between_flows(tmp_path):
-    """불확실 표시는 그 흐름의 성질이다 — 다른 함수의 eval() 이 옮겨붙으면 안 된다.
+    """불확실 표시는 그 흐름의 성질이다 · 다른 함수의 eval() 이 옮겨붙으면 안 된다.
 
     Ctx 에 플래그를 두고 finding 을 낼 때만 되돌리던 탓에, 라이브러리 호출을 한 번도
     거치지 않은 SQL 주입이 같은 파일 위쪽 함수의 eval() 때문에 불확실로 찍히고 있었다.

@@ -1,7 +1,7 @@
-"""비동기 스캔 작업 — 리포 전체 감사는 분 단위라 도구 호출을 막지 않는다.
+"""비동기 스캔 작업 · 리포 전체 감사는 분 단위라 도구 호출을 막지 않는다.
 
 `scan_start` 가 백그라운드 스레드로 scan_path 를 돌리고 job_id 를 즉시 돌려준다.
-`scan_status` 는 숫자만(진행률·건수) 반환한다 — findings 를 통째로 붓지 않는다.
+`scan_status` 는 숫자만(진행률·건수) 반환한다 · findings 를 통째로 붓지 않는다.
 끝나면 findings 를 공유 FindingStore 에 등록해 finding.list·evidence·probe 가
 이어받는다.
 
@@ -68,7 +68,7 @@ class JobRunner:
                                           finished=time.time())
 
     def status(self, job_id: str) -> dict:
-        """숫자만 — findings 는 finding.list 로 가져간다(토큰 예산)."""
+        """숫자만 · findings 는 finding.list 로 가져간다(토큰 예산)."""
         with self._lock:
             j = self._jobs.get(job_id)
             if j is None:

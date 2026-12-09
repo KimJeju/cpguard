@@ -96,7 +96,7 @@ sources:
   - raw
   - url
   - path
-# 명령행 인자 — 외부 입력이다.
+# 명령행 인자 · 외부 입력이다.
 - pattern: name
   name:
   - process.argv
@@ -130,7 +130,7 @@ sinks:
   - Head
   - Options
 sanitizers:
-# HTML 정제기의 sanitize 메서드 — 수신자가 이 모듈에 묶였을 때만(require / import). 지역 이름은
+# HTML 정제기의 sanitize 메서드 · 수신자가 이 모듈에 묶였을 때만(require / import). 지역 이름은
 # 제각각이고(isoDompurify · purify · clean …) 같은 이름의 메서드가 express-mongo-sanitize ·
 # sanitize-filename 에도 있어, 이름만으로는 인정하지 않는다. 묶인 것이 없는 전역
 # `DOMPurify.sanitize`(브라우저)는 아래 이름 목록이 맡는다.

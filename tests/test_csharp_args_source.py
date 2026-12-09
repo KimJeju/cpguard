@@ -1,4 +1,4 @@
-"""C# 명령행 인자 소스 `Main(string[] args)` — sqli 외 규칙 4종.
+"""C# 명령행 인자 소스 `Main(string[] args)` · sqli 외 규칙 4종.
 
 SARD C# 스위트는 CWE 마다 소스 1/4 이 `args[i]` 인데 csharp.sqli 에만 소스가 있어
 path/cmd/ldap/xpath 는 args 버킷이 0% 였다(readline·shell 은 96~100%). 규칙마다

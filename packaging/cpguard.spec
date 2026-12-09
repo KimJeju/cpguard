@@ -1,7 +1,7 @@
-# PyInstaller 스펙 — CPGuard 데스크톱 앱 번들
+# PyInstaller 스펙 · CPGuard 데스크톱 앱 번들
 #
 # 빌드:  pyinstaller packaging/cpguard.spec --noconfirm
-# 산출:  dist/CPGuard/CPGuard.exe  (onedir — 시작이 빠르고 백신 오탐이 적다)
+# 산출:  dist/CPGuard/CPGuard.exe  (onedir · 시작이 빠르고 백신 오탐이 적다)
 #
 # Django 는 설정·앱을 문자열로 늦게 불러오므로 hiddenimports 로 명시해야 한다.
 # tree-sitter 문법은 컴파일된 확장 모듈이라 collect_dynamic_libs 로 함께 담는다.
@@ -26,7 +26,7 @@ datas += [
 ]
 
 # tree-sitter 문법 (컴파일된 확장 모듈)
-# 손으로 적은 목록은 언어를 늘릴 때마다 잊는다 — 실제로 loader 가 임포트하는 모듈을
+# 손으로 적은 목록은 언어를 늘릴 때마다 잊는다 · 실제로 loader 가 임포트하는 모듈을
 # 소스에서 뽑아 쓴다. 빠지면 설치본에서 그 언어만 조용히 동작하지 않는다.
 import re as _re
 _loader = (Path(SPECPATH).parent / "cpguard" / "parse" / "loader.py").read_text(encoding="utf-8")
@@ -79,7 +79,7 @@ hiddenimports += [
     "clr",
 ]
 
-# 산출물 라이브러리 — 템플릿·폰트 같은 데이터 파일까지 필요해 통째로 담는다.
+# 산출물 라이브러리 · 템플릿·폰트 같은 데이터 파일까지 필요해 통째로 담는다.
 # python-docx 는 기본 .docx 템플릿을 패키지 데이터로 들고 있어 collect_all 이 필수다.
 for mod in ("reportlab", "docx"):
     try:
@@ -90,7 +90,7 @@ for mod in ("reportlab", "docx"):
     except Exception:
         pass
 
-# 선택 의존성(있으면 담고 없으면 건너뜀) — LLM 프로바이더
+# 선택 의존성(있으면 담고 없으면 건너뜀) · LLM 프로바이더
 for optional in ("anthropic", "openai", "google.genai"):
     try:
         hiddenimports += collect_submodules(optional)
@@ -107,7 +107,7 @@ import sys as _sys
 _NEEDED = ("libssl-3*.dll", "libcrypto-3*.dll", "ffi*.dll", "libffi*.dll",
            "sqlite3.dll", "liblzma*.dll", "libbz2*.dll", "zlib*.dll",
            "libexpat*.dll", "libcrypto*.dll", "libssl*.dll",
-           # VC++ 런타임 — 클린 머신엔 재배포판이 없다. 빌드머신엔 시스템에 깔려 있어
+           # VC++ 런타임 · 클린 머신엔 재배포판이 없다. 빌드머신엔 시스템에 깔려 있어
            # PyInstaller 가 일부만 담기 쉬우므로(특히 msvcp140.dll, vcruntime140_1.dll)
            # 전부 명시 동봉한다. 빠지면 클린 VM 에서 로더 단계에 조용히 죽는다.
            "vcruntime140*.dll", "msvcp140*.dll", "concrt140*.dll", "vccorlib140*.dll")

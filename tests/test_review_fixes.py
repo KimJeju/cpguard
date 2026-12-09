@@ -88,7 +88,7 @@ def test_declared_sink_arg_still_reports(tmp_path):
 def test_a_size_limit_says_how_to_raise_it(tmp_path, monkeypatch):
     """대형 제품 아카이브는 실제로 기본 상한을 넘는다.
 
-    상한만 알려주고 끝내면 사용자는 도구가 고장난 줄 안다 — 올리는 방법이 같은
+    상한만 알려주고 끝내면 사용자는 도구가 고장난 줄 안다 · 올리는 방법이 같은
     문장에 있어야 한다.
     """
     import cpguard.extract as ex
@@ -143,6 +143,6 @@ def test_the_same_masked_value_is_reported_once_per_line():
     cards = [f for f in scan_text(line, "a.js", rules) if f.rule_id == "pii.credit-card-number"]
     assert len(cards) == 1
 
-    # 마스킹 없는 규칙이 살아 있는지 — 위 중복 제거의 부작용을 잡는 회귀
+    # 마스킹 없는 규칙이 살아 있는지 · 위 중복 제거의 부작용을 잡는 회귀
     assert any(f.rule_id == "crypto.weak-cipher"
                for f in scan_text('Cipher.getInstance("DES");', "a.java", rules))

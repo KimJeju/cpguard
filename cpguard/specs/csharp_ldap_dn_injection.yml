@@ -214,8 +214,8 @@ sources:
   - StandardOutput
   - StandardError
 # DN·경로 문맥의 싱크. 필터 문맥(csharp.ldap-injection)과 규칙을 나눈 이유: 탈출해야 하는
-# 문자가 다르다(DN 은 RFC 4514 — 쉼표·더하기·따옴표·꺾쇠·세미콜론·등호, 필터는 RFC 4515).
-# 필터용 손수 인코더(charwise_escapes)를 여기서도 정제로 보면 DN 주입을 놓친다 —
+# 문자가 다르다(DN 은 RFC 4514 · 쉼표·더하기·따옴표·꺾쇠·세미콜론·등호, 필터는 RFC 4515).
+# 필터용 손수 인코더(charwise_escapes)를 여기서도 정제로 보면 DN 주입을 놓친다 ·
 # 그래서 이 규칙에는 charwise_escapes 를 두지 않는다.
 sinks:
 - pattern: call

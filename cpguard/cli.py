@@ -76,7 +76,7 @@ def main(argv: list[str] | None = None) -> int:
     sc.add_argument("--xlsx", metavar="FILE", help="고객 제출용 분석목록표(xlsx) 저장 경로")
     sc.add_argument("--standard", action="append", metavar="ID",
                     choices=["mois", "efs", "owasp", "cwe"],
-                    help="점검 기준(여러 번 지정 가능) — mois(행정안전부 보안약점) · "
+                    help="점검 기준(여러 번 지정 가능) · mois(행정안전부 보안약점) · "
                          "efs(전자금융감독규정 웹 취약점) · owasp(Top 10) · cwe. "
                          "지정하면 점검항목별 판정을 출력하고 xlsx 에 점검항목 시트를 넣는다")
     sc.add_argument("--quiet", action="store_true", help="콘솔 상세 출력 생략")
@@ -95,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
     sc.add_argument("--model", help="프로바이더의 모델명 재정의")
     sc.add_argument("--trust-stored-data", action="store_true",
                     help="DB·파일에서 읽은 값을 사용자 입력으로 보지 않는다"
-                         " (기본은 소스로 봄 — 2차 주입·저장형 XSS)")
+                         " (기본은 소스로 봄 · 2차 주입·저장형 XSS)")
     sc.add_argument("-j", "--jobs", type=int, default=1,
                     help="파싱 병렬 워커 수 (기본 1; 대형 프로젝트에서만 이득)")
     sc.add_argument("--fail-on", choices=["critical", "high", "medium", "low", "info", "none"],
@@ -193,7 +193,7 @@ def main(argv: list[str] | None = None) -> int:
             violated = [r for r in rows if r["verdict"] == standards.VIOLATED]
             skipped = [r for r in rows if r["verdict"] == standards.NOT_COVERED]
             print()
-            print(f"[점검 기준] {std.name} — {len(rows)}개 항목 중 "
+            print(f"[점검 기준] {std.name} · {len(rows)}개 항목 중 "
                   f"위반 {len(violated)} · 양호 {len(rows) - len(violated) - len(skipped)} · "
                   f"진단 대상 아님 {len(skipped)}")
             for r in violated:

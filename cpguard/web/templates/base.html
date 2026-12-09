@@ -10,7 +10,7 @@
 <style>
   /* ---- 테마: 모든 색은 변수로. 배지·하이라이트 틴트는 color-mix 로 accent/severity 에서 파생 ----
        테마를 추가하려면 [data-theme="x"] 블록에서 이 변수들만 재정의하면 된다. ---- */
-  :root{  /* dark (기본) — 모던 IDE: near-black, 헤어라인, 인디고 단일 액센트 */
+  :root{  /* dark (기본) · 모던 IDE: near-black, 헤어라인, 인디고 단일 액센트 */
     color-scheme:dark;
     --bg:#0a0a0b; --panel:#111214; --panel-2:#0e0f11; --sunken:#070708;
     --line:#2b2d34; --line-2:#1d1e23; --hover:#191a1e; --sel:#1b1e36; --elev:#1c1d21;
@@ -28,7 +28,7 @@
     /* 플랫: 카드는 그림자 없이 헤어라인. 그림자는 팝오버/메뉴 등 뜨는 레이어에만. */
     --elev-1:none;
     --elev-2:0 8px 24px var(--shadow), 0 2px 6px var(--shadow);
-    /* 뜨는 레이어 배경 — 블러 글래스 대신 불투명 패널(모던 플랫) */
+    /* 뜨는 레이어 배경 · 블러 글래스 대신 불투명 패널(모던 플랫) */
     --glass:var(--panel);
   }
   :root[data-theme="light"]{
@@ -51,7 +51,7 @@
     --overlay:rgba(0,0,0,.5); --shadow:rgba(0,0,0,.55);
     --scroll:rgba(121,121,121,.4); --scroll-hover:rgba(160,160,160,.65);
   }
-  :root[data-theme="ghidra"]{  /* 회색 — Ghidra 계열 밝은 그레이 */
+  :root[data-theme="ghidra"]{  /* 회색 · Ghidra 계열 밝은 그레이 */
     color-scheme:light;
     --bg:#cfcfca; --panel:#dedeD8; --panel-2:#d2d2cc; --sunken:#f4f4f0;
     --line:#a8a8a2; --line-2:#c6c6c0; --hover:#c6cbd2; --sel:#b6c9e0; --elev:#c8c8c2;
@@ -136,7 +136,7 @@
   /* ---- 드롭다운 앱 메뉴 ---- */
   .menu{position:relative}
   .menu-btn{font-size:17px}
-  /* 커스텀 콤보박스 — 네이티브 datalist 팝업(테마 무시·세리프) 대체 */
+  /* 커스텀 콤보박스 · 네이티브 datalist 팝업(테마 무시·세리프) 대체 */
   .cb-menu{position:absolute;z-index:80;max-height:260px;overflow:auto;
     background:var(--panel);border:1px solid var(--line);border-radius:0;
     box-shadow:var(--elev-2,0 8px 24px rgba(0,0,0,.4));padding:5px;
@@ -147,7 +147,7 @@
     color:var(--fg);cursor:pointer;white-space:nowrap}
   .cb-opt:hover,.cb-opt.active{background:color-mix(in srgb,var(--accent) 22%,transparent)}
   .cb-empty{padding:7px 11px;color:var(--muted);font-size:12px}
-  /* 커스텀 셀렉트 트리거 — 네이티브 select 팝업(테마 무시) 대체 */
+  /* 커스텀 셀렉트 트리거 · 네이티브 select 팝업(테마 무시) 대체 */
   .cb-select{display:inline-flex;align-items:center;gap:10px;justify-content:space-between;
     background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:0;
     padding:5px 10px;font-size:12px;cursor:pointer;user-select:none;vertical-align:middle}
@@ -273,7 +273,7 @@
   tick();
   setInterval(tick, 5000);
 })();
-  // 테마 선택 — 루트의 data-theme 로 팔레트 전환, 브라우저에 기억.
+  // 테마 선택 · 루트의 data-theme 로 팔레트 전환, 브라우저에 기억.
   (function () {
     var KEY = 'cpguard.theme';
     var root = document.documentElement, sel = document.getElementById('theme-sel');
@@ -673,7 +673,7 @@
         "$1 sources · $2 texts · $3 parse failures · $4 partial (syntax) · $5 skipped (oversize)"],
       [/^스캔 무결성: 소스 (\d+)개 · 텍스트 (\d+)개 · 분석 실패 (\d+)개 · 구문오류로 부분분석 (\d+)개 · 크기 초과 제외 (\d+)개$/,
         "Scan integrity: $1 sources · $2 texts · $3 parse failures · $4 partial (syntax) · $5 skipped (oversize)"],
-      // 소스 패널 진단 메타(합본 단일 노드) — 흔한 형태(트리아지: 미실행 또는 정상)
+      // 소스 패널 진단 메타(합본 단일 노드) · 흔한 형태(트리아지: 미실행 또는 정상)
       [/^scan #(\d+) · (\d+)건 · 보관 소스 (\d+)파일 소스 (\d+)개 · 텍스트 (\d+)개 · 분석 실패 (\d+)개 · 구문오류로 부분분석 (\d+)개 · 크기 초과 제외 (\d+)개 트리아지: 미실행 또는 정상$/,
         "scan #$1 · $2 findings · $3 stored source files · $4 sources · $5 texts · $6 parse failures · $7 partial (syntax) · $8 skipped (oversize) · triage: not run or clean"],
       [/^scan #(\d+) · (\d+)건 · 보관 소스 (\d+)파일 트리아지: 미실행 또는 정상$/,
@@ -757,7 +757,7 @@
   </div>
 </div>
 <script>
-// cgNotify(글) — 알리기만. cgConfirm(글, 제목).then(예/아니오) — 물어보기.
+// cgNotify(글) · 알리기만. cgConfirm(글, 제목).then(예/아니오) · 물어보기.
 // 기본 alert/confirm 과 달리 화면 가운데에 나머지 UI 와 같은 모양으로 뜬다.
 window.cgDialog = (function () {
   var ov, box, title, text, ok, cancel, resolver = null;
@@ -772,12 +772,12 @@ window.cgDialog = (function () {
     document.addEventListener('keydown', function (e) {
       if (!ov.classList.contains('on')) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); return; }
-      // Enter 는 가로채지 않는다 — 포커스된 버튼이 눌리게 두어야 '취소'에 포커스를
+      // Enter 는 가로채지 않는다 · 포커스된 버튼이 눌리게 두어야 '취소'에 포커스를
       // 두는 안전장치가 실제로 동작한다. 다만 그 아래 화면 단축키로는 새지 않게 막는다.
       if (e.key === 'Enter') { e.stopPropagation(); return; }
       // 나머지 키도 뒤 화면(검토 화면의 판정 단축키 등)으로 넘기지 않는다.
       e.stopPropagation();
-    }, true);   // 캡처 단계 — 화면별 단축키로 새지 않게
+    }, true);   // 캡처 단계 · 화면별 단축키로 새지 않게
   }
   function done(v) {
     ov.classList.remove('on');

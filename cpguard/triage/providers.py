@@ -1,4 +1,4 @@
-"""LLM 프로바이더 어댑터 — Claude / OpenAI / Gemini.
+"""LLM 프로바이더 어댑터 · Claude / OpenAI / Gemini.
 
 트리아지 로직은 프로바이더를 모른다. 각 어댑터는 "시스템 지시 + 사용자 프롬프트를 받아
 JSON 문자열을 돌려준다"는 하나의 계약만 지킨다.

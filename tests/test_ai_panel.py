@@ -1,4 +1,4 @@
-"""AI 분석 패널 검증 — 맥락 구성과 엔드포인트. 실제 LLM 호출 없이 가짜 프로바이더."""
+"""AI 분석 패널 검증 · 맥락 구성과 엔드포인트. 실제 LLM 호출 없이 가짜 프로바이더."""
 import io
 import os
 import tempfile

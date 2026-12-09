@@ -1,4 +1,4 @@
-"""안전 해제 검증 — zip-slip / zip bomb 방어."""
+"""안전 해제 검증 · zip-slip / zip bomb 방어."""
 import io
 import zipfile
 
@@ -50,7 +50,7 @@ def test_long_path_extract(tmp_path):
     z = _zip(tmp_path, [(deep, "const x=1;")])
     out = tmp_path / "out"
     assert safe_extract_zip(z, out) == 1
-    # 존재 확인도 확장 경로로 — 일반 경로의 exists() 자체가 260자 한계에 걸린다.
+    # 존재 확인도 확장 경로로 · 일반 경로의 exists() 자체가 260자 한계에 걸린다.
     assert os.path.exists(_longpath(out / deep))
 
 

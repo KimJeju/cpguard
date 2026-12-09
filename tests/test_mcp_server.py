@@ -1,7 +1,7 @@
-"""MCP 서버 0단계 — 걷는 뼈대.
+"""MCP 서버 0단계 · 걷는 뼈대.
 
 SDK(`mcp`) 없이도 도는 부분(순수 `health`)과, SDK 가 있을 때만 도는 부분(서버 구성·
-도구 등록)을 나눈다. SDK 미설치 환경에서 전체 스위트가 깨지지 않게 한다 — MCP 는
+도구 등록)을 나눈다. SDK 미설치 환경에서 전체 스위트가 깨지지 않게 한다 · MCP 는
 선택 의존성이다.
 """
 import importlib.util
@@ -15,7 +15,7 @@ _needs_mcp = pytest.mark.skipif(not _HAS_MCP, reason="mcp SDK 미설치 (pip ins
 
 
 def test_health_shape():
-    """코어 연결 확인 — 분석 없이 규칙·언어 수를 센다."""
+    """코어 연결 확인 · 분석 없이 규칙·언어 수를 센다."""
     h = server.health()
     assert h["server"] == "cpguard"
     assert h["status"] == "ok"
@@ -112,7 +112,7 @@ def test_all_mvp_tools_registered():
 
 from cpguard.mcp import probe  # noqa: E402
 
-# sink 유형별 최소 재현 — probe 가 맞는 오라클을 내는지(idiom 방식). (본문, 기대 오라클)
+# sink 유형별 최소 재현 · probe 가 맞는 오라클을 내는지(idiom 방식). (본문, 기대 오라클)
 _PROBE_CASES = {
     "cmdi": ("""package h
 import ("os/exec"; "github.com/gin-gonic/gin")
@@ -171,7 +171,7 @@ def test_verdict_confirmed_on_oracle_hit(tmp_path):
 
 
 def test_verdict_not_reproduced_is_not_false_positive(tmp_path):
-    """핵심 경계 — 발사했으나 안 터진 것과 정적으로 안전한 것은 다르다."""
+    """핵심 경계 · 발사했으나 안 터진 것과 정적으로 안전한 것은 다르다."""
     store, fid = _finding(tmp_path, _PROBE_CASES["cmdi"][0])
     v = tools.validation_submit(store, fid, {"elapsed_ms": 40})
     assert v["verdict"] == "NOT_REPRODUCED"
@@ -268,7 +268,7 @@ import (
 func Handle(c *gin.Context) {
 	data := c.Query("id")
 	_ = data
-	exec.Command("echo", "safe")   // 오염값을 안 넘김 — 고쳐짐
+	exec.Command("echo", "safe")   // 오염값을 안 넘김 · 고쳐짐
 	_ = http.StatusOK
 }
 """
@@ -341,7 +341,7 @@ def test_probe_route_unknown_when_absent(tmp_path):
 
 
 def test_probe_marks_posix_shell_payload(tmp_path):
-    """런타임 도그푸딩서 확인 — 셸 의존 payload 는 POSIX 표시(타깃 셸 다르면 에이전트가 바꿈)."""
+    """런타임 도그푸딩서 확인 · 셸 의존 payload 는 POSIX 표시(타깃 셸 다르면 에이전트가 바꿈)."""
     _store, _fid, p = _one_probe(tmp_path, _PROBE_CASES["cmdi"][0])
     assert p["payload_shell"] == "posix"
     assert "POSIX" in p["note"]

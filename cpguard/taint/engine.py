@@ -1,4 +1,4 @@
-"""Taint 엔진 — 프로시저 내부 + 프로시저 간(함수 요약 기반).
+"""Taint 엔진 · 프로시저 내부 + 프로시저 간(함수 요약 기반).
 
 동작 요약
 ---------
@@ -96,14 +96,14 @@ def path_of(node: ir.Node) -> str | None:
         if base is None:
             return None
         if node.computed:
-            # a["키"] 는 슬롯을 특정할 수 있다 — map.get("키") 에 이미 있던 키 단위
+            # a["키"] 는 슬롯을 특정할 수 있다 · map.get("키") 에 이미 있던 키 단위
             # 정밀도를 첨자 문법에도 준다. d["a"]=오염 뒤 d["b"] 를 읽는 코드가
             # 오탐이 되지 않는다. 인덱스가 상수가 아니면 예전처럼 베이스로 뭉갠다.
             key = _const_key(node.index)
             return f"{base}.{key}" if key is not None else base
         return f"{base}.{node.prop}"
     if isinstance(node, ir.Call):
-        # Runtime.getRuntime().exec(x) / foo().bar() — 호출 결과를 리시버로 쓰는 체인.
+        # Runtime.getRuntime().exec(x) / foo().bar() · 호출 결과를 리시버로 쓰는 체인.
         # 호출 대상 경로를 베이스로 이어야 'exec' 같은 sink 접미가 매칭된다.
         return path_of(node.callee)
     return None
@@ -128,7 +128,7 @@ def _snippet(loc: ir.Loc, src: bytes) -> str:
 # ---------- 스펙 매칭 ----------
 
 #: 인스턴스에 담아 둔 요청 객체를 가리키는 접두. self.request.form 처럼 한 겹 감싼
-#: 형태는 파이썬·자바 웹 코드에서 표준에 가깝다 — 이 한 겹을 벗겨 소스를 본다.
+#: 형태는 파이썬·자바 웹 코드에서 표준에 가깝다 · 이 한 겹을 벗겨 소스를 본다.
 _SELF_PREFIX = ("self", "this", "cls", "$this")
 
 #: 수신자를 가리키는 이름들. 언어마다 다르고 정규화기가 원문 그대로 두므로 전부 본다.
@@ -154,7 +154,7 @@ def _matches_source(path: str, rule: Rule) -> bool:
                 if path == n or path.startswith(n + "."):
                     return True
         elif s.kind == "model":
-            # User.first — 클래스(CamelCase 상수)에 바로 부르는 조회. NAMES.first 같은 상수 배열이나
+            # User.first · 클래스(CamelCase 상수)에 바로 부르는 조회. NAMES.first 같은 상수 배열이나
             # 지역 변수의 names.first 는 해당하지 않는다.
             if (len(segs) > 1 and segs[0][:1].isupper() and not segs[0].isupper()
                     and segs[1] in s.name):
@@ -207,7 +207,7 @@ def _is_sanitizer(path: str, rule: Rule, call: "ir.Call | None" = None,
         #     (다른 모듈 · 지역 객체 · 파라미터 ·    직접 만든 객체 · 충돌하는 바인딩이면 믿지 않는다
         #      재대입 · 충돌)                      (아래 이름 목록으로도 인정하지 않는다)
         #   파일에 선언이 없음(브라우저 전역 등) → 아래 이름 목록에 맡긴다
-        # 맨 이름 호출(`sanitize(x)`)은 여기 해당하지 않는다 — 묶인 모듈 자체를 부르는 것은
+        # 맨 이름 호출(`sanitize(x)`)은 여기 해당하지 않는다 · 묶인 모듈 자체를 부르는 것은
         # 그 모듈의 sanitize 를 부르는 것이 아니다.
         root, meth = path.partition(".")[0], path.rpartition(".")[2]
         if meth in rule.sanitizer_modules:
@@ -237,7 +237,7 @@ def _user_function(path: str | None, ctx: Ctx) -> Summary | None:
     잘못 해석되는 것을 막기 위함이다.
 
     같은 파일에 같은 이름이 있으면 그쪽이 먼저다. 레지스트리는 맨 이름을 전역 하나로
-    들고 있어 같은 이름이 여러 파일에 있으면 나중 것이 이긴다 — 수신자 없는 호출은
+    들고 있어 같은 이름이 여러 파일에 있으면 나중 것이 이긴다 · 수신자 없는 호출은
     자기 클래스의 메서드를 부르는 것이므로 그 규칙을 그대로 두면 엉뚱한 파일의 동명
     함수에 연결된다(실측: OWASP 자바 코퍼스에 doSomething 정의가 880개 있고, 안전한
     변형의 오탐 287건 중 64건이 이 때문이었다).
@@ -263,12 +263,12 @@ def _local_function(cp: str | None, callee: ir.Node, ctx: Ctx) -> Summary | None
     (같은 코퍼스에 doSomething 정의가 880개 있다). 같은 파일로 범위를 좁히면
     그 위험 없이 이 형태만 정확히 해석된다.
     """
-    # 수신자가 식인 호출에만 쓴다 — new Test().doSomething(x) 처럼 그 자리에서 만든
+    # 수신자가 식인 호출에만 쓴다 · new Test().doSomething(x) 처럼 그 자리에서 만든
     # 객체의 메서드. 이때는 타입이 코드에 그대로 적혀 있어 같은 파일 안에서 찾는 것이
     # 안전하다.
     #
     # 수신자가 변수인 호출(thing.doSomething(x))에는 절대 쓰지 않는다. 변수의 타입을
-    # 모르는 채 이름만 보고 이으면 엉뚱한 함수에 연결된다 — 실측에서 helpers 의
+    # 모르는 채 이름만 보고 이으면 엉뚱한 함수에 연결된다 · 실측에서 helpers 의
     # ThingInterface.doSomething 호출이 같은 파일 내부 클래스의 doSomething(마침 분석
     # 중인 자기 자신)으로 이어져 오염이 통째로 사라졌다(취약 13건이 미탐이 됐다).
     if not ctx.file or not isinstance(callee, ir.Member) or not callee.prop:
@@ -288,11 +288,11 @@ def _self_shift(summ: Summary, callee: ir.Node) -> int:
 
 
 def _unique_function(cp: str | None, callee: ir.Node, nargs: int, ctx: Ctx) -> Summary | None:
-    """수신자를 모르는 호출의 마지막 수단 — 그 이름의 정의가 프로젝트에 하나뿐일 때만.
+    """수신자를 모르는 호출의 마지막 수단 · 그 이름의 정의가 프로젝트에 하나뿐일 때만.
 
     wrapped.get_form_parameter("x") 처럼 변수에 담긴 객체의 메서드는 변수의 타입을
     모르면 정의를 찾을 수 없다. 그런데 그 함수가 안에서 소스를 읽어 돌려주는 경우
-    (요청 래퍼가 흔히 그렇다) 과대근사로도 오염이 생기지 않는다 — 인자가 깨끗하기
+    (요청 래퍼가 흔히 그렇다) 과대근사로도 오염이 생기지 않는다 · 인자가 깨끗하기
     때문이다. 그래서 이 형태는 통째로 미탐이 된다.
 
     이름이 유일하면 수신자를 몰라도 그 함수가 맞다. 여럿이면 등록 자체를 안 했으므로
@@ -337,7 +337,7 @@ def _numeric_cast(node: ir.Opaque, ctx: Ctx) -> bool:
 def _env_lookup(path: str, env: dict[str, Trace], slots: bool = False) -> Trace | None:
     """정확 일치 또는 오염된 경로의 하위 경로(x 오염 -> x.y 도 오염).
 
-    slots=True 면 반대 방향도 본다 — d["b"] 만 오염된 상태에서 d 를 통째로(또는 상수가
+    slots=True 면 반대 방향도 본다 · d["b"] 만 오염된 상태에서 d 를 통째로(또는 상수가
     아닌 인덱스로) 읽으면 그 슬롯이 딸려 나온다. 슬롯을 상수 키로 특정한 읽기에는
     쓰지 않는다. 그랬다가는 d["a"] 를 읽어도 d["b"] 의 오염이 나와 키 단위 정밀도가
     무의미해진다.
@@ -392,7 +392,7 @@ def _check_call_paths(test: ir.Node, ctx: Ctx) -> set[str]:
         if n is None:
             continue
         # `!=` 만 본다. `strcmp(x,"a") == 0` 은 **일치했다**는 뜻이라 기본값으로
-        # 바꾸는 분기의 조건이 될 수 없다 — 빠져나온 쪽에서 x 가 무엇인지 모른다.
+        # 바꾸는 분기의 조건이 될 수 없다 · 빠져나온 쪽에서 x 가 무엇인지 모른다.
         if isinstance(n, ir.Binary) and n.op == "!=" and len(n.children) == 2:
             for x, y in ((n.children[0], n.children[1]), (n.children[1], n.children[0])):
                 if not (_is_const(y) and isinstance(x, ir.Call)):
@@ -410,7 +410,7 @@ def _check_call_paths(test: ir.Node, ctx: Ctx) -> set[str]:
 
 
 def _defaulted_path(s: ir.If, env: dict[str, Trace], ctx: Ctx) -> str | None:
-    """`if (검사 실패) v = 기본값;` — 합류 후 v 가 고정 집합 안이면 그 경로.
+    """`if (검사 실패) v = 기본값;` · 합류 후 v 가 고정 집합 안이면 그 경로.
 
         const char *safe = data;
         if (strcmp(data, "/bin/echo") != 0 && strcmp(data, "/bin/cat") != 0)
@@ -424,7 +424,7 @@ def _defaulted_path(s: ir.If, env: dict[str, Trace], ctx: Ctx) -> str | None:
     결과를 상수와 비교 · 부정된 validator 토큰 `!m.Success`)이어야 한다. `if (x == "a")
     v = 상수;` 는 빠져나온 쪽에서 x 가 무엇인지 모르므로 인정하지 않는다.
 
-    else 가 있어도 된다 — 단 else 가 v 에 넣는 값이 **검사된 값 자신(또는 그 원본)**일 때만.
+    else 가 있어도 된다 · 단 else 가 v 에 넣는 값이 **검사된 값 자신(또는 그 원본)**일 때만.
         Match m = r.Match(x);
         if (!m.Success) { v = ""; } else { v = x; }     // v 는 "" 이거나 검증된 x
     SARD C# 의 "only numbers" 필터가 이 형태다. else 가 검사와 무관한 값을 넣으면
@@ -449,15 +449,15 @@ def _defaulted_path(s: ir.If, env: dict[str, Trace], ctx: Ctx) -> str | None:
                 tests.append(n.test)
             for attr in ("body", "then", "orelse", "children"):
                 stack.extend(c for c in (getattr(n, attr, None) or []) if isinstance(c, ir.Node))
-    # 조건 워커(_compared_paths·_check_call_paths)는 비싸다 — else 없는 모든 if 에서
+    # 조건 워커(_compared_paths·_check_call_paths)는 비싸다 · else 없는 모든 if 에서
     # 요약 실행마다 돈다(java200 요약 시간의 19%). 아래 판정은 "본문이 대입한 변수가
     # 지금 오염 상태" 일 때만 의미가 있으므로, 그 변수가 하나도 없으면 조건은 볼 것도
-    # 없이 None 이다. 걸러낸 뒤에만 조건을 걷는다 — 결과는 같고 대부분 여기서 끝난다.
+    # 없이 None 이다. 걸러낸 뒤에만 조건을 걷는다 · 결과는 같고 대부분 여기서 끝난다.
     if not any(v in env for v in assigns):
         return None
     # 조건이 검사한 경로는 if 노드와 규칙(정제 함수 목록)에만 의존하고 env 와 무관하다.
     # 요약 계산이 같은 함수를 파라미터마다·반복마다 다시 돌리므로 같은 if 를 백 번 넘게
-    # 걷고 있었다(java200: 552개 노드에 71,062회). 노드에 규칙별로 메모한다 — 노드와
+    # 걷고 있었다(java200: 552개 노드에 71,062회). 노드에 규칙별로 메모한다 · 노드와
     # 수명이 같아 id 재사용 위험이 없고, 아래는 읽기만 하므로 공유해도 된다.
     memo = s.__dict__.setdefault("_defaulted_checked", {})
     checked: set[str] | None = memo.get(ctx.rule.id)
@@ -474,7 +474,7 @@ def _defaulted_path(s: ir.If, env: dict[str, Trace], ctx: Ctx) -> str | None:
             continue
         if else_assigns:
             # else 는 검사된 값(또는 그 원본)만 v 에 넣어야 한다. `m` 을 검사했으면
-            # `m = r.Match(x)` 의 x 가 그 원본이다 — 트레이스가 유래를 들고 있다.
+            # `m = r.Match(x)` 의 x 가 그 원본이다 · 트레이스가 유래를 들고 있다.
             ok = checked | _derived_origins(env, checked)
             ew = else_assigns.get(v)
             if not ew or any(path_of(w.value) not in ok for w in ew):
@@ -487,7 +487,7 @@ def _defaulted_path(s: ir.If, env: dict[str, Trace], ctx: Ctx) -> str | None:
 
 
 def _negated_validator_paths(test: ir.Node, ctx: Ctx) -> set[str]:
-    """`!m.Success` — 규칙의 validators 토큰이 부정된 멤버 접근으로 나타난 조건.
+    """`!m.Success` · 규칙의 validators 토큰이 부정된 멤버 접근으로 나타난 조건.
     검사 실패 쪽이므로 기본값 대입 분기의 조건이 될 수 있다. 검사 대상은 수신자 `m`."""
     out: set[str] = set()
     if not ctx.rule.validators:
@@ -509,13 +509,13 @@ def _negated_validator_paths(test: ir.Node, ctx: Ctx) -> set[str]:
 
 
 def _const_selected(node: ir.Ternary, env: dict[str, Trace], ctx: Ctx) -> bool:
-    """`검사(x) ? x : 상수` — 결과가 반드시 미리 정해진 값인가.
+    """`검사(x) ? x : 상수` · 결과가 반드시 미리 정해진 값인가.
 
         safe = (data == "asc" || data == "desc") ? data : std::string("asc");
         system(safe.c_str());
 
     참 분기를 타면 data 는 비교한 상수 중 하나이고, 거짓 분기는 상수다. 그러므로
-    safe 는 어느 쪽이든 상수다 — 과대근사가 아니라 **확정**이다. C++ 코퍼스 오탐
+    safe 는 어느 쪽이든 상수다 · 과대근사가 아니라 **확정**이다. C++ 코퍼스 오탐
     130건 중 117건이 이 형태였다.
 
     조건에 나오는 검사가 전부 **남기는 값 하나만** 가리킬 때만 인정한다.
@@ -539,7 +539,7 @@ def _const_selected(node: ir.Ternary, env: dict[str, Trace], ctx: Ctx) -> bool:
                 return True
             continue
         if positive:
-            # regex_match(data, re) ? data : "default" — 검사 호출 형태. 이쪽은 설정
+            # regex_match(data, re) ? data : "default" · 검사 호출 형태. 이쪽은 설정
             # 인자(정규식 객체)도 같이 걸리므로 포함 여부만 본다.
             if p in (_guarded_paths(test, ctx) | _lookup_guarded(test)):
                 return True
@@ -571,7 +571,7 @@ def _taint(node: ir.Node, env: dict[str, Trace], ctx: Ctx) -> Trace | None:
         const_slot = (isinstance(node, ir.Member) and node.computed
                       and _const_key(node.index) is not None)
         if isinstance(node, ir.Member) and not node.computed and node.prop in _SIZE_PROPS:
-            # x.length — 수치라 payload 를 sink 로 옮길 수 없다. env 조회보다 먼저
+            # x.length · 수치라 payload 를 sink 로 옮길 수 없다. env 조회보다 먼저
             # 봐야 한다: 'x' 가 오염이면 하위 경로 'x.length' 도 오염으로 잡히기 때문.
             # 호출 형태(x.length())는 라이브러리 요약이 이미 끊고 있고 이건 속성 형태다.
             return None
@@ -589,15 +589,15 @@ def _taint(node: ir.Node, env: dict[str, Trace], ctx: Ctx) -> Trace | None:
                 #
                 # 단 **베이스의 경로를 알 때만** 확정이다. `(await db.query(…)).rows[0]`
                 # 처럼 베이스가 호출 결과라 경로가 안 나오면 위 조회가 애초에 일어나지
-                # 않았으므로 '깨끗함이 확인됐다'고 말할 수 없다 — 그대로 내려가야 한다.
+                # 않았으므로 '깨끗함이 확인됐다'고 말할 수 없다 · 그대로 내려가야 한다.
                 return None
             if node.computed:
-                # 인덱스를 특정할 수 없는 읽기 — 컨테이너의 어느 슬롯이든 나올 수 있다.
+                # 인덱스를 특정할 수 없는 읽기 · 컨테이너의 어느 슬롯이든 나올 수 있다.
                 base = path_of(node.obj)
                 if base and (hit := _env_lookup(base, env, slots=True)) is not None:
                     return hit + [Step("propagation", node.loc, _snippet(node.loc, ctx.src))]
             elif _var_rooted(node.obj):
-                # o.safe — 변수에 담긴 객체의 알려진 속성 하나만 읽는다. 위 조회에서
+                # o.safe · 변수에 담긴 객체의 알려진 속성 하나만 읽는다. 위 조회에서
                 # 안 걸렸다면 그 슬롯도, 그 슬롯을 품은 어떤 조상도 오염이 아니다
                 # (_env_lookup 이 접두 일치로 조상까지 본다). 여기서 객체 전체로
                 # 되돌아가면 o.cmd 의 오염이 o.safe 로 새어 나온다.
@@ -610,7 +610,7 @@ def _taint(node: ir.Node, env: dict[str, Trace], ctx: Ctx) -> Trace | None:
         if cp and _is_sanitizer(cp, ctx.rule, node, ctx):
             return None  # 정제 통과 -> 오염 끊김
 
-        # map.get("키") — 넣을 때 키 단위로 기록했으므로 읽을 때도 그 슬롯만 본다.
+        # map.get("키") · 넣을 때 키 단위로 기록했으므로 읽을 때도 그 슬롯만 본다.
         if cp and "." in cp and node.args and not _matches_source(cp, ctx.rule):
             recv, _, meth = cp.rpartition(".")
             if meth in _MAP_GET:
@@ -635,30 +635,30 @@ def _taint(node: ir.Node, env: dict[str, Trace], ctx: Ctx) -> Trace | None:
                 tr = _taint(a, env, ctx)
                 if tr and (i + shift) in summ.returns_tainted:
                     return tr + [step]
-            # obj.getData() — 객체가 오염이면 게터의 리턴도 오염이다.
+            # obj.getData() · 객체가 오염이면 게터의 리턴도 오염이다.
             if summ.self_returns and isinstance(node.callee, ir.Member):
                 if rt := _taint(node.callee.obj, env, ctx):
                     return rt + [step]
-            # new Svc(오염) — 인자가 필드로 들어가면 만들어진 객체 자체가 오염이다.
+            # new Svc(오염) · 인자가 필드로 들어가면 만들어진 객체 자체가 오염이다.
             if summ.is_ctor and summ.taints_self:
                 csh = 1 if summ.implicit_self else 0
                 for i, a in enumerate(node.args):
                     if (i + csh) in summ.taints_self and (tr := _taint(a, env, ctx)):
                         return tr + [step]
             if cp and (hit := _env_lookup(cp, env)) is not None:
-                return hit + [step]      # 변수에 담긴 클로저 — 위 ir.Function 참조
+                return hit + [step]      # 변수에 담긴 클로저 · 위 ir.Function 참조
             return None  # 인자가 오염돼도 리턴으로 흐르지 않으면 오염 아님(정밀도)
 
         # 분석 대상 밖 함수. 표준 라이브러리처럼 동작이 선언된 것은 그대로 쓴다.
-        # 수신자가 리터럴이면("abc".equals(x)) 점 경로가 안 나온다 — 메서드 이름은 쓸 수 있다.
+        # 수신자가 리터럴이면("abc".equals(x)) 점 경로가 안 나온다 · 메서드 이름은 쓸 수 있다.
         lookup = cp or (node.callee.prop if isinstance(node.callee, ir.Member) else None)
         verdict = _library().verdict(lookup, ctx.rule.languages) if lookup else None
         if verdict == BLOCK:
-            # 리턴이 길이·불리언이라 payload 를 sink 로 옮길 수 없다 — 오염이 여기서 끊긴다.
+            # 리턴이 길이·불리언이라 payload 를 sink 로 옮길 수 없다 · 오염이 여기서 끊긴다.
             return None
 
         # 나머지는 인자 오염이 결과로 흐른다고 과대근사한다. 그 함수 안에서 정제됐을 수도
-        # 있으므로 '불확실'로 표시해 둔다 — 동작이 선언된 함수는 확정이라 표시하지 않는다.
+        # 있으므로 '불확실'로 표시해 둔다 · 동작이 선언된 함수는 확정이라 표시하지 않는다.
         for a in node.args:
             tr = _taint(a, env, ctx)
             if tr:
@@ -671,10 +671,10 @@ def _taint(node: ir.Node, env: dict[str, Trace], ctx: Ctx) -> Trace | None:
         return _taint(node.callee, env, ctx)
 
     if isinstance(node, ir.Function):
-        # capture := func() string { return data } — 요약은 **파라미터만** 본다.
+        # capture := func() string { return data } · 요약은 **파라미터만** 본다.
         # 바깥 변수를 잡아 돌려주는 클로저는 "인자가 리턴으로 흐르지 않는다"가 되어
         # 통째로 끊긴다. 리턴식을 지금 환경에서 직접 재 보면 된다(파라미터로 가려진
-        # 이름은 제외 — 그쪽은 요약이 이미 맞게 처리한다).
+        # 이름은 제외 · 그쪽은 요약이 이미 맞게 처리한다).
         shadow = {p.name for p in node.params}
         inner = {k: v for k, v in env.items() if k.split(".")[0] not in shadow}
         for r in _returns_of(node):
@@ -689,7 +689,7 @@ def _taint(node: ir.Node, env: dict[str, Trace], ctx: Ctx) -> Trace | None:
         return None      # 어느 쪽을 타든 미리 정해진 값이다
 
     if isinstance(node, ir.FOLDED):
-        # (int)$x · (float)$x — 숫자로 바꾼 값은 payload 를 담을 수 없다. 규칙과 무관한
+        # (int)$x · (float)$x · 숫자로 바꾼 값은 payload 를 담을 수 없다. 규칙과 무관한
         # 자료형의 성질이라 sanitizers(규칙별 함수 목록)가 아니라 여기서 끊는다.
         if isinstance(node, ir.Opaque) and node.kind.endswith("cast_expression"):
             if _numeric_cast(node, ctx):
@@ -819,7 +819,7 @@ def _check_sinks(node: ir.Node, env: dict[str, Trace], ctx: Ctx) -> None:
         sink = _sink_for(cp, ctx.rule) if cp else None
         if sink is not None:
             # arg 미지정 = 모든 인자가 대상. arg 를 지정했는데 그 자리가 없는 호출은
-            # 규칙이 말하는 sink 가 아니다 — 예전엔 이 경우도 전부 검사로 떨어져서
+            # 규칙이 말하는 sink 가 아니다 · 예전엔 이 경우도 전부 검사로 떨어져서
             # 규칙이 명시적으로 제외한 인자를 잡아 오탐을 냈다.
             if sink.arg is None:
                 targets = call.args
@@ -842,7 +842,7 @@ def _check_sinks(node: ir.Node, env: dict[str, Trace], ctx: Ctx) -> None:
         summ = (_user_function(cp, ctx) or _local_function(cp, call.callee, ctx)
                 or _unique_function(cp, call.callee, len(call.args), ctx))
         if summ is not None and summ.self_sink_paths and isinstance(call.callee, ir.Member):
-            # svc.run() — 인자가 없어도 객체 안의 필드가 sink 로 간다.
+            # svc.run() · 인자가 없어도 객체 안의 필드가 sink 로 간다.
             rt = _taint(call.callee.obj, env, ctx)
             if rt:
                 enter = Step("call", call.loc, _snippet(call.loc, ctx.src))
@@ -867,7 +867,7 @@ def _check_assign_sink(s: ir.Assign, env: dict[str, Trace], ctx: Ctx) -> None:
     """`obj.Prop = 오염` 형태의 sink. C# `cmd.CommandText = query` 처럼 위험 지점이
     호출이 아니라 프로퍼티 대입인 규칙(kind='assign')을 여기서 검사한다. LHS 의 프로퍼티
     이름이 sink 목록에 있고 RHS 가 오염됐으면 finding. 상수 CommandText(파라미터라이즈드
-    질의)는 RHS 가 오염되지 않으므로 걸리지 않는다 — 정밀도가 유지된다."""
+    질의)는 RHS 가 오염되지 않으므로 걸리지 않는다 · 정밀도가 유지된다."""
     tgt = s.target
     if not isinstance(tgt, ir.Member) or tgt.computed:
         return
@@ -889,13 +889,13 @@ _MUTATORS = ("add", "addAll", "addFirst", "addLast", "put", "putAll", "putIfAbse
              "set",
              # Go·C# 은 메서드가 대문자로 시작한다. strings.Builder 누적
              # (b.WriteString(오염) → b.String())과 atomic.Value 저장(v.Store(오염) →
-             # v.Load())이 전부 이 형태다 — 이름만 모르고 있었다.
+             # v.Load())이 전부 이 형태다 · 이름만 모르고 있었다.
              "Write", "WriteString", "WriteByte", "WriteRune", "Store",
              "Add", "Append", "Insert", "Push", "Put", "Set")
 
 
 # 키가 리터럴인 맵 접근은 키 단위로 구분한다. map.put("a", 오염) 뒤에 map.get("b") 를
-# 읽는 코드를 통째로 오염으로 보면 오탐이 된다 — 리터럴 키는 공짜로 정확해진다.
+# 읽는 코드를 통째로 오염으로 보면 오탐이 된다 · 리터럴 키는 공짜로 정확해진다.
 _MAP_PUT = ("put", "putIfAbsent", "setProperty", "setAttribute")
 _MAP_GET = ("get", "getOrDefault", "getProperty", "getAttribute")
 
@@ -923,7 +923,7 @@ def _out_params(node: ir.Node, env: dict[str, Trace], ctx: Ctx) -> dict[str, Tra
       outcopy   snprintf(cmd, n, "%s", x)    x 의 오염을 cmd 로 옮긴다
 
     리턴값만 보면 C 코드가 통째로 미탐이다. 어떤 호출의 몇 번째 인자가 출력인지는
-    규칙이 선언한다 — 언어마다 API 가 다르기 때문이다.
+    규칙이 선언한다 · 언어마다 API 가 다르기 때문이다.
     """
     pats = [s for s in ctx.rule.sources if s.kind in ("outparam", "outcopy")]
     if not pats:
@@ -944,7 +944,7 @@ def _out_params(node: ir.Node, env: dict[str, Trace], ctx: Ctx) -> dict[str, Tra
             if s.kind == "outparam":          # 그 자체가 입력이다(fgets · ShouldBindJSON)
                 tr = [Step("source", call.loc, _snippet(call.loc, ctx.src))]
             else:                             # 다른 값을 그 자리로 옮긴다(snprintf · Decode)
-                # 수신자도 본다 — json.NewDecoder(오염).Decode(&v) 는 오염이 수신자에 있다.
+                # 수신자도 본다 · json.NewDecoder(오염).Decode(&v) 는 오염이 수신자에 있다.
                 recv = call.callee.obj if isinstance(call.callee, ir.Member) else None
                 tr = next((t for a in ([recv] if recv is not None else [])
                            + [a for i, a in enumerate(call.args) if i != s.arg]
@@ -975,7 +975,7 @@ def _apply_mutations(node: ir.Node, env: dict[str, Trace], ctx: Ctx) -> dict[str
             continue
         recv, _, meth = cp.rpartition(".")
         if recv in env and _is_sanitizer(cp, ctx.rule, call, ctx):
-            # sb.Replace("'", "&apos;") — 반환값을 안 쓰고 수신자를 제자리에서 씻는 정제.
+            # sb.Replace("'", "&apos;") · 반환값을 안 쓰고 수신자를 제자리에서 씻는 정제.
             # 값 흐름 안의 정제 판정(_taint)은 이 문을 못 본다. 규칙이 인정한 호출이면
             # 수신자의 오염을 뺀다(파생 슬롯 포함).
             env = {k: v for k, v in env.items() if k != recv and not k.startswith(recv + ".")}
@@ -993,7 +993,7 @@ def _apply_mutations(node: ir.Node, env: dict[str, Trace], ctx: Ctx) -> dict[str
             continue
 
         if meth not in _MUTATORS and recv not in env:
-            # 사용자 정의 세터도 컨테이너 변경과 같다 — 요약이 "이 인자는 필드로
+            # 사용자 정의 세터도 컨테이너 변경과 같다 · 요약이 "이 인자는 필드로
             # 들어간다"고 말하면 수신자를 오염으로 본다.
             summ = _user_function(cp, ctx) or _unique_function(cp, call.callee,
                                                                len(call.args), ctx)
@@ -1024,7 +1024,7 @@ def _guarded_paths(test: ir.Node, ctx: Ctx) -> set[str]:
     지금까지는 p 가 그대로 오염으로 남아 오탐이 됐다(벤치마크 오탐의 주 원인).
     조건이 규칙의 sanitizer 를 그 경로에 적용했다면, 참 분기 안에서는 검증된 것으로 본다.
 
-    부정형(`!isNumeric(p)`)은 참 분기가 오히려 위험한 쪽이므로 아무것도 지우지 않는다 —
+    부정형(`!isNumeric(p)`)은 참 분기가 오히려 위험한 쪽이므로 아무것도 지우지 않는다 ·
     모르면 오염으로 두는 기존 과대근사를 유지한다. 부정은 노드 타입으로 판별할 수 없다:
     언어에 따라 `!expr` 이 Unary 가 아니라 Opaque 로 정규화되기 때문에 원본을 본다.
     """
@@ -1032,7 +1032,7 @@ def _guarded_paths(test: ir.Node, ctx: Ctx) -> set[str]:
     for call in _iter_calls(test):
         cp = path_of(call.callee)
         if cp is None and isinstance(call.callee, ir.Member):
-            # /^[0-9]+$/.test(x) — 리시버가 리터럴이라 점 경로가 나오지 않는다.
+            # /^[0-9]+$/.test(x) · 리시버가 리터럴이라 점 경로가 나오지 않는다.
             # 이름만으로도 검증 호출임을 알 수 있으면 인정한다.
             cp = call.callee.prop
         if not cp or not _is_sanitizer(cp, ctx.rule, call, ctx):
@@ -1043,7 +1043,7 @@ def _guarded_paths(test: ir.Node, ctx: Ctx) -> set[str]:
             p = path_of(a)
             if p:
                 out.add(p)
-        if "." in cp:                            # p.matches("...") — 수신자가 검증 대상
+        if "." in cp:                            # p.matches("...") · 수신자가 검증 대상
             out.add(cp.rpartition(".")[0])
     return out
 
@@ -1060,13 +1060,13 @@ def _negated(call: ir.Call, ctx: Ctx) -> bool:
 
 
 def _validated_paths(test: ir.Node, ctx: Ctx) -> set[str]:
-    """조건이 검증한 경로들 — 정제 함수를 부르지 않고 형태만 확인하는 형태.
+    """조건이 검증한 경로들 · 정제 함수를 부르지 않고 형태만 확인하는 형태.
 
         if '../' in name:      return 오류      # 거부하고 돌아간다
         open(base + name)                       # 여기서부터 name 은 검증됐다
 
     이 형태는 sanitizers(호출 이름)로는 잡히지 않는다. 무엇을 검증으로 인정할지는
-    규칙의 validators 가 선언한다 — 경로 조작은 '..' 포함 검사, 코드 주입은 따옴표
+    규칙의 validators 가 선언한다 · 경로 조작은 '..' 포함 검사, 코드 주입은 따옴표
     형식 검사처럼 유형마다 다르기 때문이다.
 
     한계는 분명하다. `'../' in name` 은 상대경로만 막고 절대경로(/etc/passwd)는 막지
@@ -1107,7 +1107,7 @@ def _lookup_guarded(test: ir.Node) -> set[str]:
         exec.Command("sh", "-c", "echo "+data)
 
     값이 **표의 키로 조회됐고** 그 분기가 돌아가 버렸다면, 이어지는 코드에서 그 값은
-    미리 정해진 집합의 원소다. 컨테이너 자체를 읽는 형태(`data[i]`)와는 다르다 —
+    미리 정해진 집합의 원소다. 컨테이너 자체를 읽는 형태(`data[i]`)와는 다르다 ·
     그쪽은 첨자가 아니라 베이스가 오염 경로다.
     """
     out: set[str] = set()
@@ -1128,7 +1128,7 @@ def _lookup_guarded(test: ir.Node) -> set[str]:
     return out
 
 
-#: nil 비교는 검증이 아니다 — 값이 있느냐를 물었을 뿐 무슨 값인지는 안 봤다.
+#: nil 비교는 검증이 아니다 · 값이 있느냐를 물었을 뿐 무슨 값인지는 안 봤다.
 _NULLS = frozenset({"nil", "null", "NULL", "None", "undefined"})
 
 
@@ -1167,7 +1167,7 @@ def _rejected_paths(test: ir.Node) -> set[str]:
         if ip.IsPrivate() || ip.IsLoopback() { 거부 }
 
     셋 다 "값을 보고 아니면 돌려보낸다"는 같은 일을 한다. 무엇을 검사로 인정할지가
-    이 함수의 전부다 — 넓히면 오탐이 줄고 재현율이 깎인다. `len(data) > 100` 은
+    이 함수의 전부다 · 넓히면 오탐이 줄고 재현율이 깎인다. `len(data) > 100` 은
     검사가 아니다(길이를 봤을 뿐 값은 그대로다). 그 경계가 테스트에 박혀 있다.
 
     호출부는 `_always_exits(then)` 인 분기에서만 부르므로 '거부한다'는 이미 참이다.
@@ -1179,14 +1179,14 @@ def _rejected_paths(test: ir.Node) -> set[str]:
         if n is None:
             continue
         if isinstance(n, ir.Binary) and n.op in ("==", "!=") and len(n.children) == 2:
-            # host == "metadata" — 값을 정해진 이름과 맞춰 본다.
+            # host == "metadata" · 값을 정해진 이름과 맞춰 본다.
             a, b = n.children
             for x, y in ((a, b), (b, a)):
                 if _is_const(y) and _var_rooted(x) and (p := path_of(x)):
                     out.add(p)
         elif (isinstance(n, ir.Call) and not n.args
                 and isinstance(n.callee, ir.Member) and _var_rooted(n.callee.obj)):
-            # ip.IsPrivate() / ip.IsLoopback() — 값 자체에 성질을 물었다.
+            # ip.IsPrivate() / ip.IsLoopback() · 값 자체에 성질을 물었다.
             # 인자가 있으면 제외한다: len(data) > 100 처럼 값을 인자로 넘겨 **다른 것**을
             # 계산한 형태는 값을 본 게 아니다. 그 경계가 재현율을 지킨다.
             if p := path_of(n.callee.obj):
@@ -1207,13 +1207,13 @@ def _derived_origins(env: dict[str, Trace], guarded: set[str]) -> set[str]:
         host      ← parsedURL.Hostname()
 
     `host` 를 검증했으면 `parsedURL` 과 `data` 도 같은 값의 다른 모습이다.
-    별도의 자료구조는 필요 없다 — env 의 Trace 가 이미 유래를 들고 있다.
+    별도의 자료구조는 필요 없다 · env 의 Trace 가 이미 유래를 들고 있다.
     `host` 의 트레이스는 `data` 의 트레이스로 시작한다. 형제(`other := data + "x"`)는
     갈라진 지점이 달라 그렇지 않다. 조상만 지우고 형제는 남기는 것이 계약이다.
     """
     out: set[str] = set()
     for g in guarded:
-        # 검증된 경로가 env 에 그대로 없을 수 있다 — `allowed[parsedURL.Hostname()]`
+        # 검증된 경로가 env 에 그대로 없을 수 있다 · `allowed[parsedURL.Hostname()]`
         # 의 키는 `parsedURL.Hostname` 이지만 오염을 들고 있는 것은 `parsedURL` 이다.
         tr = None
         while g and (tr := env.get(g)) is None:
@@ -1230,7 +1230,7 @@ def _always_exits(stmts: list[ir.Node]) -> bool:
     """이 블록이 끝까지 가지 않고 반드시 빠져나가는가.
 
     return 만 보면 예외로 거부하는 코드를 통째로 놓친다. NestJS 는 `throw new
-    BadRequestException(...)`, 파이썬은 raise, Go 는 panic 으로 거부한다 — 같은
+    BadRequestException(...)`, 파이썬은 raise, Go 는 panic 으로 거부한다 · 같은
     코퍼스의 express 판(return)과 nest 판(throw)이 점수가 2.7배 갈렸다.
     """
     for s in stmts:
@@ -1257,7 +1257,7 @@ def _run_nested(node: ir.Node, ctx: Ctx,
                 env: dict[str, Trace] | None = None) -> dict[str, Trace]:
     for fn in _iter_functions(node):
         # 클로저는 바깥 스코프를 그대로 붙잡는다. 빈 환경으로 돌리면 `v := 오염;
-        # go func(){ 위험(v) }()` 같은 형태가 통째로 미탐이다 — Go 의 고루틴·defer,
+        # go func(){ 위험(v) }()` 같은 형태가 통째로 미탐이다 · Go 의 고루틴·defer,
         # JS 의 콜백이 전부 이 모양이다. 파라미터로 받는 값은 seed 가 따로 덮는다.
         captured = {k: v for k, v in (env or {}).items()
                     if not any(p.name == k.split(".")[0] for p in fn.params)}
@@ -1265,7 +1265,7 @@ def _run_nested(node: ir.Node, ctx: Ctx,
                             seed={**captured, **(_callback_seed(fn, node, env, ctx) or {})})
         # 클로저가 바깥 변수를 **쓰는** 쪽도 밖으로 나와야 한다.
         #     go func() { ch <- data }();  v := <-ch
-        # 안에서 오염된 것만 올린다 — 안에서 정제됐다고 바깥의 오염을 지우면 안 된다
+        # 안에서 오염된 것만 올린다 · 안에서 정제됐다고 바깥의 오염을 지우면 안 된다
         # (콜백이 언제 도는지 모르는 상태에서 지우는 쪽은 미탐을 만든다).
         if env is not None and out:
             inner_params = {p.name for p in fn.params}
@@ -1279,7 +1279,7 @@ def _run_nested(node: ir.Node, ctx: Ctx,
 _ITER_METHODS = frozenset({
     "forEach", "map", "filter", "flatMap", "find", "findIndex", "some", "every",
     "then", "catch", "finally", "reduce", "sort", "each", "eachSeries", "eachLimit",
-    # 코틀린 스코프 함수 — 수신자를 그대로 람다에 넘긴다.
+    # 코틀린 스코프 함수 · 수신자를 그대로 람다에 넘긴다.
     "let", "also", "apply", "run", "takeIf", "takeUnless", "onEach", "mapNotNull",
     # 스위프트
     "compactMap", "flatMap", "first", "contains"})
@@ -1352,7 +1352,7 @@ def _goto_target(s: ir.Node, ctx: Ctx) -> str | None:
 
 def _label_of(s: ir.Node, ctx: Ctx) -> str | None:
     """`L: 문` 의 L. C# 의 `Skip: {}` 는 정규화 뒤 맨 Ident(Skip) 로 남고, 다른 문법은
-    Opaque(kind=labeled_statement) 로 온다 — 둘 다 원문이 `이름:` 으로 시작하는지 본다."""
+    Opaque(kind=labeled_statement) 로 온다 · 둘 다 원문이 `이름:` 으로 시작하는지 본다."""
     if isinstance(s, ir.Ident):
         return s.name if _LABEL_RE.match(ctx.src[s.loc.start_byte:s.loc.end_byte + 2]) else None
     if isinstance(s, ir.Opaque):
@@ -1368,7 +1368,7 @@ _LOGIC_OPS = frozenset({"&&", "||", "and", "or"})
 
 def _is_check(node: ir.Node, ctx: Ctx) -> bool:
     """이 식이 검사 결과(참/거짓)인가. 비교·논리식이거나 규칙이 아는 검사 호출만 인정한다.
-    `const v = data.trim(); if (!v) return;` 의 trim 처럼 값을 돌려주는 호출은 검사가 아니다 —
+    `const v = data.trim(); if (!v) return;` 의 trim 처럼 값을 돌려주는 호출은 검사가 아니다 ·
     그것까지 검사로 읽으면 빈 값 확인이 data 를 씻는다."""
     if isinstance(node, ir.Unary) and node.op in ("!", "not"):
         return True
@@ -1385,7 +1385,7 @@ def _flag_test(test: ir.Node, flags: dict[str, ir.Node], ctx: Ctx) -> tuple[ir.N
     """`if (blocked)` · `if (!ok)` 의 이름을, 같은 블록에서 그것을 정의한 검사식으로 읽는다.
 
     (검사식, 부정 여부). 검사 결과를 변수에 담으면 조건에는 이름만 남아 무엇을 검사했는지
-    보이지 않는다 — 실제 코드의 가드 절반이 이 모양이다. 해당 없으면 (원래 조건, False).
+    보이지 않는다 · 실제 코드의 가드 절반이 이 모양이다. 해당 없으면 (원래 조건, False).
     """
     node, neg = test, False
     if isinstance(node, ir.Unary) and node.op in ("!", "not") and len(node.children) == 1:
@@ -1399,7 +1399,7 @@ def _flag_test(test: ir.Node, flags: dict[str, ir.Node], ctx: Ctx) -> tuple[ir.N
 
 def _run(stmts: list[ir.Node], env: dict[str, Trace], ctx: Ctx) -> dict[str, Trace]:
     """문 리스트를 분석하고 끝난 시점의 오염 상태를 돌려준다."""
-    # 전방 goto: `goto L;` 시점의 상태를 `L:` 에서 합류시킨다 — 그 사이 구간(검증·정제)을
+    # 전방 goto: `goto L;` 시점의 상태를 `L:` 에서 합류시킨다 · 그 사이 구간(검증·정제)을
     # 건너뛸 수 있다는 뜻이다. 모르고 선형으로 읽으면 건너뛴 검증이 오염을 씻어 버린다
     # (SARD C# 의 goto 변형이 그랬다). 같은 블록 안의 라벨만 본다(뒤로 가는 goto 는 없음).
     pending: dict[str, list[dict[str, Trace]]] = {}
@@ -1433,7 +1433,7 @@ def _run(stmts: list[ir.Node], env: dict[str, Trace], ctx: Ctx) -> dict[str, Tra
             tr = _taint(s.value, env, ctx)
             p = path_of(s.target)
             if p and isinstance(s.value, ir.Opaque) and s.value.kind == "object_literal":
-                # const o = { a: 오염, b: '안전' } — 슬롯별로 담아 o.b 읽기를 지킨다.
+                # const o = { a: 오염, b: '안전' } · 슬롯별로 담아 o.b 읽기를 지킨다.
                 env = dict(env)
                 env.pop(p, None)
                 for pair in s.value.children:
@@ -1452,8 +1452,8 @@ def _run(stmts: list[ir.Node], env: dict[str, Trace], ctx: Ctx) -> dict[str, Tra
                     env[p] = tr + [Step("propagation", s.loc, _snippet(s.loc, ctx.src))]
                 elif s.operator == "=" and _precise_target(s.target):
                     env.pop(p, None)
-                # x += 안전값 은 앞서 담긴 오염을 지우지 않는다 — 덧붙일 뿐이다.
-                # m["c"] = 안전값 도 마찬가지다 — 경로가 m 으로 뭉개져 있어서
+                # x += 안전값 은 앞서 담긴 오염을 지우지 않는다 · 덧붙일 뿐이다.
+                # m["c"] = 안전값 도 마찬가지다 · 경로가 m 으로 뭉개져 있어서
                 # 지우면 m["b"] 에 담긴 오염까지 같이 사라진다.
 
         elif isinstance(s, ir.Return):
@@ -1468,7 +1468,7 @@ def _run(stmts: list[ir.Node], env: dict[str, Trace], ctx: Ctx) -> dict[str, Tra
         elif isinstance(s, ir.If):
             _check_sinks(s.test, env, ctx)
             if s.taken is not None:
-                # 조건이 리터럴만으로 정해진다(constfold) — 실행되는 가지는 하나뿐이다. 비워진
+                # 조건이 리터럴만으로 정해진다(constfold) · 실행되는 가지는 하나뿐이다. 비워진
                 # 반대편을 가능한 경로로 합류시키면 if 앞의 오염이 되살아난다(SARD C# 에서
                 # 정제를 `if((1==1)){…}` 로 감싼 변형이 버킷마다 2/3 였다).
                 env = _run(s.then if s.taken else s.orelse, dict(env), ctx)
@@ -1476,7 +1476,7 @@ def _run(stmts: list[ir.Node], env: dict[str, Trace], ctx: Ctx) -> dict[str, Tra
             env = _bind_inline(s.test, env, ctx)
             # 조건이 검증한 경로는 참 분기에서만 오염을 뺀다(경로 민감도 최소판).
             gtest, gneg = _flag_test(s.test, flags, ctx)
-            # 부정된 플래그(`if (!ok) { … }`)의 참 분기는 실패한 쪽이다 — 거기서는 지우지 않는다.
+            # 부정된 플래그(`if (!ok) { … }`)의 참 분기는 실패한 쪽이다 · 거기서는 지우지 않는다.
             guarded = _guarded_paths(s.test if gneg else gtest, ctx)
             then_env = _run(s.then, _drop_guarded(dict(env), guarded), ctx)
             else_env = _run(s.orelse, dict(env), ctx)
@@ -1519,7 +1519,7 @@ def _run_loop(node: ir.Loop, env: dict[str, Trace], ctx: Ctx) -> dict[str, Trace
         cur = nxt
     after = _run(node.body, dict(cur), ctx)
     if node.at_least_once or _const_true(node.test):
-        # do-while · while(true) · for(;;) — 본문이 최소 한 번은 돌므로 "0회 실행"
+        # do-while · while(true) · for(;;) · 본문이 최소 한 번은 돌므로 "0회 실행"
         # 경로(루프 전 상태)는 없다. 그 상태를 합류시키면 본문이 검증해 지운 오염이
         # 루프 전 값으로 되살아난다(SARD C# 의 루프로 감싼 안전 변형이 전부 오탐).
         return _drop_escaped(after, node, env, ctx)
@@ -1527,7 +1527,7 @@ def _run_loop(node: ir.Loop, env: dict[str, Trace], ctx: Ctx) -> dict[str, Trace
 
 
 def _const_true(test: ir.Node | None) -> bool:
-    """조건이 항상 참인가 — 없거나(for(;;)), `true`, 같은 리터럴의 `==`(`1==1`)."""
+    """조건이 항상 참인가 · 없거나(for(;;)), `true`, 같은 리터럴의 `==`(`1==1`)."""
     if test is None:
         return True
     if isinstance(test, ir.Literal):
@@ -1607,14 +1607,14 @@ def _summarize(info: FuncInfo, rule: Rule, summaries: dict[str, Summary]) -> Sum
         if paths:
             result.sink_paths[i] = paths
 
-        # this.cmd = cmd — 이 파라미터가 객체 안에 남는다. 생성자·세터가 이 모양이다.
+        # this.cmd = cmd · 이 파라미터가 객체 안에 남는다. 생성자·세터가 이 모양이다.
         if any(tr and tr[0].kind == "param" and _is_field(k)
                for k, tr in out_env.items()):
             result.taints_self.add(i)
 
     # (3) 수신자가 오염일 때. 호출부에서 obj.m() 의 인자는 비어 있으므로 파라미터
-    #     전파로는 절대 안 잡힌다 — 객체를 통째로 오염으로 두고 한 번 더 돌린다.
-    #     수신자를 언급조차 않는 함수(대부분이 그렇다)는 결과가 뻔하므로 건너뛴다 —
+    #     전파로는 절대 안 잡힌다 · 객체를 통째로 오염으로 두고 한 번 더 돌린다.
+    #     수신자를 언급조차 않는 함수(대부분이 그렇다)는 결과가 뻔하므로 건너뛴다 ·
     #     이 검사가 없으면 함수마다 실행이 한 번씩 더 늘어 요약 계산이 배로 느려진다.
     if not _mentions_receiver(info):
         return result
@@ -1633,7 +1633,7 @@ def _mentions_receiver(info: FuncInfo) -> bool:
 
     안 쓰는 함수(대부분이 그렇다)는 수신자를 오염시켜 돌려 봐야 결과가 같다. 이
     검사가 없으면 함수마다 실행이 한 번 더 늘어 요약 계산이 배로 느려진다. IR 을
-    보는 이유는 코틀린·스위프트가 필드를 `this.` 없이 쓰기 때문이다 — 원문에는
+    보는 이유는 코틀린·스위프트가 필드를 `this.` 없이 쓰기 때문이다 · 원문에는
     이름만 있고, `this.` 는 정규화기가 붙인다.
     """
     cached = getattr(info, "_uses_receiver", None)
@@ -1667,7 +1667,7 @@ def _is_field(path: str) -> bool:
 def compute_summaries(registry: dict[str, FuncInfo], rule: Rule) -> dict[str, Summary]:
     """레지스트리의 모든 함수 요약을 고정점까지 반복 계산한다.
 
-    호출 순서를 위상 정렬하는 대신 반복한다 — 요약은 단조 증가하므로 몇 번이면 수렴하고,
+    호출 순서를 위상 정렬하는 대신 반복한다 · 요약은 단조 증가하므로 몇 번이면 수렴하고,
     재귀·상호재귀도 별도 처리 없이 자연히 다뤄진다(반복 상한으로 종료 보장).
     """
     summaries: dict[str, Summary] = {name: Summary() for name in registry}
@@ -1690,7 +1690,7 @@ def compute_summaries(registry: dict[str, FuncInfo], rule: Rule) -> dict[str, Su
             break
 
     # 같은 이름의 정의가 여럿이어도 요약이 전부 같으면 수신자를 몰라도 결과는 하나다.
-    # 그때만 유일 이름으로 승격한다 — 서로 다르면 그대로 두어 해석하지 않는다.
+    # 그때만 유일 이름으로 승격한다 · 서로 다르면 그대로 두어 해석하지 않는다.
     # (실측: 파이썬 코퍼스의 doSomething 은 정의가 둘인데 둘 다 인자를 그대로 돌려준다.)
     for name in {k.rsplit("#alt", 1)[0] for k in summaries if "#alt" in k}:
         if unique_name(name) in summaries:
@@ -1780,7 +1780,7 @@ def _iter_deep(node):
 
 
 def _touches(stmt: ir.Node, builder: str) -> bool:
-    """이 문 어딘가에서 빌더를 건드리는가 — 메서드 호출의 수신자이거나 대입의 대상."""
+    """이 문 어딘가에서 빌더를 건드리는가 · 메서드 호출의 수신자이거나 대입의 대상."""
     for n in _iter_deep(stmt):
         if isinstance(n, ir.Call) and (path_of(n.callee) or "").rpartition(".")[0] == builder:
             return True
@@ -1799,7 +1799,7 @@ def _escape_switch(node: ir.Node, scrutinee: str, ctx: Ctx) -> tuple[str, set[st
     - 빌더에 붙는 것은 값이 확정되는 리터럴이거나, default 에서만 스크루티니(원문 글자).
       case 가 원문을 그대로 붙이면 그 문자는 치환되지 않은 것이다.
     - 치환값에서 16진 탈출(역슬래시 + 두 자리)을 걷어낸 나머지에 규칙의 필수 문자가
-      남으면 탈출이 아니다 — `case '*': Append("*")` 는 상수지만 아무것도 막지 않고,
+      남으면 탈출이 아니다 · `case '*': Append("*")` 는 상수지만 아무것도 막지 않고,
       역슬래시를 앞에 붙이는 것(역슬래시 + 괄호)도 문자를 그대로 남긴다.
     - case 본문에 호출 말고 다른 문(중첩 if 등)이 있으면 무엇이 붙는지 보장할 수 없다.
     """
@@ -1841,11 +1841,11 @@ def _charwise_escaped(loop: ir.Loop, ctx: Ctx) -> set[str]:
     """이 루프가 규칙의 필수 문자를 전부 치환하는 인코더로 채우는 빌더들.
 
     루프 본문에서 `c` 를 switch 하는 자리(맨 Ident 뒤의 If 사슬)를 찾는다. 그 switch 밖의
-    어떤 문도 — 중첩된 if·루프 안까지 — 같은 빌더를 건드리거나 다시 대입해서는 안 된다.
+    어떤 문도 · 중첩된 if·루프 안까지 · 같은 빌더를 건드리거나 다시 대입해서는 안 된다.
     있으면 원문이 다른 길로 들어갈 수 있으므로 인식을 포기한다.
     노드와 규칙에만 의존하므로 노드에 규칙별로 메모한다.
     # ponytail: C# 의 switch 정규화 형태(라벨이 *pattern Opaque)에 맞춘 인식이다.
-    # 다른 언어는 case 라벨의 IR 모양이 달라 걸리지 않는다 — 필요해지면 그 모양을 더한다.
+    # 다른 언어는 case 라벨의 IR 모양이 달라 걸리지 않는다 · 필요해지면 그 모양을 더한다.
     """
     need = ctx.rule.charwise_escapes
     if not need:
@@ -1873,7 +1873,7 @@ def _charwise_escaped(loop: ir.Loop, ctx: Ctx) -> set[str]:
 
 def _drop_escaped(result: dict[str, Trace], loop: ir.Loop, before: dict[str, Trace],
                   ctx: Ctx) -> dict[str, Trace]:
-    """인코더 루프가 채운 빌더는 오염이 아니다 — 루프 전부터 오염이던 빌더는 그대로 둔다."""
+    """인코더 루프가 채운 빌더는 오염이 아니다 · 루프 전부터 오염이던 빌더는 그대로 둔다."""
     esc = {b for b in _charwise_escaped(loop, ctx) if b not in before}
     if not esc:
         return result

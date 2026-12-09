@@ -1,7 +1,7 @@
-"""유형별 조치 권고·안전 예시 — 규칙 데이터에서 직접 쓰는 경량 테이블.
+"""유형별 조치 권고·안전 예시 · 규칙 데이터에서 직접 쓰는 경량 테이블.
 
 원래 report/pdf.py 안에 있었으나, reportlab·폰트를 끌어오는 PDF 작성기에 묶여 있어
-MCP `explain` 이 가져다 쓸 수 없었다. 여기로 분리한다 — 이 모듈은 **i18n(딕셔너리
+MCP `explain` 이 가져다 쓸 수 없었다. 여기로 분리한다 · 이 모듈은 **i18n(딕셔너리
 뿐)만 참조**하고 reportlab 을 import 하지 않는다. pdf.py 는 여기서 다시 가져다 쓴다.
 
 테스트 tests/test_remediation_map.py 가 모든 규칙의 매핑을 강제한다.
@@ -165,7 +165,7 @@ VULN_EXAMPLE = {
 #: 접미 매칭으로는 조치 유형이 안 잡히는 규칙. 여기 없으면 일반 문구로 떨어지므로
 #: tests/test_remediation_map.py 가 미매핑 규칙을 실패로 잡는다.
 _EXPLICIT_KEY = {
-    # DN·경로 문맥의 LDAP 주입 — 필터 문맥과 규칙은 나눴지만(탈출 문자가 다르다) 조치 권고는 같다.
+    # DN·경로 문맥의 LDAP 주입 · 필터 문맥과 규칙은 나눴지만(탈출 문자가 다르다) 조치 권고는 같다.
     "csharp.ldap-dn-injection": "ldap-injection",
     "sca.vulnerable-dependency": "dependency",
     "infra.ado-connection": "hardcoded-connection",
@@ -211,7 +211,7 @@ def rule_key(rule_id: str) -> str:
 def remediation_for(rule_id: str, en: bool = False) -> dict | None:
     """규칙 하나의 조치 정보. 매핑이 없으면 None(일반 문구로 떨어뜨릴지는 호출부 판단).
 
-    MCP `explain` 이 쓰는 진입점이다 — reportlab 없이 규칙 id 하나로 제목·설명·조치·
+    MCP `explain` 이 쓰는 진입점이다 · reportlab 없이 규칙 id 하나로 제목·설명·조치·
     안전 예시·취약 예시를 얻는다.
     """
     key = rule_key(rule_id)

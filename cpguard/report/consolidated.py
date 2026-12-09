@@ -18,7 +18,7 @@
     보류(deferred)                     -> 제외
     조치완료(fixed)                    -> 조치완료(최종 집계에서 빠진다)
 
-렌더러(pdf/word)는 이 모듈이 만든 dict 를 표로 옮기기만 한다 — 두 포맷이 같은 숫자를
+렌더러(pdf/word)는 이 모듈이 만든 dict 를 표로 옮기기만 한다 · 두 포맷이 같은 숫자를
 내도록 계산을 한 군데 둔다.
 """
 from __future__ import annotations
@@ -34,7 +34,7 @@ from .pdf import SEV_ORDER
 AUDIT_REASON = {"false_positive": "오탐", "deferred": "제외", "fixed": "조치완료"}
 AUDIT_REASON_EN = {"false_positive": "False positive", "deferred": "Excluded", "fixed": "Fixed"}
 
-#: 행안부 유형별 설명 — 참조 산출물의 '2. 진단 항목' 표에 들어가는 문안.
+#: 행안부 유형별 설명 · 참조 산출물의 '2. 진단 항목' 표에 들어가는 문안.
 GROUP_DESC = {
     "입력데이터 검증 및 표현": (
         "프로그램 입력값에 대한 검증 누락 또는 부적절한 검증, 데이터의 잘못된 형식 지정으로 "
@@ -106,7 +106,7 @@ def _sev_counts(findings) -> dict[str, int]:
 
 
 def _weakness_name(f, stds, lang: str) -> tuple[str, str, str]:
-    """(분류, 유형, 보안약점명) — 기준 표에 대응시킨다. 어디에도 없으면 규칙 id 로 적는다."""
+    """(분류, 유형, 보안약점명) · 기준 표에 대응시킨다. 어디에도 없으면 규칙 id 로 적는다."""
     en = lang == "en"
     cwe = (f.get("cwe") or "").strip().upper()
     for std in stds:
@@ -148,7 +148,7 @@ def build(scans, standards: list[str] | str | None = None, lang: str = "ko") -> 
             scan=scan, name=name, files=scan.file_count, lines=scan.code_lines,
             languages=langs, total=len(findings), sev=_sev_counts(findings)))
 
-        # 3.2 — 진단원이 조치대상에서 뺀 항목과 그 사유
+        # 3.2 · 진단원이 조치대상에서 뺀 항목과 그 사유
         notes = scan.audit_notes or {}
         for f, state in dropped:
             _cls, _grp, wname = _weakness_name(f, stds, lang)
@@ -161,7 +161,7 @@ def build(scans, standards: list[str] | str | None = None, lang: str = "ko") -> 
                 idx = findings.index(f)
                 row["opinion"] = (notes.get(str(idx)) or "").strip()
 
-        # 3.3 — 조치대상 기준
+        # 3.3 · 조치대상 기준
         kf = [f for f, _s in kept]
         by_weak: dict[tuple, dict] = {}
         for f in kf:
@@ -187,7 +187,7 @@ def build(scans, standards: list[str] | str | None = None, lang: str = "ko") -> 
         return {"files": sum(r.files for r in rows), "lines": sum(r.lines for r in rows),
                 "total": sum(r.total for r in rows), "sev": agg}
 
-    # 2. 진단 항목 — 기준별 유형과 항목 수. GROUP_DESC 는 한국어 유형명이 키다.
+    # 2. 진단 항목 · 기준별 유형과 항목 수. GROUP_DESC 는 한국어 유형명이 키다.
     groups = []
     for std in stds:
         seen = Counter(it.group for it in std.items)

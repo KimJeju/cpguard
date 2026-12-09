@@ -1,4 +1,4 @@
-"""`Regex.Replace(x, "")` — 문자 삭제형 정제, 명령 주입 규칙에서만.
+"""`Regex.Replace(x, "")` · 문자 삭제형 정제, 명령 주입 규칙에서만.
 
 SARD C# 은 `new Regex("[;invalid chars]").Replace(x, "")` 를 명령 주입엔 전부 good 으로
 라벨한다(bad 변형 없음). 경로 조작은 같은 형태가 필터 내용(문자집합 범위·정규식 앵커)에

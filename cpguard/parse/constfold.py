@@ -1,4 +1,4 @@
-"""상수 전파 — 컴파일 시점에 결과가 정해지는 분기를 접는다.
+"""상수 전파 · 컴파일 시점에 결과가 정해지는 분기를 접는다.
 
 왜 필요한가
 -----------
@@ -50,7 +50,7 @@ _INT_SUFFIX = "lLuUfFdD"
 
 #: 인자가 상수면 결과도 상수인 순수 수학 함수. `Math.Sqrt(42) <= 42` 같은 조건이 접힌다
 #: (SARD 가 정제를 감싸는 데 쓰는 형태의 절반). Math.X · math.x 로 부른 것과, 언어가 내장으로
-#: 주는 맨 이름 sqrt · pow · abs 만 본다 — 그 밖의 맨 이름은 사용자 함수일 수 있다.
+#: 주는 맨 이름 sqrt · pow · abs 만 본다 · 그 밖의 맨 이름은 사용자 함수일 수 있다.
 _PURE_MATH = {"sqrt": _math.sqrt, "pow": _math.pow, "abs": abs, "floor": _math.floor,
               "ceil": _math.ceil, "min": min, "max": max}
 _BARE_MATH = frozenset({"sqrt", "pow", "abs"})
@@ -116,7 +116,7 @@ def _eval(node: ir.Node, consts: dict[str, object]):
             return _UNK
 
     if isinstance(node, ir.Member) and node.computed and node.index is not None:
-        # "ABC"[1] — 리터럴 문자열/리스트를 상수 인덱스로 읽는 것은 컴파일 시점에 정해진다.
+        # "ABC"[1] · 리터럴 문자열/리스트를 상수 인덱스로 읽는 것은 컴파일 시점에 정해진다.
         base = _eval(node.obj, consts)
         idx = _eval(node.index, consts)
         if base is _UNK or idx is _UNK or not isinstance(idx, int):
@@ -143,7 +143,7 @@ def _eval(node: ir.Node, consts: dict[str, object]):
                 return _PURE_MATH[fname](*args)
             except Exception:
                 return _UNK          # 음수의 제곱근 · 인자 수 불일치 등 → 모르는 것으로
-        # "ABC".charAt(1) — 자바에서 같은 자리를 차지하는 형태.
+        # "ABC".charAt(1) · 자바에서 같은 자리를 차지하는 형태.
         if (isinstance(callee, ir.Member) and callee.prop in ("charAt", "substring")
                 and node.args):
             base = _eval(callee.obj, consts)
@@ -161,7 +161,7 @@ def _eval(node: ir.Node, consts: dict[str, object]):
     if isinstance(node, ir.Opaque):
         # 자바 등에서 문자열 리터럴은 조각을 자식으로 가진 래퍼로 온다. 조각의 원문이
         # 곧 값이다(따옴표가 벗겨진 채로 오므로 리터럴 파서로는 숫자로 오인한다).
-        # 파이썬의 보간 f-string 은 kind 가 'string' 이라 여기 걸리지 않는다 — 접으면 안 된다.
+        # 파이썬의 보간 f-string 은 kind 가 'string' 이라 여기 걸리지 않는다 · 접으면 안 된다.
         if node.kind in ("string_literal", "raw_string_literal", "interpreted_string_literal"):
             if all(isinstance(c, ir.Literal) for c in node.children):
                 return "".join(str(c.raw or "") for c in node.children)
@@ -219,10 +219,10 @@ def _simple_name(node: ir.Node) -> str | None:
     return node.name if isinstance(node, ir.Ident) else None
 
 
-#: 증감식의 IR 모양. 문법마다 이름이 다르고 일부는 `!x` · `-x` 도 같은 종류로 온다 — 그것까지
+#: 증감식의 IR 모양. 문법마다 이름이 다르고 일부는 `!x` · `-x` 도 같은 종류로 온다 · 그것까지
 #: 대입으로 세면 상수가 줄어들 뿐이라(보수적) 괜찮다.
 #: ponytail: ref/out 인자 · 포인터로 바꾸는 것은 세지 않는다. 그 이름을 상수로 믿는 구멍이
-#: 남아 있다 — 문제가 되면 호출 인자로 넘어간 이름을 통째로 빼는 쪽으로 넓힌다.
+#: 남아 있다 · 문제가 되면 호출 인자로 넘어간 이름을 통째로 빼는 쪽으로 넓힌다.
 _UPDATE_KINDS = frozenset({"update_expression", "postfix_unary_expression",
                            "prefix_unary_expression", "postfix_expression", "prefix_expression",
                            "inc_statement", "dec_statement"})
@@ -244,7 +244,7 @@ def _fold_scope(body: list[ir.Node], params: list[str]) -> None:
                 counts[name] += 1
         elif _is_update(n):
             # k++ · --k 도 대입이다. 빼먹으면 `int k = 0; k++; if (k == 1) {…}` 에서 k 를 0 으로
-            # 믿고 실제로 실행되는 가지를 죽은 코드로 지운다 — 그 안의 흐름을 통째로 놓친다.
+            # 믿고 실제로 실행되는 가지를 죽은 코드로 지운다 · 그 안의 흐름을 통째로 놓친다.
             for c in n.children:
                 name = _simple_name(c)
                 if name:
@@ -267,7 +267,7 @@ def _fold_scope(body: list[ir.Node], params: list[str]) -> None:
                 n.orelse = []
             elif t is False:
                 n.then = []
-            # 가지를 비우는 것만으로는 부족하다 — 엔진은 비워진 가지도 "가능한 경로"로 합류시켜
+            # 가지를 비우는 것만으로는 부족하다 · 엔진은 비워진 가지도 "가능한 경로"로 합류시켜
             # if 앞의 상태가 그대로 살아남는다. 실행되는 가지가 하나뿐임을 표시해 둔다.
             # 이 강한 판정은 **식별자 없이 리터럴만으로** 정해지는 조건에만 준다: 상수표는
             # "한 번만 대입된 이름"이라는 근사라서, 틀리면 가지 하나를 통째로 믿게 된다.
@@ -277,7 +277,7 @@ def _fold_scope(body: list[ir.Node], params: list[str]) -> None:
             continue
 
         if isinstance(n, ir.Loop) and n.test is not None:
-            # while ((4+2 <= 42)) { …; break; } — 조건이 리터럴만으로 참이면 본문은 최소 한 번
+            # while ((4+2 <= 42)) { …; break; } · 조건이 리터럴만으로 참이면 본문은 최소 한 번
             # 돈다. 거짓이면 한 번도 돌지 않는다(do-while 은 그래도 한 번 돈다).
             lit = _truth(_eval(n.test, {}))
             if lit is True:

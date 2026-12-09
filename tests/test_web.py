@@ -1,4 +1,4 @@
-"""대시보드 통합 테스트 — 업로드 → 안전해제 → 스캔 → 결과 렌더."""
+"""대시보드 통합 테스트 · 업로드 → 안전해제 → 스캔 → 결과 렌더."""
 import io
 import json
 import os
@@ -151,7 +151,7 @@ def test_audit_note_saves_as_plaintext():
     payload = "오탐 근거: 테스트 코드 <script>alert(1)</script>"
     r = c.post(f"/scan/{pk}/note/", {"index": "0", "note": payload})
     assert r.json()["ok"] is True
-    # 평문 그대로 저장(렌더는 프런트에서 escape) — 저장 단계에서 변형하지 않는다
+    # 평문 그대로 저장(렌더는 프런트에서 escape) · 저장 단계에서 변형하지 않는다
     assert Scan.objects.get(pk=pk).audit_notes["0"] == payload
     # 상세/작업대 응답이 note 를 실어 준다
     d = c.get(f"/scan/{pk}/api/finding/0").json()
@@ -494,7 +494,7 @@ def test_download_headers_are_ascii_rfc5987():
 def test_installer_spec_bundles_every_grammar():
     """설치본 스펙이 모든 tree-sitter 문법을 담는지.
 
-    손으로 적은 목록을 쓰던 시절 언어 7개가 빠져 있었다 — 개발 환경에서는 잘 되고
+    손으로 적은 목록을 쓰던 시절 언어 7개가 빠져 있었다 · 개발 환경에서는 잘 되고
     설치본에서만 그 언어가 조용히 동작하지 않아 알아채기 어렵다."""
     import re
     root = Path(__file__).resolve().parent.parent
@@ -508,7 +508,7 @@ def test_installer_spec_bundles_every_grammar():
 
 
 def test_word_report_downloads():
-    """Word 산출물 — 담당자가 고쳐 쓰는 원본."""
+    """Word 산출물 · 담당자가 고쳐 쓰는 원본."""
     import io
 
     from docx import Document
@@ -541,7 +541,7 @@ def test_pdf_report_is_grayscale():
         ops = page.get_contents().get_data().decode("latin-1", "replace")
         for m in re.finditer(r"([\d.]+) ([\d.]+) ([\d.]+) (?:rg|RG)", ops):
             colors.add(tuple(round(float(m.group(i)), 3) for i in (1, 2, 3)))
-    assert colors, "색 연산자를 하나도 못 찾았다 — 검사가 헛돌고 있다"
+    assert colors, "색 연산자를 하나도 못 찾았다 · 검사가 헛돌고 있다"
     non_gray = [c for c in colors
                 if abs(c[0] - c[1]) > 0.02 or abs(c[1] - c[2]) > 0.02]
     assert not non_gray, f"회색이 아닌 색이 남아 있다: {sorted(non_gray)}"
@@ -555,18 +555,25 @@ def test_readme_counts_match_reality():
 
     from cpguard.parse import loader
     from cpguard.taint.spec import load_rules
-    rules, exts = len(load_rules()), len(loader.SUPPORTED_EXTENSIONS)
+    from collections import Counter
+    taint = load_rules()
+    per_lang = Counter(r.id.split(".")[0] for r in taint)
     root = Path(__file__).resolve().parent.parent
     for name in ("README.md", "README.ko.md"):
         txt = (root / name).read_text(encoding="utf-8")
         badge = re.search(r"badge/taint%20rules-(\d+)-", txt)
-        assert badge and int(badge.group(1)) == rules, f"{name} 배지: {badge and badge.group(1)} != {rules}"
-        assert f"**{rules} rules**" in txt or f"**규칙 {rules}개**" in txt, f"{name} 본문 규칙 수"
-        assert f"{exts} file extensions" in txt or f"확장자 {exts}종" in txt, f"{name} 확장자 수"
+        assert badge and int(badge.group(1)) == len(taint), f"{name} 배지: {badge and badge.group(1)} != {len(taint)}"
+        # '무엇을 찾나' 표의 첫 행이 흐름 규칙 수다
+        assert re.search(rf"\*\*(Data flow \(taint\)|데이터 흐름\(taint\))\*\* \|[^|]+\| {len(taint)} \|", txt), f"{name} 본문 규칙 수"
+        # 언어 표: 확장자가 빠지지 않고, 언어별 규칙 수의 합이 전체와 같다
+        missing = [e for e in loader.SUPPORTED_EXTENSIONS if f"`{e}`" not in txt]
+        assert not missing, f"{name} 확장자 누락: {missing}"
+        rows = re.findall(r"^\| [^|]+ \| `\.[^|]+ \| (\d+) \|", txt, re.M)
+        assert sorted(map(int, rows)) == sorted(per_lang.values()), f"{name} 언어별 규칙 수: {rows} != {dict(per_lang)}"
 
 
 def test_audit_moves_the_open_count_not_the_detection_total():
-    """감사 상태가 조치대상 건수를 줄인다 — 탐지 총계는 스캔이 찾은 사실이라 그대로다.
+    """감사 상태가 조치대상 건수를 줄인다 · 탐지 총계는 스캔이 찾은 사실이라 그대로다.
 
     화면 숫자와 합본 보고서의 '최종 조치대상'이 같은 기준을 써야 제출물과 어긋나지 않는다.
     """
@@ -636,7 +643,7 @@ def test_workbench_keeps_the_list_and_the_verdict_within_reach():
 
 
 def test_issue_names_follow_the_selected_standard():
-    """기준을 고르면 목록이 그 기준의 점검항목명으로 부른다 — 이름의 출처는 항목 API 다."""
+    """기준을 고르면 목록이 그 기준의 점검항목명으로 부른다 · 이름의 출처는 항목 API 다."""
     c = Client()
     pk = _seed_scan(c)
     html = c.get(f"/scan/{pk}/", SERVER_NAME="127.0.0.1").content.decode()
@@ -665,7 +672,7 @@ def test_home_and_project_home_use_the_standard_item_names():
     # 집계 API 는 규칙마다 CWE 를 같이 줘서 화면이 이름을 붙일 수 있다
     top = c.get(f"/scan/{scan.pk}/api/summary", SERVER_NAME="127.0.0.1").json()["top_rules"]
     assert ["js.command-injection", "CWE-78"] in [[r[0], r[2]] for r in top]
-    # 홈은 프로젝트들이 가장 많이 쓴 기준을 따른다 — 테스트 DB 의 다른 스캔에 좌우되므로 집계 함수로 확인
+    # 홈은 프로젝트들이 가장 많이 쓴 기준을 따른다 · 테스트 DB 의 다른 스캔에 좌우되므로 집계 함수로 확인
     from cpguard.web.views import _std_names
     assert _std_names(_std.get("mois"))["CWE-78"] == item.name
     assert _std_names(None) == {}
@@ -736,7 +743,7 @@ def test_a_single_inner_zip_is_not_a_batch(tmp_path):
 
 
 def test_bulk_delete_removes_only_the_checked_scans():
-    """배치를 잘못 돌리면 수백 건이 쌓인다 — 골라서 지울 수 있어야 한다."""
+    """배치를 잘못 돌리면 수백 건이 쌓인다 · 골라서 지울 수 있어야 한다."""
     from cpguard.web.models import Scan
 
     c = Client()
@@ -751,7 +758,7 @@ def test_bulk_delete_removes_only_the_checked_scans():
 
 
 def test_cancelling_a_scan_marks_it_cancelled():
-    """중단은 진행 콜백에서 걸린다 — 요청은 플래그만 세우고 즉시 응답한다."""
+    """중단은 진행 콜백에서 걸린다 · 요청은 플래그만 세우고 즉시 응답한다."""
     from cpguard.web import views
 
     job_id = "testjob"
@@ -790,7 +797,7 @@ def test_running_scans_feed_the_return_banner():
 
 
 def test_a_rescan_inherits_the_previous_verdicts():
-    """재점검에서 지난번 오탐을 다시 판정하지 않는다 — 지문이 같으면 판정을 잇는다."""
+    """재점검에서 지난번 오탐을 다시 판정하지 않는다 · 지문이 같으면 판정을 잇는다."""
     from cpguard.web.models import Scan
 
     c = Client()
@@ -821,7 +828,7 @@ def test_a_project_with_no_history_inherits_nothing():
 
 
 def test_bulk_verdict_applies_to_every_listed_issue():
-    """필터로 좁힌 결과를 통째로 판정한다 — 같은 sink 수십 건을 하나씩 누르지 않게."""
+    """필터로 좁힌 결과를 통째로 판정한다 · 같은 sink 수십 건을 하나씩 누르지 않게."""
     from cpguard.web.models import Scan
 
     c = Client()
@@ -880,7 +887,7 @@ def test_the_report_records_what_was_excluded_and_what_was_checked(tmp_path):
     assert "제외 정보" in txt and "tests/*" in txt and "js.xss" in txt
     assert "진단 범위 밖" in txt                      # 제외 사유가 남는다
     assert "분석 기준" in txt and "js.sqli" in txt   # 검출 0건인 규칙도 실린다
-    # 부록 E — 컴포넌트 목록은 취약점이 0건이어도 실린다(점검했다는 근거가 목록이다)
+    # 부록 E · 컴포넌트 목록은 취약점이 0건이어도 실린다(점검했다는 근거가 목록이다)
     assert "오픈소스 컴포넌트 목록" in txt
     assert "lodash" in txt and "django" in txt and "전체 2건" in txt
 
@@ -901,7 +908,7 @@ def test_project_exclusions_are_saved_and_applied_to_the_next_scan(request):
     st = ProjectSetting.objects.get(project=project)
     assert st.glob_list == ("app/conf.py", "**/vendor/**")
     assert st.rule_list == ("js.command-injection",)
-    # 이 설정은 DB 에 남아 뒤 테스트의 스캔까지 바꾼다 — 이 테스트 안에서 지운다
+    # 이 설정은 DB 에 남아 뒤 테스트의 스캔까지 바꾼다 · 이 테스트 안에서 지운다
     request.addfinalizer(lambda: ProjectSetting.objects.filter(project=project).delete())
 
     second = Scan.objects.get(pk=_seed_scan(c))
@@ -959,7 +966,7 @@ def test_workbench_ships_the_flow_content_filter():
 
 
 def test_a_report_template_controls_which_sections_are_written():
-    """발주처마다 요구 양식이 다르다 — 저장한 양식대로 절이 빠지거나 들어가야 한다."""
+    """발주처마다 요구 양식이 다르다 · 저장한 양식대로 절이 빠지거나 들어가야 한다."""
     from pypdf import PdfReader
 
     from cpguard.web.models import ReportTemplate
@@ -1002,7 +1009,7 @@ def test_template_cover_options_actually_reach_the_report():
 
 
 def test_a_missing_logo_file_does_not_break_the_report():
-    """로고 경로가 틀려도 표지가 죽으면 안 된다 — 산출물은 나가야 한다."""
+    """로고 경로가 틀려도 표지가 죽으면 안 된다 · 산출물은 나가야 한다."""
     from pypdf import PdfReader
 
     from cpguard.web.models import ReportTemplate

@@ -1,4 +1,4 @@
-"""LLM 트리아지 — 엔진이 뱉은 후보를 재검증해 오탐을 걸러낸다.
+"""LLM 트리아지 · 엔진이 뱉은 후보를 재검증해 오탐을 걸러낸다.
 
 정적 분석은 건전성을 위해 과대근사한다(분기 조건을 안 보고, 모르는 함수는 오염을 통과시킨다).
 그 대가가 오탐이다. 이 레이어는 각 후보의 데이터 흐름과 주변 코드를 LLM 에 보여주고
@@ -6,7 +6,7 @@
 
 설계 원칙
   - 엔진 결과를 지우지 않는다. 판정(verdict)과 근거를 덧붙이기만 한다.
-    최종 취사선택은 사람이 한다 — 도구가 조용히 취약점을 숨기면 더 위험하다.
+    최종 취사선택은 사람이 한다 · 도구가 조용히 취약점을 숨기면 더 위험하다.
   - API 키가 없으면 조용히 건너뛴다. 트리아지는 부가 기능이지 필수 경로가 아니다.
   - 한 번에 여러 건을 묶어 보낸다(호출 수·비용 절감).
 """
@@ -18,7 +18,7 @@ from pathlib import Path
 from ..report.finding import Finding
 from .providers import Provider, ProviderUnavailable, get_provider
 
-# LLM 서버 일시 오류(특히 Gemini 503 high-demand)는 흔하다 — 짧게 재시도한다.
+# LLM 서버 일시 오류(특히 Gemini 503 high-demand)는 흔하다 · 짧게 재시도한다.
 _TRANSIENT = ("503", "429", "unavailable", "overloaded", "high demand",
               "rate limit", "timeout", "temporarily")
 
@@ -138,7 +138,7 @@ PRESETS = {
 
 ASK_SYSTEM = """당신은 정적 분석 결과를 함께 조사하는 시니어 보안 엔지니어다.
 주어진 탐지 맥락(규칙, 데이터 흐름, 주변 코드)만 근거로 답한다. 코드에 없는 것을 추측하지 않는다.
-답변은 한국어, 마크다운. 코드 위치를 언급할 때는 반드시 파일명:줄번호 형식을 쓴다 — 사용자가 클릭해 이동한다.
+답변은 한국어, 마크다운. 코드 위치를 언급할 때는 반드시 파일명:줄번호 형식을 쓴다 · 사용자가 클릭해 이동한다.
 간결하게: 핵심 먼저, 근거 다음, 조치 마지막."""
 
 
@@ -154,7 +154,7 @@ def _context_block(finding: dict, sources: dict[str, str], span: int = 8) -> str
     for s in finding.get("steps", []):
         parts.append(f"  [{s['kind']}] {s['file']}:{s['line']}  {s['code']}")
     if finding.get("verdict"):
-        parts.append(f"LLM 1차 판정: {finding['verdict']} — {finding.get('triage_reason', '')}")
+        parts.append(f"LLM 1차 판정: {finding['verdict']} · {finding.get('triage_reason', '')}")
     if finding.get("audit"):
         parts.append(f"감사 상태: {finding['audit']}")
 
@@ -191,7 +191,7 @@ def triage_findings(findings: list[Finding], api_key: str | None = None,
     """각 finding 에 verdict/confidence/reason 을 붙인다(원본 목록은 그대로 유지).
 
     provider: 'claude' | 'openai' | 'gemini'. 생략하면 키가 있는 것을 순서대로 시도한다.
-    자격증명이 없거나 SDK 가 없으면 TriageUnavailable 을 던진다 — 호출자가 건너뛰면 된다.
+    자격증명이 없거나 SDK 가 없으면 TriageUnavailable 을 던진다 · 호출자가 건너뛰면 된다.
     """
     if not findings:
         return findings

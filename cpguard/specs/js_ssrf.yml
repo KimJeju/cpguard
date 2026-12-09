@@ -90,7 +90,7 @@ sources:
   - raw
   - url
   - path
-# 명령행 인자 — 외부 입력이다.
+# 명령행 인자 · 외부 입력이다.
 - pattern: name
   name:
   - process.argv
@@ -106,7 +106,7 @@ sinks:
   - axios.post
   - request
   arg: 0
-# 소켓 연결 — 호스트가 첫 인자가 아니다(net.connect(port, host) · 옵션 객체). 전 인자를 본다.
+# 소켓 연결 · 호스트가 첫 인자가 아니다(net.connect(port, host) · 옵션 객체). 전 인자를 본다.
 - pattern: call
   callee:
   - net.connect

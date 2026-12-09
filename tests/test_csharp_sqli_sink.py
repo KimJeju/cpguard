@@ -1,4 +1,4 @@
-"""C# SQLi — `cmd.CommandText = <오염>` 프로퍼티 대입 싱크.
+"""C# SQLi · `cmd.CommandText = <오염>` 프로퍼티 대입 싱크.
 
 SARD C# 스위트(CWE-89)는 예외 없이 `CreateCommand() → cmd.CommandText = query →
 cmd.ExecuteReader()` 체인을 쓴다. 규칙이 CommandText 를 호출(call) 싱크로만 두고 있어
@@ -14,16 +14,16 @@ RULES = load_rules()
 _HEAD = "using MySql.Data.MySqlClient;\nclass C { static void M(){\n"
 _TAIL = "\n} }\n"
 
-# (name, want, body) — body 는 M() 본문
+# (name, want, body) · body 는 M() 본문
 CASES = [
     ("commandtext-assign-execute", "취약",
      'string t=Console.ReadLine(); string q="SELECT \'"+t+"\'";'
      ' var cmd=new MySqlCommand(); cmd.CommandText=q; cmd.ExecuteReader();'),
     ("commandtext-assign-only", "취약",
      'string t=Console.ReadLine(); var cmd=new MySqlCommand(); cmd.CommandText=t;'),
-    ("concat-direct-ctor", "취약",   # 이미 통과하던 형태 — 회귀 방지
+    ("concat-direct-ctor", "취약",   # 이미 통과하던 형태 · 회귀 방지
      'string t=Console.ReadLine(); var cmd=new MySqlCommand("SELECT \'"+t+"\'");'),
-    ("parameterized-safe", "안전",   # CommandText 는 상수, 오염은 파라미터로 — 오탐 금지
+    ("parameterized-safe", "안전",   # CommandText 는 상수, 오염은 파라미터로 · 오탐 금지
      'string t=Console.ReadLine(); var cmd=new MySqlCommand();'
      ' cmd.CommandText="SELECT * FROM u WHERE n=@n";'
      ' cmd.Parameters.AddWithValue("@n", t); cmd.ExecuteReader();'),
@@ -39,7 +39,7 @@ CASES += [
      ' cmd.Parameters.AddWithValue("@n", t); cmd.ExecuteReader();'),
 ]
 
-# 진입점 명령행 인자(Main(string[] args)) — args[i] 가 오염 소스인지. 코퍼스 CWE-89 의
+# 진입점 명령행 인자(Main(string[] args)) · args[i] 가 오염 소스인지. 코퍼스 CWE-89 의
 # 1/4 이 이 소스다.
 ARGS_CASES = [
     ("args-index-concat-commandtext", "취약",

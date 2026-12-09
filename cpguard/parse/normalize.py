@@ -1,7 +1,7 @@
 """CST -> IR 정규화.
 
 tree-sitter가 만든 언어별 CST를 ir.py의 언어중립 IR로 변환한다.
-이 모듈이 "언어 의존성을 흡수하는 방화벽"이다 — 이 위(CPG·taint)는 JS 문법을 모른다.
+이 모듈이 "언어 의존성을 흡수하는 방화벽"이다 · 이 위(CPG·taint)는 JS 문법을 모른다.
 나중에 Java를 붙일 때(SP2)도 이 파일에 대응하는 normalize_java.py만 새로 쓰면 되고,
 CPG·taint 엔진은 그대로 재사용한다.
 
@@ -109,13 +109,13 @@ def _module_of(node: TSNode | None) -> str | None:
 
 
 def _bindings(root: TSNode) -> dict[str, str | None]:
-    """이 파일에서 모듈에 묶인 이름들 — **구문 트리에서** 읽는다.
+    """이 파일에서 모듈에 묶인 이름들 · **구문 트리에서** 읽는다.
 
     원문을 정규식으로 훑으면 주석·문자열 속의 `require('dompurify')` 도 바인딩이 되고, 같은
     이름이 두 번 나오면 어느 것인지 가를 수 없다. 여기서는 `const x = require("m")` ·
     `import x from "m"` · `import * as x` · `import { a as x }` · `import x = require("m")` 만
     바인딩으로 보고, 그 이름이 파일 안의 **다른 자리에서도** 선언·대입되면(다른 모듈, 지역 객체,
-    파라미터, 재대입) 값을 None 으로 둔다 — 무엇에 묶였는지 모르는 이름은 믿지 않는다.
+    파라미터, 재대입) 값을 None 으로 둔다 · 무엇에 묶였는지 모르는 이름은 믿지 않는다.
     선언이 전혀 없는 이름(브라우저 전역 등)은 키 자체가 없다.
     """
     mods: dict[str, set[str]] = {}
@@ -225,11 +225,11 @@ def _stmt(node: TSNode, file: str):
         return _function(node, file)
 
     if t in ("export_statement", "ambient_declaration"):
-        # export function f(){} — 감싸는 노드를 접으면 안의 선언이 통째로 사라진다.
+        # export function f(){} · 감싸는 노드를 접으면 안의 선언이 통째로 사라진다.
         return _block(node.named_children, file)
 
     if t in ("internal_module", "module"):
-        # namespace N { ... } — 이름공간은 흐름 대상이 아니고 안의 선언만 분석한다.
+        # namespace N { ... } · 이름공간은 흐름 대상이 아니고 안의 선언만 분석한다.
         body = child_by_field(node, "body")
         return _block(body.named_children, file) if body is not None else None
 
@@ -275,7 +275,7 @@ def _decl(node: TSNode, file: str) -> list[ir.Node]:
     """const/let/var 선언 → ir.Assign(operator='declare') 리스트.
 
     declarator 의 name 이 구조분해(object_pattern 등)면 target 은 Opaque 가 된다.
-    (구조분해 taint 는 후속 과제 — 지금은 죽지 않고 넘어가는 것이 목표)
+    (구조분해 taint 는 후속 과제 · 지금은 죽지 않고 넘어가는 것이 목표)
     """
     out: list[ir.Node] = []
     for d in node.named_children:
@@ -288,10 +288,10 @@ def _decl(node: TSNode, file: str) -> list[ir.Node]:
         if value_node is not None:
             value = _expr(value_node, file)
         else:
-            # 초기화 없는 선언(let x;) — undefined 리터럴로 둔다
+            # 초기화 없는 선언(let x;) · undefined 리터럴로 둔다
             value = ir.Literal(loc=loc_of(d, file), value=None, raw="undefined")
         if name_node.type in ("object_pattern", "array_pattern"):
-            # const { x } = req.query — 패턴을 통째로 Opaque 로 두면 x 가 어디에도
+            # const { x } = req.query · 패턴을 통째로 Opaque 로 두면 x 가 어디에도
             # 묶이지 않아 이후가 통째로 미탐이다. 이름 하나하나를 대입으로 편다.
             out.extend(_destructure(name_node, value, d, file))
             continue
@@ -391,7 +391,7 @@ def _param(node: TSNode, file: str) -> ir.Param:
     """파라미터 하나 → ir.Param.
 
     TS 는 `v: string` 이 required_parameter 로 감싸여 온다. 노드 텍스트를 그대로
-    이름으로 쓰면 'v: string' 이 되어 인자 전파(요약)가 영영 안 걸린다 — 타입을 쓴
+    이름으로 쓰면 'v: string' 이 되어 인자 전파(요약)가 영영 안 걸린다 · 타입을 쓴
     코드가 통째로 미탐이었다. pattern 필드가 진짜 이름이다.
     """
     name_node = node
@@ -409,12 +409,12 @@ def _param(node: TSNode, file: str) -> ir.Param:
 def _try(node: TSNode, file: str) -> list[ir.Node]:
     """try { A } catch (e) { B } finally { C }  →  [A…, If(예외) { B }, C…]
 
-    접어 두면(Opaque) 안의 대입이 통째로 사라진다 — try 안에서 시작한 오염을 놓치고,
+    접어 두면(Opaque) 안의 대입이 통째로 사라진다 · try 안에서 시작한 오염을 놓치고,
     `try { host = new URL(x).hostname } catch { 거부 }` 뒤의 검증도 host 와 x 의 유래가
     끊겨 듣지 않는다. 본문은 그대로 펼친다. catch 는 돌 수도 안 돌 수도 있는 가지(If)로
-    둔다 — 이어 붙이면 `catch { x = '' }` 가 항상 실행되는 것처럼 보여 오염을 지운다.
+    둔다 · 이어 붙이면 `catch { x = '' }` 가 항상 실행되는 것처럼 보여 오염을 지운다.
     # ponytail: catch 는 try 본문이 끝난 상태에서 시작한다고 본다. 본문 중간에서 던져진
-    # 경우(앞의 대입만 실행됨)는 구분하지 않는다 — 문제가 되면 본문 전 상태와 합류시킨다.
+    # 경우(앞의 대입만 실행됨)는 구분하지 않는다 · 문제가 되면 본문 전 상태와 합류시킨다.
     """
     out: list[ir.Node] = []
     body = child_by_field(node, "body")
@@ -455,7 +455,7 @@ def _decorators(node: TSNode) -> list[str]:
 
 def _leading_decorators(node: TSNode) -> list[str]:
     """메서드 앞에 붙은 데코레이터. 문법상 메서드의 자식이 아니라 class_body 안의 **앞선 형제**
-    로 온다 — 자식만 보면 `@Post('x') handler() {…}` 의 @Post 를 못 본다(파라미터의 @Body 는
+    로 온다 · 자식만 보면 `@Post('x') handler() {…}` 의 @Post 를 못 본다(파라미터의 @Body 는
     자식이라 보였다). 라우트 데코레이터를 못 보면 핸들러 리턴이 응답이라는 사실도 못 본다."""
     out: list[str] = []
     sib = node.prev_named_sibling
@@ -492,7 +492,7 @@ def _loop(node: TSNode, file: str) -> ir.Loop:
     """while/for/do → ir.Loop (조건 유무는 문법마다 다름)."""
     test_node = child_by_field(node, "condition")
     body = _branch(child_by_field(node, "body"), file)
-    # for (const x of 오염) — 반복 변수를 대상에 묶지 않으면 본문이 통째로 미탐이다.
+    # for (const x of 오염) · 반복 변수를 대상에 묶지 않으면 본문이 통째로 미탐이다.
     # 원소를 구분하지 않는 과대근사로, 컨테이너를 통째로 오염으로 보는 모델과 같은 기준.
     tgt, src = child_by_field(node, "left"), child_by_field(node, "right")
     if tgt is not None and src is not None:
@@ -556,7 +556,7 @@ def _case_test(subj: TSNode | None, vals: list[TSNode], node: TSNode, file: str)
 
 
 def _branch(node: TSNode | None, file: str) -> list[ir.Node]:
-    """if/loop 의 본문 자리 — 블록이면 펼치고, 단일 문이면 리스트로 감싼다."""
+    """if/loop 의 본문 자리 · 블록이면 펼치고, 단일 문이면 리스트로 감싼다."""
     if node is None:
         return []
     if node.type == "statement_block":
@@ -601,7 +601,7 @@ def _expr(node: TSNode, file: str) -> ir.Node:
                          index=_expr(idx, file) if idx is not None else None)
 
     if t == "object":
-        # { a: 오염, b: '안전' } — 통째로 Opaque 로 접으면 o.b 를 읽어도 o.a 의 오염이
+        # { a: 오염, b: '안전' } · 통째로 Opaque 로 접으면 o.b 를 읽어도 o.a 의 오염이
         # 딸려 나온다. 키를 아는 항목은 pair 대입으로 남겨 슬롯을 구분할 수 있게 한다.
         # 키를 모르는 항목(전개·계산된 키)이 하나라도 있으면 통째로 취급한다.
         pairs: list[ir.Node] = []
@@ -624,7 +624,7 @@ def _expr(node: TSNode, file: str) -> ir.Node:
                          kind="object_literal" if exact else "object", children=pairs)
 
     if t == "new_expression":
-        # new X(a) — Opaque 로 접으면 `new X().m()` 의 수신자 경로가 사라져 m 의 정의를
+        # new X(a) · Opaque 로 접으면 `new X().m()` 의 수신자 경로가 사라져 m 의 정의를
         # 찾지 못한다. 다른 언어 정규화기와 같게 Call 로 둔다.
         ctor = child_by_field(node, "constructor")
         arg_list = child_by_field(node, "arguments")
@@ -657,7 +657,7 @@ def _expr(node: TSNode, file: str) -> ir.Node:
 
     if t == "template_string" and any(c.type == "template_substitution"
                                      for c in node.named_children):
-        # `x${p}` — 보간이 든 템플릿은 상수가 아니다. 리터럴로 접으면 안에 담긴
+        # `x${p}` · 보간이 든 템플릿은 상수가 아니다. 리터럴로 접으면 안에 담긴
         # 오염이 밖으로 나오지 못한다(파이썬 f-string 과 같은 계열의 미탐).
         return _opaque(node, file)
 

@@ -1,14 +1,14 @@
-"""패턴 규칙 엔진 — 데이터 흐름이 필요 없는 단일 지점 점검.
+"""패턴 규칙 엔진 · 데이터 흐름이 필요 없는 단일 지점 점검.
 
 taint 엔진은 "입력이 위험 지점까지 흐르는가"를 본다. 실무에서 비중이 큰 상당수 결함은
-흐름과 무관한 단일 지점 사실이다 — 하드코딩된 비밀정보, 개인정보 노출, 취약한 알고리즘,
+흐름과 무관한 단일 지점 사실이다 · 하드코딩된 비밀정보, 개인정보 노출, 취약한 알고리즘,
 남은 디버그 코드. 이런 것은 정규식 한 줄이면 잡히므로 축을 분리했다.
 
 이 엔진은 세 가지를 더 안다(사용자가 현장에서 만들어 쓰던 점검 스크립트에서 가져옴).
   - 검증기(validator): 정규식만으로는 오탐이 큰 형식(주민번호·카드번호)을 체크섬으로 확정한다.
   - 마스킹(mask): 탐지값을 결과에 그대로 남기면 산출물 자체가 유출원이 된다. 결과는 마스킹한다.
   - 오탐 힌트(fp_hint): 같은 줄에 process.env / example / ${...} 같은 신호가 있으면
-    제외하지는 않되 신뢰도를 낮추고 표시한다 — 사람이 걸러낼 수 있게.
+    제외하지는 않되 신뢰도를 낮추고 표시한다 · 사람이 걸러낼 수 있게.
 
 규칙은 cpguard/patterns/*.yml 에 데이터로 둔다. 결과는 taint 와 같은 Finding 이다.
 """
@@ -245,7 +245,7 @@ def _line_maskings(line: str, rules: list["PatternRule"]) -> list[tuple[str, str
     """이 줄에서 마스킹이 필요한 (원값, 마스킹값) 전부.
 
     한 규칙이 자기 매치만 가려서는 부족하다. 같은 줄에 주민번호와 사설 IP 가 함께 있으면
-    mask 가 없는 IP 규칙이 주민번호가 든 원문 줄을 그대로 산출물에 실어 보낸다 —
+    mask 가 없는 IP 규칙이 주민번호가 든 원문 줄을 그대로 산출물에 실어 보낸다 ·
     산출물이 유출원이 되지 않게 줄을 내보내기 전에 모든 민감 매치를 가린다."""
     out: list[tuple[str, str]] = []
     for rule in rules:
@@ -298,7 +298,7 @@ def scan_text(src: str, file: str, rules: list[PatternRule]) -> list[Finding]:
                 masked = MASKERS.get(rule.mask, MASKERS["none"])(value)
                 # 원문이 달라도 보고서에 실리는 마스킹 값이 같으면 사람 눈에는 같은 건이다
                 # (한 줄 안의 숫자 UUID 가 같은 규칙으로 두 번 잡히던 사례).
-                # seen 과 따로 둔다 — 마스킹하지 않는 규칙은 masked == value 라
+                # seen 과 따로 둔다 · 마스킹하지 않는 규칙은 masked == value 라
                 # 같은 집합을 쓰면 모든 탐지가 자기 자신과 중복으로 판정된다.
                 mkey = (rule.id, masked)
                 if mkey in seen_masked:
@@ -320,7 +320,7 @@ def scan_filename(path: str | Path, file_label: str | None = None) -> Finding | 
               end_col=0, start_byte=0, end_byte=0)
     return Finding(
         rule_id="secret.risky-filename",
-        message="민감한 파일명/확장자입니다 — 저장소에 있으면 안 되는 파일일 수 있습니다.",
+        message="민감한 파일명/확장자입니다 · 저장소에 있으면 안 되는 파일일 수 있습니다.",
         severity="high", cwe="CWE-538",
         owasp="A05:2021-Security Misconfiguration",
         steps=[Step("match", loc, name)],

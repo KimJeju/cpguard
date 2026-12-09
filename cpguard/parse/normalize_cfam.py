@@ -6,7 +6,7 @@
 
 필드 이름은 tree-sitter 문법을 실제로 파싱해 확인한 값이다(CST 프로브). Kotlin·Swift 는
 필드가 거의 없어 위치(named_children 순서) 기반으로 읽는다. 모르는 노드는 Opaque 로
-접어 자식 오염을 합집합 전파한다 — 놓치는 쪽(FN)보다 과대근사(FP)를 택한다.
+접어 자식 오염을 합집합 전파한다 · 놓치는 쪽(FN)보다 과대근사(FP)를 택한다.
 """
 from __future__ import annotations
 
@@ -98,7 +98,7 @@ class Spec:
     #: 를 거치는 흐름이 통째로 끊긴다.
     implicit_return: bool = False
     #: if_ 말고도 조건문으로 다룰 노드(루비의 unless). 없으면 Opaque 로 접혀
-    #: 가드가 통째로 사라진다 — `unless 허용목록.include?(x) then 거부; return` 이
+    #: 가드가 통째로 사라진다 · `unless 허용목록.include?(x) then 거부; return` 이
     #: 안 보이면 그 뒤의 값이 계속 오염으로 남는다.
     if_alt: tuple[str, ...] = ()
     binary: tuple[str, ...] = ("binary_expression",)
@@ -274,7 +274,7 @@ LANG: dict[str, Spec] = {
         descend=("class", "module"),
         splice=("begin", "rescue", "ensure", "case", "when", "then",),
         branches={"case": ("when", "else")},
-        # `post "/x" do ... end` — 루비의 블록도 인자 컨테이너 밖에 온다. 인자로 세지
+        # `post "/x" do ... end` · 루비의 블록도 인자 컨테이너 밖에 온다. 인자로 세지
         # 않으면 시나트라 라우트 본문이 통째로 분석에서 빠진다.
         trailing_lambda=("do_block", "block"),
         implicit_return=True,
@@ -406,11 +406,11 @@ class _Worker:
 
         if t in s.ret:
             kids = self._named(node)
-            # Swift control_transfer_statement 는 break/continue 도 포함 — 값 있으면 return 취급
+            # Swift control_transfer_statement 는 break/continue 도 포함 · 값 있으면 return 취급
             return ir.Return(loc=loc_of(node, self.file), value=self.expr(kids[0]) if kids else None)
 
         if t in s.binds_in_cond and (bind := self._bind_in_cond(node)) is not None:
-            # 묶기만 하고 나머지는 평소대로 — if 는 분기로, guard 는 else 본문만.
+            # 묶기만 하고 나머지는 평소대로 · if 는 분기로, guard 는 else 본문만.
             if t == self.s.if_:
                 return [bind, self._if(node)]
             return [bind] + self.block(
@@ -418,7 +418,7 @@ class _Worker:
 
         if t == s.if_ or t in s.if_alt:
             # unless 는 조건이 뒤집혀 있지만, "거부하고 돌아간다"를 알아보는 데는
-            # 가지를 바꾸지 않는 쪽이 맞다 — 본문이 곧 거부 경로다.
+            # 가지를 바꾸지 않는 쪽이 맞다 · 본문이 곧 거부 경로다.
             return self._if(node)
 
         if t in s.loops:
@@ -433,7 +433,7 @@ class _Worker:
         # try/switch/synchronized 처럼 블록을 품지만 우리가 모델링하지 않는 문.
         # Opaque 로 접으면 블록 안 대입의 "순서"가 사라져 오염 추적이 그 지점에서 끊긴다
         # (Java 는 위험 코드가 대부분 try 안에 있어 치명적). 자식을 문 리스트로 펼친다.
-        # switch 계열은 분기를 순차로 펼치면 안 된다 — 아래 splice 보다 먼저 본다.
+        # switch 계열은 분기를 순차로 펼치면 안 된다 · 아래 splice 보다 먼저 본다.
         if t in s.branches:
             return self._branches(node, s.branches[t])
 
@@ -516,7 +516,7 @@ class _Worker:
         return chain
 
     def _dollar_string(self, node: TSNode) -> ir.Node:
-        """`"ls $p"` — 이 문법은 보간을 named child 로 노출하지 않는다.
+        """`"ls $p"` · 이 문법은 보간을 named child 로 노출하지 않는다.
 
         조각이 string_content('$') + string_content('p') 로 쪼개져 와서 그냥 두면
         p 가 식별자로 살아나지 않아 문자열 템플릿이 통째로 미탐이다. `${p}` 형태는
@@ -556,7 +556,7 @@ class _Worker:
                 stack.extend((c, d + 1) for c in self._named(n))
 
     def _multi_assign(self, node: TSNode):
-        """a, b = x, y — 자리끼리 짝지은 대입 여러 개. 개수가 안 맞으면(a, b = pair) 각 대상이
+        """a, b = x, y · 자리끼리 짝지은 대입 여러 개. 개수가 안 맞으면(a, b = pair) 각 대상이
         우변 전체를 받는다(과대근사). 루비의 left_assignment_list 에만 해당한다."""
         left, right = self._fld(node, "left"), self._fld(node, "right")
         if left is None or right is None or left.type != "left_assignment_list":
@@ -571,7 +571,7 @@ class _Worker:
                 for a, v in zip(targets, values)]
 
     def _ivar_reflect(self, node: TSNode):
-        """instance_variable_set(:@v, x) / instance_variable_get(:@v) — 이름이 리터럴 심볼이면
+        """instance_variable_set(:@v, x) / instance_variable_get(:@v) · 이름이 리터럴 심볼이면
         그 인스턴스 변수의 대입·읽기와 같다. 이름이 식이면 건드리지 않는다."""
         if self._fld(node, "receiver") is not None:
             return None
@@ -631,13 +631,13 @@ class _Worker:
                     if tgt is not None:
                         params.append(ir.Param(loc=loc_of(tgt, self.file), name=text_of(tgt)))
         if not params and s.implicit_lambda_param and node.type in s.trailing_lambda:
-            # `list.forEach { exec(it) }` — 이름을 안 적으면 it 이 원소다.
+            # `list.forEach { exec(it) }` · 이름을 안 적으면 it 이 원소다.
             params.append(ir.Param(loc=loc_of(node, self.file),
                                    name=s.implicit_lambda_param))
         bnode = self._fld(node, s.func_body) if s.func_body else None
         if bnode is None:
             bnode = next((c for c in reversed(self._named(node)) if c.type in s.block), None)
-        # -> { x } — 루비 람다의 본문은 그 자체가 block 노드다. 그대로 두면 함수 안의 함수가 되어
+        # -> { x } · 루비 람다의 본문은 그 자체가 block 노드다. 그대로 두면 함수 안의 함수가 되어
         # 바깥 것은 리턴이 없는 껍데기가 된다.
         while node.type == "lambda" and s.implicit_return and bnode is not None and bnode.type in s.func:
             bnode = self._fld(bnode, s.func_body)
@@ -759,7 +759,7 @@ class _Worker:
             coll = child_by_field(node, "collection")
             if item is None or coll is None:
                 # 본문 컨테이너만 빼고 앞의 둘이 반복 변수와 대상이다. block 집합으로
-                # 거르면 안 된다 — 코틀린은 변수 선언 노드도 그 집합에 들어 있다.
+                # 거르면 안 된다 · 코틀린은 변수 선언 노드도 그 집합에 들어 있다.
                 body_node = child_by_field(node, "body")
                 kids = [c for c in self._named(node)
                         if (body_node is None or c.start_byte != body_node.start_byte)
@@ -789,7 +789,7 @@ class _Worker:
         # Go 의 range 는 반복 변수와 대상이 for_statement 가 아니라 range_clause 에
         # 달려 있다. 게다가 left 는 `_, p` / `k, v` 처럼 둘이고 **값은 뒤쪽**이다
         # (앞은 인덱스나 키). 하나뿐인 `for i := range xs` 는 인덱스만 받는 형태라
-        # 묶지 않는다 — 인덱스에 컬렉션의 오염을 주면 과대근사가 지나치다.
+        # 묶지 않는다 · 인덱스에 컬렉션의 오염을 주면 과대근사가 지나치다.
         rng = next((c for c in self._named(node) if c.type == "range_clause"), None)
         if rng is not None:
             left = child_by_field(rng, "left")
@@ -837,7 +837,7 @@ class _Worker:
             rest = [c for c in node.children
                     if c is not name and c.is_named and c.type not in s.idents and c.type not in skip]
             if not rest and name is not None:
-                # `string v = x;` — 초기값이 identifier 면 위 필터(이름을 빼려던 것)가
+                # `string v = x;` · 초기값이 identifier 면 위 필터(이름을 빼려던 것)가
                 # 초기값까지 버려 Assign 이 아예 안 만들어졌다(C#: 선언 복사가 통째로
                 # 미탐). 초기값은 항상 이름 **뒤**에, 타입은 앞에 오므로 위치로 가른다.
                 rest = [c for c in node.children
@@ -867,7 +867,7 @@ class _Worker:
             return iv
 
         if t in _RECEIVER_NODES:
-            # this / self — Opaque 로 접으면 this.cmd 의 경로가 아예 만들어지지 않아
+            # this / self · Opaque 로 접으면 this.cmd 의 경로가 아예 만들어지지 않아
             # 필드에 담긴 오염을 추적할 수 없다(생성자→필드→메서드 흐름이 통째로 미탐).
             return ir.Ident(loc=loc_of(node, self.file), name=text_of(node))
 
@@ -875,7 +875,7 @@ class _Worker:
             return self._dollar_string(node)
 
         if t == "scope_resolution":
-            # ActiveRecord::Base — 상수 경로다. Opaque 로 접으면 `A::B.c.execute(…)` 의 호출 경로가
+            # ActiveRecord::Base · 상수 경로다. Opaque 로 접으면 `A::B.c.execute(…)` 의 호출 경로가
             # 만들어지지 않아 싱크·소스·정제 이름이 하나도 걸리지 않는다(규칙에 execute 가 있는데도
             # rails 의 sqli 가 통째로 미탐이었고, Net::HTTP.* 싱크는 한 번도 걸린 적이 없다).
             return ir.Ident(loc=loc_of(node, self.file), name=text_of(node))
@@ -897,7 +897,7 @@ class _Worker:
         if t in s.literals and not kids:
             return ir.Literal(loc=loc_of(node, self.file), value=None, raw=text_of(node))
         if t in s.literals:
-            # 보간 문자열("id = #{q}", "$q", "\(q)", $"{q}") — 리터럴로 접으면 보간된 변수의
+            # 보간 문자열("id = #{q}", "$q", "\(q)", $"{q}") · 리터럴로 접으면 보간된 변수의
             # 오염이 사라진다. Opaque 로 두어 자식(interpolation → identifier) 오염을 전파한다.
             return self._opaque(node)
 
@@ -940,7 +940,7 @@ class _Worker:
                         args.append(self.expr(v) if v is not None else self._opaque(a))
                     else:
                         args.append(self.expr(a))
-            # a.forEach { v -> ... } — 코틀린의 후행 람다는 인자 컨테이너 밖에 있다.
+            # a.forEach { v -> ... } · 코틀린의 후행 람다는 인자 컨테이너 밖에 있다.
             # 인자로 세지 않으면 콜백 본문이 호출과 이어지지 않아 통째로 미탐이다.
             for c in kids:
                 if c.type not in s.trailing_lambda:
@@ -950,15 +950,15 @@ class _Worker:
                 inner = next((q for q in self._named(c) if q.type in s.func), c)
                 block = self.expr(inner)
                 if isinstance(block, ir.Function) and isinstance(callee, ir.Ident):
-                    # get "/x" do … end — 수신자 없는 호출에 넘긴 블록에는 그 이름을 표시해 둔다.
+                    # get "/x" do … end · 수신자 없는 호출에 넘긴 블록에는 그 이름을 표시해 둔다.
                     # 시나트라의 라우트 블록은 리턴값이 곧 응답인데, 그걸 알 방법이 이것뿐이다.
-                    # 수신자가 있는 호출(conn.get(…) do … end)에는 달지 않는다 — 라우트가 아니다.
+                    # 수신자가 있는 호출(conn.get(…) do … end)에는 달지 않는다 · 라우트가 아니다.
                     block.decorators = [callee.name]
                 args.append(block)
             return ir.Call(loc=loc_of(node, self.file), callee=callee, args=args)
 
         if t in s.new_expr:
-            # new java.io.FileInputStream(path) — 생성자도 위험 지점이 될 수 있으므로
+            # new java.io.FileInputStream(path) · 생성자도 위험 지점이 될 수 있으므로
             # 타입 이름을 callee 로 하는 Call 로 모델링한다(Opaque 로 접으면 sink 매칭 불가).
             ty = self._fld(node, "type")
             args_node = self._fld(node, "arguments") or next(
@@ -996,7 +996,7 @@ class _Worker:
             right = self._fld(node, s.assign_right) if s.assign_right else (kids[-1] if len(kids) > 1 else None)
             # Go: expression_list 래퍼 → 첫 원소끼리 짝짓는다(다중 할당은 과대근사)
             if left is not None and left.type in s.unwrap_assign:
-                # Swift 의 directly_assignable_expression — 벗기지 않으면 좌변 경로가
+                # Swift 의 directly_assignable_expression · 벗기지 않으면 좌변 경로가
                 # 만들어지지 않아 대입 자체가 사라진다.
                 kids_l = self._named(left)
                 left = kids_l[0] if kids_l else left

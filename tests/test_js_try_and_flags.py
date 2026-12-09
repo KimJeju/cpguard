@@ -1,4 +1,4 @@
-"""JS/TS — try 문 안의 흐름과, 검사 결과를 변수에 담아 쓰는 가드.
+"""JS/TS · try 문 안의 흐름과, 검사 결과를 변수에 담아 쓰는 가드.
 
     let host = '';
     try { host = new URL(data).hostname; } catch (e) { res.status(403).json({}); return; }

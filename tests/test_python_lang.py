@@ -1,4 +1,4 @@
-"""Python 어댑터 검증 — 세 번째 언어에서도 코어가 그대로 동작하는지."""
+"""Python 어댑터 검증 · 세 번째 언어에서도 코어가 그대로 동작하는지."""
 import pytest
 
 from cpguard.parse import loader, normalize

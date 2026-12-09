@@ -1,4 +1,4 @@
-"""합본 진단 결과 보고서 — 다중 프로젝트를 한 건의 진단으로 묶는 산출물."""
+"""합본 진단 결과 보고서 · 다중 프로젝트를 한 건의 진단으로 묶는 산출물."""
 import io
 import os
 import re
@@ -23,7 +23,7 @@ from cpguard.web.models import Scan  # noqa: E402
 
 settings.ALLOWED_HOSTS = ["testserver", "127.0.0.1", "localhost"]
 
-# 스캐너가 탐지해야 할 취약 픽스처다 — 실행되지 않고 문자열로만 쓰인다.
+# 스캐너가 탐지해야 할 취약 픽스처다 · 실행되지 않고 문자열로만 쓰인다.
 VULN_JS = ("app.get('/x',(req,res)=>{eval(req.query.q)})\n"
            "app.get('/y',(req,res)=>{res.redirect(req.query.u)})\n")
 VULN_PY = ("import os" + chr(10) + "from flask import request" + chr(10) +
@@ -50,7 +50,7 @@ def two_projects():
     c = Client()
     a = _upload(c, "svc-alpha.zip", {"src/a.js": VULN_JS, "src/b.py": VULN_PY})
     b = _upload(c, "svc-beta.zip", {"src/c.js": VULN_JS * 3})
-    # 진단원 판정: 1건 오탐, 1건 제외 — 3.2 절과 최초/최종 차이를 만든다
+    # 진단원 판정: 1건 오탐, 1건 제외 · 3.2 절과 최초/최종 차이를 만든다
     for idx, state, note in [(0, "false_positive", "출력 경로가 상수로 고정되어 성립하지 않음."),
                              (1, "deferred", "3rd-party 라이브러리 코드로 수정 대상 아님.")]:
         c.post(f"/scan/{a.pk}/audit/", {"index": idx, "status": state}, SERVER_NAME="127.0.0.1")
@@ -59,7 +59,7 @@ def two_projects():
 
 
 def test_scan_records_scale_for_the_report(two_projects):
-    """'파일 수 / 빌드 라인 / 개발언어' 는 보고서의 진단 규모 근거다 — 스캔 때 기록해야 한다."""
+    """'파일 수 / 빌드 라인 / 개발언어' 는 보고서의 진단 규모 근거다 · 스캔 때 기록해야 한다."""
     _c, a, _b = two_projects
     assert a.file_count == 2
     assert a.code_lines > 0
@@ -131,7 +131,7 @@ def test_report_is_only_built_from_the_reports_screen(two_projects):
 
 
 def test_the_consolidated_report_honours_a_template(two_projects):
-    """합본도 단일 보고서와 같은 양식을 따라야 한다 — 발주처는 둘을 같은 문서로 본다."""
+    """합본도 단일 보고서와 같은 양식을 따라야 한다 · 발주처는 둘을 같은 문서로 본다."""
     from pypdf import PdfReader
 
     from cpguard.web.models import ReportTemplate

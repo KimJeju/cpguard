@@ -214,7 +214,7 @@ sources:
   - StandardOutput
   - StandardError
 # 필터 문맥의 싱크만. DN·경로 문맥(DirectoryEntry · FindByIdentity · SearchRoot …)은
-# csharp.ldap-dn-injection 으로 나눴다 — 아래 charwise_escapes(필터용 탈출)가 DN 주입까지
+# csharp.ldap-dn-injection 으로 나눴다 · 아래 charwise_escapes(필터용 탈출)가 DN 주입까지
 # 씻지 않게. SearchRequest 는 DN 과 필터를 둘 다 받아 양쪽에 둔다.
 sinks:
 - pattern: call

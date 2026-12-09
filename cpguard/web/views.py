@@ -1,4 +1,4 @@
-"""대시보드 뷰 — zip 업로드 → 안전해제 → 스캔 → 취약점 검토."""
+"""대시보드 뷰 · zip 업로드 → 안전해제 → 스캔 → 취약점 검토."""
 from __future__ import annotations
 
 import csv
@@ -28,7 +28,7 @@ from .models import Scan
 
 
 def _lang(request) -> str:
-    """응답 언어 — 헤더 토글이 심는 쿠키(cpguard_lang)/`?lang=` 로 판별. 기본 ko.
+    """응답 언어 · 헤더 토글이 심는 쿠키(cpguard_lang)/`?lang=` 로 판별. 기본 ko.
 
     UI 는 클라이언트 사전으로 번역하지만 룰 메시지·PDF 는 서버 생성이라 여기서 고른다."""
     return "en" if (request.GET.get("lang") or request.COOKIES.get("cpguard_lang")) == "en" else "ko"
@@ -46,7 +46,7 @@ def _stds(request, scan=None) -> list[str]:
 
 
 # 코드 뷰어용 원본 보관 한도 (DB 비대화 방지)
-# 원본 보관 상한 — 대형 프로젝트(수천 파일에 탐지)에서도 뷰어가 원본을 보여줄 수 있게
+# 원본 보관 상한 · 대형 프로젝트(수천 파일에 탐지)에서도 뷰어가 원본을 보여줄 수 있게
 # 넉넉히. 파일당 1MB, 총 64MB. 대량 모드에서는 페이지에 임베드하지 않고 이슈 선택 시
 # 지연 로드(scan_finding_api)하므로 큰 총량도 감당한다.
 MAX_SOURCE_BYTES = int(os.environ.get("CPGUARD_MAX_SOURCE_BYTES", str(1_000_000)))
@@ -130,7 +130,7 @@ def _worker_loop() -> None:
                 shutil.rmtree(args[1], ignore_errors=True)
                 continue
             _run_scan_job(*args)
-        except Exception:  # 워커는 죽지 않는다 — 개별 잡 오류는 _run_scan_job 이 기록
+        except Exception:  # 워커는 죽지 않는다 · 개별 잡 오류는 _run_scan_job 이 기록
             pass
         finally:
             _QUEUE.task_done()
@@ -141,7 +141,7 @@ def _enqueue_scan(args: tuple) -> None:
     _QUEUE.put(args)
 
 
-# 압축 프로그램이 끼워 넣는 부산물 — 배치 판정에서 무시한다.
+# 압축 프로그램이 끼워 넣는 부산물 · 배치 판정에서 무시한다.
 _ARCHIVE_JUNK = re.compile(r"(^__MACOSX/|(^|/)\.DS_Store$|(^|/)Thumbs\.db$)")
 
 
@@ -150,7 +150,7 @@ def _split_batch_zip(zip_path: Path) -> list[tuple[str, Path]] | None:
 
     판정은 "안에 zip 이 있다"가 아니라 "**zip 들만** 있다"로 한다. 전자로 하면 의존성
     캐시를 zip 으로 들고 다니는 프로젝트(yarn PnP 의 .yarn/cache/*.zip 등)를 통째로
-    수천 개 프로젝트로 쪼개 버린다 — 실제로 5GB 프로젝트 하나가 1,762건이 됐다.
+    수천 개 프로젝트로 쪼개 버린다 · 실제로 5GB 프로젝트 하나가 1,762건이 됐다.
     배치로 올리는 zip 은 프로젝트 zip 만 담으므로 이 기준으로 충분하다.
 
     단일 프로젝트로 볼 때는 None 을 돌려준다.
@@ -198,7 +198,7 @@ def _cancelled(job_id: str) -> bool:
 def _run_scan_job(job_id: str, workdir: Path, zip_name: str,
                   do_triage: bool, provider: str, secrets_only: bool = False,
                   model: str = "", standards: str = "", do_sca: bool = False) -> None:
-    """백그라운드 스캔 — 압축 해제 → 진행 콜백과 함께 스캔 → Scan 레코드 생성.
+    """백그라운드 스캔 · 압축 해제 → 진행 콜백과 함께 스캔 → Scan 레코드 생성.
 
     secrets_only 면 데이터 흐름 축을 건너뛰고 패턴(시크릿·개인정보·설정)만 돈다.
     요청 스레드가 아니라 여기서 workdir 수명을 책임진다(완료 후 정리).
@@ -229,10 +229,10 @@ def _run_scan_job(job_id: str, workdir: Path, zip_name: str,
         _pstate = {"last": None}
 
         def prog(phase, done, total, nf):
-            # 스캐너가 파일마다 부르는 자리 — 중단 신호를 확인하기 좋은 유일한 지점이다.
+            # 스캐너가 파일마다 부르는 자리 · 중단 신호를 확인하기 좋은 유일한 지점이다.
             if _cancelled(job_id):
                 raise ScanCancelled
-            if phase == "done":   # 스캐너 종료 신호 — 체크리스트는 save 단계로 이어간다
+            if phase == "done":   # 스캐너 종료 신호 · 체크리스트는 save 단계로 이어간다
                 return
             _job_set(job_id, status="running", phase=phase, done=done, total=total, findings=nf)
             if phase != _pstate["last"]:
@@ -248,7 +248,7 @@ def _run_scan_job(job_id: str, workdir: Path, zip_name: str,
             _job_log(job_id, "시크릿·개인정보·설정 패턴 점검 (데이터 흐름 축 생략)")
         jobs = int(os.environ.get("CPGUARD_JOBS", "") or min(os.cpu_count() or 1, 8))
 
-        # 프로젝트에 저장된 제외 설정을 적용한다 — 매 진단 반복하던 손작업을 없앤다.
+        # 프로젝트에 저장된 제외 설정을 적용한다 · 매 진단 반복하던 손작업을 없앤다.
         from .models import ProjectSetting
         from ..taint.spec import load_rules as _load_rules
         setting = ProjectSetting.objects.filter(project=_project_of(zip_name)).first()
@@ -257,7 +257,7 @@ def _run_scan_job(job_id: str, workdir: Path, zip_name: str,
         rules = [r for r in _load_rules() if r.id not in ex_rules]
         if ex_globs or ex_rules:
             _job_log(job_id, f"제외 설정 적용 · 경로 {len(ex_globs)}개 · 규칙 {len(ex_rules)}개")
-        # 사용자 규칙 오버레이는 결과를 바꾸므로 산출물에 남긴다 — 재현 못 하는 진단은 안 된다
+        # 사용자 규칙 오버레이는 결과를 바꾸므로 산출물에 남긴다 · 재현 못 하는 진단은 안 된다
         from ..taint.spec import user_spec_dir as _usd
         tuned = sorted(p.stem for p in _usd().glob("*.yml")) if _usd().is_dir() else []
         if tuned:
@@ -320,13 +320,13 @@ def _run_scan_job(job_id: str, workdir: Path, zip_name: str,
                 "exclude_globs": list(ex_globs),
                 "exclude_rules": sorted(ex_rules),
                 "exclude_note": (setting.note if setting else ""),
-                # 적용한 규칙 전체 — 검출 0건도 "점검했음"으로 보고서에 남는다
+                # 적용한 규칙 전체 · 검출 0건도 "점검했음"으로 보고서에 남는다
                 "applied_rules": [{"id": r.id, "message": r.message, "severity": r.severity,
                                    "cwe": r.cwe} for r in rules],
                 "tuned_specs": tuned,
                 "sca": bool(do_sca),
                 "sca_note": sca_note,
-                # 컴포넌트 목록은 취약점이 없어도 산출물이다 — 보고서 부록 E 로 실린다
+                # 컴포넌트 목록은 취약점이 없어도 산출물이다 · 보고서 부록 E 로 실린다
                 "sbom": sbom,
             }, ensure_ascii=False),
             audit_json=json.dumps(carried_audit, ensure_ascii=False),
@@ -357,20 +357,14 @@ def _run_scan_job(job_id: str, workdir: Path, zip_name: str,
     except ScanCancelled:
         _job_log(job_id, "사용자 요청으로 중단")
         _job_set(job_id, status="cancelled", ended=time.time())
-    except Exception as e:  # 스캔 중 예외 — 진행 페이지에 그대로 보여준다
+    except Exception as e:  # 스캔 중 예외 · 진행 페이지에 그대로 보여준다
         _job_log(job_id, f"오류: {type(e).__name__}: {e}")
         _job_set(job_id, status="error", error=f"{type(e).__name__}: {e}", ended=time.time())
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
-        # 백그라운드 스레드일 때만 커넥션 정리 — 동기(테스트) 실행에선 요청 커넥션을 닫으면 안 된다
+        # 백그라운드 스레드일 때만 커넥션 정리 · 동기(테스트) 실행에선 요청 커넥션을 닫으면 안 된다
         if threading.current_thread() is not threading.main_thread():
             connection.close()
-
-
-def _shown(text: str) -> str:
-    """화면에 내보내는 규칙 메시지. 저장된 문장은 산출물과 영문 사전의 키라 그대로 두고,
-    화면 표기만 다른 UI 문구처럼 가운뎃점으로 맞춘다."""
-    return text.replace("—", "·")
 
 
 def _std_names(std, lang: str = "ko") -> dict[str, str]:
@@ -385,7 +379,7 @@ def _std_names(std, lang: str = "ko") -> dict[str, str]:
 
 
 def _scan_std(scan):
-    """그 스캔을 볼 때 쓸 기준 — 진단 때 고른 첫 번째."""
+    """그 스캔을 볼 때 쓸 기준 · 진단 때 고른 첫 번째."""
     from .. import standards
     return next((s for s in map(standards.get, scan.standard_ids) if s), None)
 
@@ -393,7 +387,7 @@ def _scan_std(scan):
 def _base_context(lang: str = "ko") -> dict:
     from ..triage import available
     scans = list(Scan.objects.all()[:60])
-    # 프로젝트별 최신 스캔만 — 홈 목록은 프로젝트 단위로 보여준다
+    # 프로젝트별 최신 스캔만 · 홈 목록은 프로젝트 단위로 보여준다
     latest: dict[str, Scan] = {}
     for s in scans:
         key = s.project or s.name
@@ -401,7 +395,7 @@ def _base_context(lang: str = "ko") -> dict:
             latest[key] = s
 
     # ---- 대시보드 집계 (프로젝트별 최신 스캔 기준) ----
-    # 위험도는 비정규화 컬럼에서, 상위 규칙은 FindingRow GROUP BY 에서 — findings_json
+    # 위험도는 비정규화 컬럼에서, 상위 규칙은 FindingRow GROUP BY 에서 · findings_json
     # 역직렬화 없이. 수백 프로젝트에서도 조회가 가볍다.
     sev_keys = ["critical", "high", "medium", "low", "info"]
     agg = {k: 0 for k in sev_keys}
@@ -449,7 +443,7 @@ def _base_context(lang: str = "ko") -> dict:
 
 
 def _standard_choices(selected: list[str] | None = None, lang: str = "ko") -> list[dict]:
-    """업로드 폼·산출물 패널의 기준 체크박스. 기본은 행안부 — 국내 진단의 표준 축이다.
+    """업로드 폼·산출물 패널의 기준 체크박스. 기본은 행안부 · 국내 진단의 표준 축이다.
 
     이름·근거는 서버가 만드는 문자열이라 클라이언트 사전이 손대지 못한다. 언어에 맞는
     표기를 여기서 골라 넘긴다."""
@@ -462,7 +456,7 @@ def _standard_choices(selected: list[str] | None = None, lang: str = "ko") -> li
 
 
 def settings_page(request):
-    """LLM API 키 설정 — DATA_DIR/config.json 에 저장하고 환경변수로 적용."""
+    """LLM API 키 설정 · DATA_DIR/config.json 에 저장하고 환경변수로 적용."""
     from . import config as appcfg
     from ..triage import available
     if request.method == "POST":
@@ -493,7 +487,7 @@ def settings_page(request):
                     cfg[env] = v
                     os.environ[env] = v
         cfg["models"] = mdls
-        # 보고서 메타(작성자·기관·발주처·담당자·기간·버전) — PDF 표지/개정이력용
+        # 보고서 메타(작성자·기관·발주처·담당자·기간·버전) · PDF 표지/개정이력용
         cfg["report"] = {k: (request.POST.get(f"report_{k}") or "").strip()
                          for k, _l, _p in appcfg.REPORT_FIELDS}
         appcfg.save(cfg)
@@ -529,7 +523,7 @@ def settings_page(request):
 
 
 def compare(request):
-    """스냅샷 비교 — 두 스캔을 골라 신규/해결/유지를 지문 기준으로 대조한다."""
+    """스냅샷 비교 · 두 스캔을 골라 신규/해결/유지를 지문 기준으로 대조한다."""
     projects = sorted({p for p in Scan.objects.values_list("project", flat=True) if p})
     proj = request.GET.get("p") or ""
     qs = Scan.objects.filter(project=proj) if proj else Scan.objects.all()
@@ -549,7 +543,7 @@ def compare(request):
 
 
 def reports(request):
-    """리포트 — 합본 진단 결과 보고서(다중 프로젝트) + 스캔별 개별 내보내기.
+    """리포트 · 합본 진단 결과 보고서(다중 프로젝트) + 스캔별 개별 내보내기.
 
     합본 보고서는 여기서만 만든다. 여러 프로젝트를 한 건의 진단으로 묶는 산출물이라
     스캔 하나를 보고 있는 검토 화면에서는 만들 수 없다."""
@@ -613,7 +607,7 @@ def _standard_id(value: str):
     return standards.get(value)
 
 
-# 무거운 JSON 컬럼 — 포트폴리오 목록엔 필요 없으니 defer 로 로드 안 한다(수백 프로젝트 대응)
+# 무거운 JSON 컬럼 · 포트폴리오 목록엔 필요 없으니 defer 로 로드 안 한다(수백 프로젝트 대응)
 _HEAVY_COLS = ("findings_json", "sarif_json", "sources_json", "audit_json", "audit_notes_json")
 _SORTS = {
     "recent": "-created_at", "oldest": "created_at",
@@ -633,7 +627,7 @@ def _latest_per_project():
 
 
 def portfolio(request):
-    """프로젝트 포트폴리오 — 담당자가 수백 프로젝트를 한눈에. 검색·정렬·필터·다중선택.
+    """프로젝트 포트폴리오 · 담당자가 수백 프로젝트를 한눈에. 검색·정렬·필터·다중선택.
 
     위험도는 비정규화 컬럼에서 읽어 findings_json 역직렬화가 없다(대규모에서 즉답)."""
     rows = list(_latest_per_project().values())
@@ -668,7 +662,7 @@ def portfolio(request):
     page = min(page, pages)
     page_rows = rows[(page - 1) * size: page * size]
 
-    # 전체 집계(필터 적용 후) — 헤더 요약
+    # 전체 집계(필터 적용 후) · 헤더 요약
     agg = {k: sum(getattr(s, f"sev_{k}") for s in rows) for k in
            ("critical", "high", "medium", "low", "info")}
     from .models import ReportTemplate
@@ -739,7 +733,7 @@ def portfolio_export(request):
 
 
 def _download_name(stem: str, suffix: str, ext: str, budget: int = 180) -> str:
-    """다운로드 파일명 — 프로젝트명이 길어도 OS 한계(대개 255바이트)를 넘지 않게 자른다.
+    """다운로드 파일명 · 프로젝트명이 길어도 OS 한계(대개 255바이트)를 넘지 않게 자른다.
 
     한글은 UTF-8 로 3바이트라 글자 수가 아니라 바이트로 센다. 경로 구분자·따옴표 등
     파일명에 못 쓰는 문자는 함께 정리한다(Content-Disposition 헤더도 깨지지 않게)."""
@@ -805,7 +799,7 @@ def export_pdf_report(request, pk: int):
 
 @never_cache
 def export_docx_report(request, pk: int):
-    """합본 진단 결과 보고서(Word) — 담당자가 발주처 양식에 맞춰 고쳐 쓰는 원본."""
+    """합본 진단 결과 보고서(Word) · 담당자가 발주처 양식에 맞춰 고쳐 쓰는 원본."""
     from ..report import word as wordmod
     from . import config as appcfg
     scan = get_object_or_404(Scan, pk=pk)
@@ -834,7 +828,7 @@ def export_pdf_guide(request, pk: int):
 # ---- 대량 탐지: 서버측 집계·페이지네이션 API (Finding 테이블 질의) ----
 
 def scan_summary_api(request, pk: int):
-    """스캔 집계(위험도·상위 규칙·상위 파일) — DB 집계라 5만 건도 즉답."""
+    """스캔 집계(위험도·상위 규칙·상위 파일) · DB 집계라 5만 건도 즉답."""
     from django.db.models import Count, Max
     from .models import FindingRow
     get_object_or_404(Scan, pk=pk)
@@ -847,7 +841,7 @@ def scan_summary_api(request, pk: int):
     verdicts = qs.exclude(verdict="").values("verdict").annotate(n=Count("id")).order_by("-n")
     return JsonResponse({
         "total": qs.count(), "severity": sev,
-        # 세 번째 값은 그 규칙의 CWE — 화면이 점검 기준의 항목명을 붙이는 데 쓴다
+        # 세 번째 값은 그 규칙의 CWE · 화면이 점검 기준의 항목명을 붙이는 데 쓴다
         "top_rules": [[r["rule_id"], r["n"], r["c"] or ""] for r in rules],
         "top_files": [[r["file"], r["n"]] for r in files],
         "by_category": [[r["category"], r["n"]] for r in cats],
@@ -864,7 +858,7 @@ def _standard(request):
 
 
 def scan_standard_api(request, pk: int):
-    """선택한 기준의 점검항목별 결과. 항목 하나도 숨기지 않고 '양호'까지 함께 준다 —
+    """선택한 기준의 점검항목별 결과. 항목 하나도 숨기지 않고 '양호'까지 함께 준다 ·
     점검했는데 안 걸린 항목이 보여야 산출물이 점검표 구실을 한다."""
     from django.db.models import Count
 
@@ -881,7 +875,7 @@ def scan_standard_api(request, pk: int):
     counts = {r["cwe"]: r["n"] for r in FindingRow.objects.filter(scan_id=pk)
               .exclude(cwe="").values("cwe").annotate(n=Count("id"))}
     items = standards.coverage(std, counts)
-    # 항목명·유형은 서버가 만드는 문자열이라 클라이언트 사전이 손대지 못한다 — 여기서 고른다.
+    # 항목명·유형은 서버가 만드는 문자열이라 클라이언트 사전이 손대지 못한다 · 여기서 고른다.
     if _lang(request) == "en":
         for it in items:
             it["name"], it["group"] = it["name_en"], it["group_en"]
@@ -949,7 +943,7 @@ def scan_findings_api(request, pk: int):
 
 
 def audit_history_api(request, pk: int, idx: int):
-    """이슈 하나의 판정 이력 — 인스펙터 하단이 읽는다."""
+    """이슈 하나의 판정 이력 · 인스펙터 하단이 읽는다."""
     from .models import AuditEvent
     get_object_or_404(Scan, pk=pk)
     rows = [{"before": e.before, "after": e.after, "bulk": e.bulk,
@@ -959,7 +953,7 @@ def audit_history_api(request, pk: int, idx: int):
 
 
 def scan_finding_api(request, pk: int, idx: int):
-    """단일 finding 의 전체 상세(흐름 steps) + 그 이슈가 touch 하는 원본만 — 대량 모드에서
+    """단일 finding 의 전체 상세(흐름 steps) + 그 이슈가 touch 하는 원본만 · 대량 모드에서
     선택 시 지연 로드용."""
     scan = get_object_or_404(Scan, pk=pk)
     findings = scan.findings
@@ -968,7 +962,7 @@ def scan_finding_api(request, pk: int, idx: int):
     f = findings[idx]
     f["audit"] = scan.audit.get(str(idx), "")
     f["audit_note"] = scan.audit_notes.get(str(idx), "")
-    f["message"] = _shown(tr(f.get("message", ""), _lang(request)))
+    f["message"] = tr(f.get("message", ""), _lang(request))
     prev = scan.previous()
     new_fps = scan.compare_with(prev)["new_fps"] if prev else set()
     f["is_new"] = bool(prev) and f.get("fp") in new_fps
@@ -1006,7 +1000,7 @@ def _language_stats(report, findings, base: Path) -> dict:
 def _carry_over_audit(project: str, findings: list, base: Path) -> tuple[dict, dict]:
     """같은 프로젝트의 직전 스캔에서 감사 상태·의견을 지문 기준으로 가져온다.
 
-    반환은 (audit, audit_notes) — 새 스캔의 인덱스를 키로 하는 dict.
+    반환은 (audit, audit_notes) · 새 스캔의 인덱스를 키로 하는 dict.
     직전 스캔이 없으면 빈 dict. 지문이 같은 이슈가 여러 건이면 첫 건만 잇는다.
     """
     prev = (Scan.objects.filter(project=project).order_by("-created_at").first()
@@ -1091,7 +1085,7 @@ def _finding_to_dict(idx: int, f: Finding, base: Path) -> dict:
 
 
 def _collect_sources(findings: list[Finding], base: Path) -> dict[str, str]:
-    """탐지가 있는 파일의 원본만 모은다 — 코드 뷰어가 흐름을 원문 위에 표시하도록."""
+    """탐지가 있는 파일의 원본만 모은다 · 코드 뷰어가 흐름을 원문 위에 표시하도록."""
     wanted: set[str] = set()
     for f in findings:
         for s in f.steps:
@@ -1200,7 +1194,7 @@ def _render_markdown(md: str) -> str:
                 close_list(); out.append("<ul>"); list_tag = "ul"
             out.append(f"<li>{inline(m.group(1))}</li>"); continue
         # 목록 항목의 이어지는 줄(들여쓴 채 계속 쓴 문장). 새 문단으로 끊으면 목록이
-        # 닫혀 번호가 1 로 되돌아간다 — 앞 항목에 이어 붙인다.
+        # 닫혀 번호가 1 로 되돌아간다 · 앞 항목에 이어 붙인다.
         if list_tag and ln.startswith(("  ", "	")) and out and out[-1].endswith("</li>"):
             out[-1] = out[-1][:-len("</li>")] + " " + inline(ln.strip()) + "</li>"
             continue
@@ -1214,7 +1208,7 @@ def _render_markdown(md: str) -> str:
 
 
 def guide(request):
-    """사용 가이드 — 번들된 guide.md 를 렌더링."""
+    """사용 가이드 · 번들된 guide.md 를 렌더링."""
     from django.utils.safestring import mark_safe
     from pathlib import Path as _P
     md = (_P(__file__).parent / "guide.md").read_text(encoding="utf-8")
@@ -1276,7 +1270,7 @@ def upload(request):
 
     async_ = _async_scan()
 
-    # 단일 프로젝트 — 기존 단일 진행 흐름 유지(하위호환)
+    # 단일 프로젝트 · 기존 단일 진행 흐름 유지(하위호환)
     if len(jobs) == 1:
         job_id, args = jobs[0]
         _job_set(job_id, status="running", phase="준비", done=0, total=0, findings=0,
@@ -1290,7 +1284,7 @@ def upload(request):
             return render(request, "index.html", {**_base_context(_lang(request)), "error": job.get("error", "스캔 실패")})
         return redirect("detail", pk=job["pk"])
 
-    # 다건 — 배치로 묶어 순차 처리
+    # 다건 · 배치로 묶어 순차 처리
     batch_id = uuid.uuid4().hex
     job_ids = []
     for job_id, args in jobs:
@@ -1305,14 +1299,14 @@ def upload(request):
             _enqueue_scan(args)
         return redirect("batch_progress", batch_id=batch_id)
 
-    # 동기(테스트) — 순서대로 실행
+    # 동기(테스트) · 순서대로 실행
     for _job_id, args in jobs:
         _run_scan_job(*args)
     return redirect("batch_progress", batch_id=batch_id)
 
 
 def scan_progress(request, job_id: str):
-    """스캔 진행 화면 — 상태를 폴링해 진행바를 갱신하고, 끝나면 분석 화면로 이동한다."""
+    """스캔 진행 화면 · 상태를 폴링해 진행바를 갱신하고, 끝나면 분석 화면로 이동한다."""
     job = _job_get(job_id)
     if not job:
         return redirect("index")
@@ -1341,7 +1335,7 @@ def scan_status(request, job_id: str):
 
 
 def batch_progress(request, batch_id: str):
-    """배치 진행 화면 — 프로젝트별 상태 행 + 전체 진행. 다건 업로드용."""
+    """배치 진행 화면 · 프로젝트별 상태 행 + 전체 진행. 다건 업로드용."""
     b = _batch_get(batch_id)
     if not b:
         return redirect("index")
@@ -1378,7 +1372,7 @@ def batch_status(request, batch_id: str):
 
 @require_POST
 def cancel_scan(request, job_id: str):
-    """진행 중인 스캔 중단 — 다음 진행 콜백에서 멈춘다."""
+    """진행 중인 스캔 중단 · 다음 진행 콜백에서 멈춘다."""
     if not _job_get(job_id):
         return JsonResponse({"ok": False, "error": "없는 작업"}, status=404)
     _job_set(job_id, cancel=True)
@@ -1388,7 +1382,7 @@ def cancel_scan(request, job_id: str):
 
 @require_POST
 def cancel_batch(request, batch_id: str):
-    """배치 전체 중단 — 진행 중인 항목은 멈추고 대기 항목은 시작하지 않는다."""
+    """배치 전체 중단 · 진행 중인 항목은 멈추고 대기 항목은 시작하지 않는다."""
     b = _batch_get(batch_id)
     if not b:
         return JsonResponse({"ok": False, "error": "없는 배치"}, status=404)
@@ -1400,14 +1394,14 @@ def cancel_batch(request, batch_id: str):
 
 @require_POST
 def delete_many(request):
-    """선택한 스캔 일괄 삭제 — 배치를 잘못 돌리면 수백 건이 쌓인다."""
+    """선택한 스캔 일괄 삭제 · 배치를 잘못 돌리면 수백 건이 쌓인다."""
     pks = [int(x) for x in request.POST.getlist("pk") if x.isdigit()]
     n = Scan.objects.filter(pk__in=pks).delete()[0] if pks else 0
     return redirect(request.POST.get("next") or "index")
 
 
 def running_scans(request):
-    """지금 돌고 있는 진단 — 어느 화면에서든 되돌아갈 수 있게 배너가 이걸 읽는다."""
+    """지금 돌고 있는 진단 · 어느 화면에서든 되돌아갈 수 있게 배너가 이걸 읽는다."""
     from django.urls import reverse
     with _JOBS_LOCK:
         jobs = {j: dict(v) for j, v in _JOBS.items()}
@@ -1429,7 +1423,7 @@ def running_scans(request):
 
 
 def detail(request, pk: int):
-    """취약점 검토 — 좌: 이슈 트리, 중앙: 코드 뷰어, 우: 상세/흐름."""
+    """취약점 검토 · 좌: 이슈 트리, 중앙: 코드 뷰어, 우: 상세/흐름."""
     scan = get_object_or_404(Scan, pk=pk)
     lang = _lang(request)
     findings = scan.findings
@@ -1439,7 +1433,7 @@ def detail(request, pk: int):
         f.setdefault("id", i)   # 구버전/외부 생성 스캔은 id 가 없을 수 있다
         f["audit"] = audit.get(str(f["id"]), "")
         f["audit_note"] = notes.get(str(f["id"]), "")
-        f["message"] = _shown(tr(f.get("message", ""), lang))
+        f["message"] = tr(f.get("message", ""), lang)
 
     # 이전 스캔 대비 신규 여부를 각 이슈에 표시 (조사 우선순위의 첫 번째 신호)
     prev = scan.previous()
@@ -1470,19 +1464,19 @@ def detail(request, pk: int):
         # 템플릿에서 json_script 필터로 내보내 스크립트 태그 탈출을 막는다.
         "findings": findings,
         "sources": sources,
-        # 위험도 배지는 조치대상 기준 — 오탐·보류·조치완료로 판정하면 줄어든다.
+        # 위험도 배지는 조치대상 기준 · 오탐·보류·조치완료로 판정하면 줄어든다.
         # 탐지 총계(total)는 스캔이 찾은 사실이라 그대로 둔다.
         "counts": scan.open_severity_counts,
-        # 재점검이면 지난 판정을 몇 건 이어받았는지 — 이걸 보여줘야 사람이 믿고 넘어간다
+        # 재점검이면 지난 판정을 몇 건 이어받았는지 · 이걸 보여줘야 사람이 믿고 넘어간다
         "carried": len(scan.audit) if prev else 0,
         "rule_counts": scan.rule_counts,
         "file_counts": scan.file_counts[:40],
         "total": total,
-        # 판정을 마친 건수 — 검토 화면의 진행 막대
+        # 판정을 마친 건수 · 검토 화면의 진행 막대
         "audited": sum(1 for v in audit.values() if v),
         "shown": len(findings),
         "truncated": truncated,
-        # 진단 시 고른 기준 — 검토 화면의 기준 셀렉트를 여기에 맞춘다
+        # 진단 시 고른 기준 · 검토 화면의 기준 셀렉트를 여기에 맞춘다
         "scan_standards": _standard_choices(scan.standard_ids, _lang(request)),
     })
 
@@ -1511,7 +1505,7 @@ def report_templates(request):
 
 @require_POST
 def project_settings(request, name: str):
-    """프로젝트 제외 설정 저장 — 다음 진단부터 적용된다."""
+    """프로젝트 제외 설정 저장 · 다음 진단부터 적용된다."""
     from .models import ProjectSetting
     st, _ = ProjectSetting.objects.get_or_create(project=name)
     st.exclude_globs = (request.POST.get("exclude_globs") or "").strip()
@@ -1522,7 +1516,7 @@ def project_settings(request, name: str):
 
 
 def project_home(request, name: str):
-    """프로젝트 홈 — '지금 안전한가 / 뭐가 새로 생겼나 / 뭘 먼저 봐야 하나' 에 즉시 답한다.
+    """프로젝트 홈 · '지금 안전한가 / 뭐가 새로 생겼나 / 뭘 먼저 봐야 하나' 에 즉시 답한다.
 
     대시보드가 아니라 조사 시작점이다: 우선 조사 대상을 한 번의 클릭으로 열 수 있어야 한다.
     """
@@ -1573,7 +1567,7 @@ def project_home(request, name: str):
         "audited": sum(1 for f in latest.findings if audit.get(str(f["id"]))),
         "setting": ProjectSetting.objects.filter(project=name).first(),
         "applied_excludes": latest.scan_config.get("exclude_globs") or [],
-        # 이번 진단이 어떤 조건으로 돌았는지 — 규칙 오버레이와 SCA 수행 여부.
+        # 이번 진단이 어떤 조건으로 돌았는지 · 규칙 오버레이와 SCA 수행 여부.
         # 산출물에만 있고 화면에 없으면 진단원이 결과 차이의 이유를 못 찾는다.
         "tuned_specs": latest.scan_config.get("tuned_specs") or [],
         "sca_done": bool(latest.scan_config.get("sca")),
@@ -1629,7 +1623,7 @@ def set_audit_bulk(request, pk: int):
     from .models import AuditEvent
     a = scan.audit
     notes = scan.audit_notes if note else None
-    kept = 0                      # 기존 의견이 있어 건너뛴 건수 — 화면에 알려 준다
+    kept = 0                      # 기존 의견이 있어 건너뛴 건수 · 화면에 알려 준다
     events = []
     for i in idxs:
         if note:
@@ -1658,7 +1652,7 @@ def set_audit_bulk(request, pk: int):
 
 @require_POST
 def set_audit_note(request, pk: int):
-    """감사자 의견 메모 저장 — 평문으로만 저장하고 표시 시 escape 한다(HTML 렌더 안 함)."""
+    """감사자 의견 메모 저장 · 평문으로만 저장하고 표시 시 escape 한다(HTML 렌더 안 함)."""
     scan = get_object_or_404(Scan, pk=pk)
     try:
         idx = int(request.POST.get("index", ""))
@@ -1671,7 +1665,7 @@ def set_audit_note(request, pk: int):
 
 @require_POST
 def ai_ask(request, pk: int):
-    """AI 분석 패널 — 현재 선택된 이슈의 맥락(규칙·흐름·주변 코드)을 자동으로 붙여 묻는다.
+    """AI 분석 패널 · 현재 선택된 이슈의 맥락(규칙·흐름·주변 코드)을 자동으로 붙여 묻는다.
 
     키가 없으면 실패가 아니라 안내를 돌려준다(트리아지와 같은 원칙: 부가 기능).
     """
@@ -1724,7 +1718,7 @@ def sarif_download(request, pk: int):
 
 @never_cache
 def export_csv(request, pk: int):
-    """표 형태 내보내기 — 보고서·엑셀 정리를 위한 실무 기능."""
+    """표 형태 내보내기 · 보고서·엑셀 정리를 위한 실무 기능."""
     scan = get_object_or_404(Scan, pk=pk)
     lang = _lang(request)
     audit = scan.audit
@@ -1774,7 +1768,7 @@ def _findings_from_scan(scan: Scan) -> list[Finding]:
 
 @never_cache
 def export_xlsx(request, pk: int):
-    """고객 제출용 분석목록표 — 조치여부/조치방법 컬럼과 표준 이슈 의견이 들어간다."""
+    """고객 제출용 분석목록표 · 조치여부/조치방법 컬럼과 표준 이슈 의견이 들어간다."""
     from ..report import excel
     scan = get_object_or_404(Scan, pk=pk)
     lang = _lang(request)

@@ -1,4 +1,4 @@
-"""서버측 로컬라이즈 — 룰 메시지·PDF 산출물 영문화.
+"""서버측 로컬라이즈 · 룰 메시지·PDF 산출물 영문화.
 
 UI(웹) 는 base.html 의 클라이언트 사전으로 번역하지만, 아래 두 부류는 서버에서
 생성되므로(스캔 시 DB 에 KO 로 저장된 룰 메시지, reportlab PDF 문서) 서버에서 번역한다.
@@ -30,7 +30,7 @@ MSG: dict[str, str] = {
     "OpenAI/Anthropic API 키가 하드코딩되어 있습니다.": "An OpenAI/Anthropic API key is hardcoded.",
     "Oracle TNS/SID 접속 정보가 하드코딩되어 있습니다.": "Oracle TNS/SID connection info is hardcoded.",
     "SMTP/LDAP 바인딩 계정 설정이 소스에 있습니다.": "SMTP/LDAP bind-account settings are present in the source.",
-    "SQL 문자열을 결합해 만들고 있습니다 — 파라미터 바인딩을 권장합니다.": "A SQL string is built by concatenation — use parameter binding.",
+    "SQL 문자열을 결합해 만들고 있습니다 · 파라미터 바인딩을 권장합니다.": "A SQL string is built by concatenation · use parameter binding.",
     "SendGrid 키가 하드코딩되어 있습니다.": "A SendGrid key is hardcoded.",
     "Slack 토큰/웹훅이 하드코딩되어 있습니다.": "A Slack token/webhook is hardcoded.",
     "Stripe 키가 하드코딩되어 있습니다.": "A Stripe key is hardcoded.",
@@ -38,18 +38,18 @@ MSG: dict[str, str] = {
     "Twilio SID/키가 하드코딩되어 있습니다.": "A Twilio SID/key is hardcoded.",
     "URI 안에 계정:비밀번호가 하드코딩되어 있습니다.": "A user:password credential is hardcoded inside a URI.",
     "WebView 에 위험한 설정(파일 접근·JS 인터페이스)이 켜져 있습니다.": "Dangerous WebView settings (file access · JS interface) are enabled.",
-    "dangerouslySetInnerHTML 사용 — 정제되지 않은 값이면 XSS 가 됩니다.": "dangerouslySetInnerHTML is used — unsanitized input leads to XSS.",
-    "document.write 사용 — DOM 기반 XSS 위험이 있습니다.": "document.write is used — risk of DOM-based XSS.",
-    "innerHTML/outerHTML 에 직접 대입 — 정제되지 않은 값이면 XSS 가 됩니다.": "Direct assignment to innerHTML/outerHTML — unsanitized input leads to XSS.",
+    "dangerouslySetInnerHTML 사용 · 정제되지 않은 값이면 XSS 가 됩니다.": "dangerouslySetInnerHTML is used · unsanitized input leads to XSS.",
+    "document.write 사용 · DOM 기반 XSS 위험이 있습니다.": "document.write is used · risk of DOM-based XSS.",
+    "innerHTML/outerHTML 에 직접 대입 · 정제되지 않은 값이면 XSS 가 됩니다.": "Direct assignment to innerHTML/outerHTML · unsanitized input leads to XSS.",
     "npm 토큰이 하드코딩되어 있습니다.": "An npm token is hardcoded.",
     "개발자 로컬 경로가 소스에 남아 있습니다 (사용자명·내부 구조 노출).": "A developer's local path remains in the source (leaks username · internal structure).",
-    "개인정보를 담는 것으로 보이는 컬럼/식별자입니다 — 저장·암호화 정책을 확인하세요.": "A column/identifier that appears to hold personal data — review storage/encryption policy.",
+    "개인정보를 담는 것으로 보이는 컬럼/식별자입니다 · 저장·암호화 정책을 확인하세요.": "A column/identifier that appears to hold personal data · review storage/encryption policy.",
     "개인키(PEM/PGP/PuTTY)가 소스에 포함되어 있습니다.": "A private key (PEM/PGP/PuTTY) is included in the source.",
     "관리자 경로가 하드코딩되어 있습니다.": "An admin path is hardcoded.",
     "국내 PG(이니시스/토스/아임포트 등) 결제 키 설정이 하드코딩되어 있습니다.": "A domestic PG (Inicis/Toss/Iamport, etc.) payment key is hardcoded.",
     "기본/테스트 계정 조합(admin/admin 등)이 소스에 있습니다.": "A default/test account pair (e.g. admin/admin) is present in the source.",
-    "디버그 모드가 켜져 있습니다 — 운영 환경에서 정보가 노출됩니다.": "Debug mode is enabled — leaks information in production.",
-    "명령 실행 API 사용 — 인자가 외부 입력이면 명령 주입이 됩니다 (흐름 분석 결과와 대조).": "A command-execution API is used — if its argument is external input this is command injection (cross-check with the data-flow result).",
+    "디버그 모드가 켜져 있습니다 · 운영 환경에서 정보가 노출됩니다.": "Debug mode is enabled · leaks information in production.",
+    "명령 실행 API 사용 · 인자가 외부 입력이면 명령 주입이 됩니다 (흐름 분석 결과와 대조).": "A command-execution API is used · if its argument is external input this is command injection (cross-check with the data-flow result).",
     "보안 용도에 예측 가능한 난수를 사용하고 있습니다.": "A predictable RNG is used for a security purpose.",
     "비밀번호/토큰/키가 문자열로 하드코딩되어 있습니다.": "A password/token/key is hardcoded as a string.",
     "사설 IP 주소가 소스에 하드코딩되어 있습니다 (내부망 구조 노출).": "A private IP address is hardcoded in the source (leaks internal network structure).",
@@ -74,17 +74,17 @@ MSG: dict[str, str] = {
     "유선전화번호 형식의 값이 소스에 있습니다.": "A value in landline phone-number format is present.",
     "이메일 주소가 소스에 있습니다.": "An email address is present in the source.",
     "인증 정보가 포함된 DB 접속 문자열이 하드코딩되어 있습니다.": "A DB connection string with credentials is hardcoded.",
-    "인증 토큰을 localStorage/sessionStorage 에 저장 — XSS 시 탈취됩니다.": "An auth token is stored in localStorage/sessionStorage — stealable via XSS.",
-    "임시/테스트용 표시가 남아 있습니다 — 운영 반영 전 정리 대상입니다.": "A temporary/test marker remains — clean up before production.",
+    "인증 토큰을 localStorage/sessionStorage 에 저장 · XSS 시 탈취됩니다.": "An auth token is stored in localStorage/sessionStorage · stealable via XSS.",
+    "임시/테스트용 표시가 남아 있습니다 · 운영 반영 전 정리 대상입니다.": "A temporary/test marker remains · clean up before production.",
     "제거되지 않은 디버그 코드가 남아 있습니다.": "Leftover debug code remains.",
     "주민등록번호/외국인등록번호로 확인된 값이 소스에 있습니다 (체크섬 검증 통과).": "A value confirmed as a resident/foreigner registration number is present (passes checksum).",
     "주석에 인증 정보로 보이는 값이 적혀 있습니다.": "A value that looks like a credential is written in a comment.",
     "취약한 암호 알고리즘(DES/RC4/ECB) 사용.": "A weak cipher algorithm (DES/RC4/ECB) is used.",
-    "취약한 해시 알고리즘(MD5/SHA1) 사용 — 비밀번호·무결성 용도로 부적합합니다.": "A weak hash algorithm (MD5/SHA1) is used — unsuitable for passwords/integrity.",
+    "취약한 해시 알고리즘(MD5/SHA1) 사용 · 비밀번호·무결성 용도로 부적합합니다.": "A weak hash algorithm (MD5/SHA1) is used · unsuitable for passwords/integrity.",
     "카카오/네이버/NHN 클라우드 키 설정이 하드코딩되어 있습니다.": "A Kakao/Naver/NHN Cloud key is hardcoded.",
     "쿠키에 httpOnly/secure 플래그가 꺼져 있습니다.": "The cookie's httpOnly/secure flags are disabled.",
     "휴대폰번호 형식의 값이 소스에 있습니다.": "A value in mobile phone-number format is present.",
-    "민감한 파일명/확장자입니다 — 저장소에 있으면 안 되는 파일일 수 있습니다.": "A sensitive filename/extension — this file probably should not be in the repository.",
+    "민감한 파일명/확장자입니다 · 저장소에 있으면 안 되는 파일일 수 있습니다.": "A sensitive filename/extension · this file probably should not be in the repository.",
     # 다국어 확장(Java·Kotlin·Go·Ruby·C/C++·Swift·C#) 신규 유형
     "사용자 입력이 역직렬화 함수로 흘러 들어갑니다 (안전하지 않은 역직렬화).": "User input flows into a deserialization function (insecure deserialization).",
     "사용자 입력이 길이 검사 없는 버퍼 복사 함수로 흘러 들어갑니다 (버퍼 오버플로).": "User input flows into an unbounded buffer-copy function (buffer overflow).",
@@ -109,7 +109,7 @@ MSG: dict[str, str] = {
     "제외 규칙": "Excluded rules",
     "부록 C. 분석 기준 (적용 규칙 전체)": "Appendix C. Analysis scope (all applied rules)",
     "이번 진단에 적용한 점검 규칙 전체다. 검출 0건인 규칙도 점검을 수행한 항목이므로 함께 싣는다.":
-        "Every rule applied in this assessment. Rules with no findings are listed too — they were checked.",
+        "Every rule applied in this assessment. Rules with no findings are listed too · they were checked.",
     "검출": "Findings",
 }
 
@@ -168,8 +168,8 @@ PDF_UI: dict[str, str] = {
     "유형": "Category", "보안약점": "Weakness", "코드": "Code",
     "건수": "Count", "비율": "Share", "진단 방식": "Method",
     "포함 확장자": "File extensions",
-    "정적 분석 — 데이터 흐름(taint) + 패턴 점검":
-        "Static analysis — data-flow (taint) + pattern checks",
+    "정적 분석 · 데이터 흐름(taint) + 패턴 점검":
+        "Static analysis · data-flow (taint) + pattern checks",
     "목차를 갱신하려면 이 영역을 선택하고 F9 를 누르세요.":
         "Select this area and press F9 to update the table of contents.",
     "취약점": "Vulnerability", "데이터 흐름": "Data Flow", "영향": "Impact",
@@ -201,7 +201,7 @@ STEP_LABEL_EN = {"source": "Source", "sink": "Sink", "propagation": "Propagation
 
 SEV_EN = {"critical": "Critical", "high": "High", "medium": "Medium", "low": "Low", "info": "Info"}
 
-# 유형별 조치 권고(영문) — pdf.REMEDIATION 과 같은 키. (제목, 설명, 조치, 안전 예시)
+# 유형별 조치 권고(영문) · pdf.REMEDIATION 과 같은 키. (제목, 설명, 조치, 안전 예시)
 REMEDIATION_EN = {
     "sqli": ("SQL Injection",
              "User input is concatenated into a SQL query without validation, letting an attacker alter the query structure.",
@@ -323,7 +323,11 @@ _T = {**MSG, **PDF_UI}
 
 
 def tr(text, lang: str = "ko"):
-    """저장된 KO 문자열을 EN 으로. lang!='en' 이거나 맵에 없으면 원문 그대로."""
-    if lang != "en" or not text:
+    """저장된 KO 문자열을 EN 으로. lang!='en' 이거나 맵에 없으면 원문 그대로.
+
+    예전 스캔은 줄표(U+2014)가 든 문장을 저장해 두었다. 지금은 가운뎃점으로 적으므로
+    여기서 한 번 맞춘다 · 화면과 산출물이 모두 이 함수를 거친다."""
+    if not text or not isinstance(text, str):
         return text
-    return _T.get(text, text)
+    text = text.replace("\u2014", "·")
+    return _T.get(text, text) if lang == "en" else text

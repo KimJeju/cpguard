@@ -1,4 +1,4 @@
-"""콘솔 출력 — source→sink 경로를 사람이 읽게."""
+"""콘솔 출력 · source→sink 경로를 사람이 읽게."""
 from __future__ import annotations
 from collections import Counter
 

@@ -26,7 +26,7 @@ COLUMN_WIDTHS = {
     "I": 44, "J": 40, "K": 44, "L": 13, "M": 30, "N": 70,
 }
 SEVERITY_KO = {"critical": "심각", "high": "높음", "medium": "중간", "low": "낮음", "info": "정보"}
-# 색이 아니라 명도로 구분한다(report/style.py) — 흑백 출력·복사본에서도 순서가 읽힌다.
+# 색이 아니라 명도로 구분한다(report/style.py) · 흑백 출력·복사본에서도 순서가 읽힌다.
 SEVERITY_FILL = SEV_FILL_XLSX
 LANG_BY_EXT = {
     ".js": "JavaScript", ".jsx": "JavaScript", ".mjs": "JavaScript", ".cjs": "JavaScript",
@@ -62,7 +62,7 @@ REMEDIATION = {
 }
 
 
-# ── 영문(외국 대상) — lang="en" 일 때 사용 ──────────────────────────────
+# ── 영문(외국 대상) · lang="en" 일 때 사용 ──────────────────────────────
 COLUMNS_EN = [
     "ID", "Severity", "Language", "Checker", "Line", "File", "In scope(Y/N)", "Function", "Path",
     "Checker description", "Issue note", "Fixed(Y/N)", "Remediation", "Source code",
@@ -83,7 +83,7 @@ REMEDIATION_EN_XLSX = {
     "web.token-in-web-storage": "Tokens in web storage are stealable via XSS. Move them to HttpOnly/Secure cookies.",
     "web.": "Unsanitized values reach the DOM directly. Sanitize with DOMPurify or use textContent.",
     "crypto.": "A weak algorithm is used. Replace with SHA-256+, AES-GCM, and cryptographic RNG (crypto.randomBytes/secrets).",
-    "hygiene.debug": "Remove debug code / debug mode from production code — it causes information disclosure and performance issues.",
+    "hygiene.debug": "Remove debug code / debug mode from production code · it causes information disclosure and performance issues.",
     "hygiene.": "Clean up before production.",
     "infra.default-test-account": "Remove default/test accounts and force an initial password change.",
     "infra.": "Remove internal infrastructure details from source and externalize them to configuration.",
@@ -153,8 +153,8 @@ def to_rows(findings: list[Finding], base: str | Path | None = None,
         rel = _rel(f.sink.loc.file, base_path)
         opinion = tr(f.message, lang)
         if f.fp_hint:
-            opinion += (" (env/example signal on the same line — possible false positive, verify)"
-                        if en else " (같은 줄에 환경변수/예시 신호가 있어 오탐 가능성 있음 — 확인 필요)")
+            opinion += (" (env/example signal on the same line · possible false positive, verify)"
+                        if en else " (같은 줄에 환경변수/예시 신호가 있어 오탐 가능성 있음 · 확인 필요)")
         if f.verdict:
             opinion += (f" [LLM verdict: {f.verdict}]" if en else f" [LLM 판정: {f.verdict}]")
         done = "Y" if audit.get(str(i)) in ("fixed",) else "N"

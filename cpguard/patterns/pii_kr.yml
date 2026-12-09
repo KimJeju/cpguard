@@ -1,4 +1,4 @@
-# 한국형 개인정보(PII) 노출 점검 — 소스·SQL 덤프·설정 등 모든 텍스트 파일.
+# 한국형 개인정보(PII) 노출 점검 · 소스·SQL 덤프·설정 등 모든 텍스트 파일.
 # 정규식만으로는 오탐이 크므로 주민번호는 체크섬, 카드번호는 Luhn 으로 확정한다.
 # 탐지값은 반드시 마스킹한다: 점검 산출물이 그 자체로 개인정보가 되면 안 된다.
 # (현장 점검 스크립트 check_account.py / pill_account.py 에서 옮겨옴)
@@ -69,7 +69,7 @@ rules:
   - id: pii.sensitive-column-name
     # 소스 코드의 변수명(passwd = os.getenv(...))까지 잡으면 노이즈다. DDL·덤프·설정만.
     file_exts: [".sql", ".ddl", ".csv", ".txt", ".xml", ".properties", ".yml", ".yaml"]
-    message: "개인정보를 담는 것으로 보이는 컬럼/식별자입니다 — 저장·암호화 정책을 확인하세요."
+    message: "개인정보를 담는 것으로 보이는 컬럼/식별자입니다 · 저장·암호화 정책을 확인하세요."
     severity: info
     confidence: low
     mask: none

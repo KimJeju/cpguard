@@ -4,7 +4,7 @@ source/sink/sanitizer 를 코드가 아니라 데이터(YAML)로 정의한다.
 규칙 추가는 cpguard/specs/*.yml 파일 하나 더 놓는 것으로 끝난다.
 
 사용자 조정도 같은 YAML 로 한다. USER_SPEC_DIR 에 같은 ``id`` 의 yml 을 두면 동봉
-규칙 위에 겹쳐진다 — 금지 함수 목록에 sink 를 더하거나, 사내 검증 함수를 sanitizer 로
+규칙 위에 겹쳐진다 · 금지 함수 목록에 sink 를 더하거나, 사내 검증 함수를 sanitizer 로
 인정하거나, severity 를 내리는 일이 소스 수정 없이 된다. 별도의 옵션 스키마를 두지
 않는 이유는 규칙 자체가 이미 설정 파일이기 때문이다.
 """
@@ -92,7 +92,7 @@ class Rule:
     # 다르므로(LDAP: 역슬래시 * ( ) NUL) 규칙이 선언한다. 비어 있으면 이 인식은 꺼져 있다.
     charwise_escapes: list[str] = field(default_factory=list)
     # 메서드 이름 → 그 메서드가 정제기인 모듈들. `x.sanitize(v)` 의 x 가 require/import 로
-    # 이 모듈에 묶였을 때만 정제로 본다. 수신자의 **이름**은 증명이 아니다 — purify 라는
+    # 이 모듈에 묶였을 때만 정제로 본다. 수신자의 **이름**은 증명이 아니다 · purify 라는
     # 변수가 express-mongo-sanitize 에 묶여 있을 수 있다.
     sanitizer_modules: dict[str, list[str]] = field(default_factory=dict)
 
@@ -186,13 +186,13 @@ def _read_specs(directory: Path) -> dict[str, dict]:
     return out
 
 
-#: 저장소(DB·파일)에서 읽은 값을 사용자 입력으로 본다 — **기본 켜짐**.
+#: 저장소(DB·파일)에서 읽은 값을 사용자 입력으로 본다 · **기본 켜짐**.
 #:
 #: 2차 주입·저장형 XSS 는 여기서 나온다. 신뢰 경계를 어디로 볼지는 조직마다 다르므로
 #: `--trust-stored-data`(또는 `CPGUARD_TRUST_STORED_DATA=1`)로 끌 수 있다.
 #:
 #: 켜는 쪽으로 정한 근거는 측정이다. 15개 스위트를 A/B 로 재니 **손해 보는 스위트가
-#: 하나도 없었다** — Go 는 취약 50건을 더 잡고 오탐은 9건 늘어(교환비 5.6:1) 정밀도가
+#: 하나도 없었다** · Go 는 취약 50건을 더 잡고 오탐은 9건 늘어(교환비 5.6:1) 정밀도가
 #: 오히려 올랐고(83.8% → 83.9%), JS·TS 는 +8/+2, 나머지 7개 스위트는 변화가 없었다.
 #: "DB 를 읽어 출력하는 정상 코드가 통째로 후보가 된다"는 예상이 빗나갔다.
 #:
@@ -256,7 +256,7 @@ def load_rules(directory: str | Path | None = None, language: str | None = None,
             for rid, d in _read_specs(udir).items():
                 specs[rid] = merge_spec(specs[rid], d) if rid in specs else d
 
-    # 개명 이력을 지문 승계 표에 실어준다 — 규칙 이름을 바꿔도 과거 판정이 이어지도록.
+    # 개명 이력을 지문 승계 표에 실어준다 · 규칙 이름을 바꿔도 과거 판정이 이어지도록.
     from cpguard.report.finding import RULE_ALIASES
     for rid, d in specs.items():
         for old_id in _as_list(d.get("legacy_ids")):

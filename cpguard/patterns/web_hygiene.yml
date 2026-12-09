@@ -7,7 +7,7 @@ defaults:
 rules:
   # ---------- 클라이언트측 XSS (프론트엔드 코드의 실질적 위험) ----------
   - id: web.react-dangerous-html
-    message: "dangerouslySetInnerHTML 사용 — 정제되지 않은 값이면 XSS 가 됩니다."
+    message: "dangerouslySetInnerHTML 사용 · 정제되지 않은 값이면 XSS 가 됩니다."
     severity: high
     cwe: CWE-79
     owasp: "A03:2021-Injection"
@@ -17,7 +17,7 @@ rules:
       - 'DOMPurify|sanitize'
 
   - id: web.inner-html-assign
-    message: "innerHTML/outerHTML 에 직접 대입 — 정제되지 않은 값이면 XSS 가 됩니다."
+    message: "innerHTML/outerHTML 에 직접 대입 · 정제되지 않은 값이면 XSS 가 됩니다."
     severity: high
     cwe: CWE-79
     owasp: "A03:2021-Injection"
@@ -27,7 +27,7 @@ rules:
       - 'DOMPurify|sanitize|escapeHtml|textContent'
 
   - id: web.document-write
-    message: "document.write 사용 — DOM 기반 XSS 위험이 있습니다."
+    message: "document.write 사용 · DOM 기반 XSS 위험이 있습니다."
     severity: medium
     cwe: CWE-79
     owasp: "A03:2021-Injection"
@@ -36,7 +36,7 @@ rules:
 
   # ---------- 토큰 저장 ----------
   - id: web.token-in-web-storage
-    message: "인증 토큰을 localStorage/sessionStorage 에 저장 — XSS 시 탈취됩니다."
+    message: "인증 토큰을 localStorage/sessionStorage 에 저장 · XSS 시 탈취됩니다."
     severity: medium
     cwe: CWE-522
     owasp: "A07:2021-Identification and Authentication Failures"
@@ -62,7 +62,7 @@ rules:
 
   # ---------- 암호 알고리즘 ----------
   - id: crypto.weak-hash
-    message: "취약한 해시 알고리즘(MD5/SHA1) 사용 — 비밀번호·무결성 용도로 부적합합니다."
+    message: "취약한 해시 알고리즘(MD5/SHA1) 사용 · 비밀번호·무결성 용도로 부적합합니다."
     severity: medium
     cwe: CWE-327
     owasp: "A02:2021-Cryptographic Failures"
@@ -74,7 +74,7 @@ rules:
     cwe: CWE-327
     owasp: "A02:2021-Cryptographic Failures"
     # \b 가 없으면 IGNORECASE 탓에 'GetBytecodes)'·'AddModuleProvides)' 가 'des)' 로
-    # 걸린다 — JVM 헤더가 통째로 취약 암호로 잡혔다.
+    # 걸린다 · JVM 헤더가 통째로 취약 암호로 잡혔다.
     pattern: '(["'']?\b(DES|RC4|3DES)\b["'']?\s*[,)]|/ECB/|AES/ECB|MODE_ECB)'
 
   - id: crypto.insecure-random
@@ -93,7 +93,7 @@ rules:
     pattern: '(^|\s)(debugger\s*;|var_dump\s*\(|print_r\s*\(|console\.debug\s*\(|pdb\.set_trace\s*\(|breakpoint\s*\(\s*\))'
 
   - id: hygiene.debug-enabled
-    message: "디버그 모드가 켜져 있습니다 — 운영 환경에서 정보가 노출됩니다."
+    message: "디버그 모드가 켜져 있습니다 · 운영 환경에서 정보가 노출됩니다."
     severity: high
     cwe: CWE-489
     owasp: "A05:2021-Security Misconfiguration"

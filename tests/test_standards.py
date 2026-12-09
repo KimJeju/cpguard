@@ -1,4 +1,4 @@
-"""점검 기준(레퍼런스) 선택 — 매핑·필터·산출물."""
+"""점검 기준(레퍼런스) 선택 · 매핑·필터·산출물."""
 import io
 import os
 import tempfile
@@ -180,7 +180,7 @@ def test_en_deliverables_contain_no_korean():
     """영문 산출물에 한글이 새면 해외 제출본이 못 쓰게 된다.
 
     기준 근거 문서·표 머리글처럼 서버에서 만드는 문자열은 클라이언트 사전이 손대지
-    못한다 — 실제로 std.source 가 한국어 그대로 실리고 있었다."""
+    못한다 · 실제로 std.source 가 한국어 그대로 실리고 있었다."""
     import re
 
     c = Client()
@@ -229,7 +229,7 @@ def test_the_mobile_standard_matches_the_official_annex():
 def test_the_design_phase_standard_never_reports_a_pass():
     """설계단계 기준은 설계서를 보는 항목이라 코드로는 확인되지 않는다.
 
-    양호로 찍히면 산출물이 거짓말을 한다 — 전부 '진단 대상 아님'이어야 한다.
+    양호로 찍히면 산출물이 거짓말을 한다 · 전부 '진단 대상 아님'이어야 한다.
     """
     from cpguard.standards import STANDARDS, NOT_COVERED, coverage, rule_cwes
 

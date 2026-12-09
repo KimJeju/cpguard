@@ -1,4 +1,4 @@
-"""Taint 엔진 회귀 corpus — 취약(양성) / 정제(음성) 쌍으로 검증."""
+"""Taint 엔진 회귀 corpus · 취약(양성) / 정제(음성) 쌍으로 검증."""
 import pytest
 
 from cpguard.parse import loader, normalize
@@ -175,7 +175,7 @@ def _guarded(tmp_path, code):
 
 
 def test_a_validating_guard_clears_the_true_branch(tmp_path):
-    """값을 바꾸지 않고 검사만 하는 코드가 흔하다 — 참 분기에서는 검증된 것으로 본다."""
+    """값을 바꾸지 않고 검사만 하는 코드가 흔하다 · 참 분기에서는 검증된 것으로 본다."""
     hits = _guarded(tmp_path, 'function a(req){ const x = req.query.id;'
                               ' if (validator.isInt(x)) { db.query("SELECT " + x); } }')
     assert hits == []
@@ -190,7 +190,7 @@ def test_an_unguarded_flow_is_still_reported(tmp_path):
 def test_a_negated_guard_does_not_clear_the_dangerous_branch(tmp_path):
     """`if (!validator.isInt(z))` 의 참 분기는 오히려 위험한 쪽이다.
 
-    부정은 노드 타입으로 안 드러난다(언어에 따라 Opaque 로 온다) — 원본을 봐야 한다.
+    부정은 노드 타입으로 안 드러난다(언어에 따라 Opaque 로 온다) · 원본을 봐야 한다.
     """
     hits = _guarded(tmp_path, 'function c(req){ const z = req.query.id;'
                               ' if (!validator.isInt(z)) { db.query("SELECT " + z); } }')
@@ -232,7 +232,7 @@ PLAIN_JAVA = '''public class Ctl {
 
 
 def test_spring_request_param_is_a_source(tmp_path):
-    """프레임워크가 채우는 파라미터는 호출자가 없다 — 요약으로는 절대 오염되지 않는다."""
+    """프레임워크가 채우는 파라미터는 호출자가 없다 · 요약으로는 절대 오염되지 않는다."""
     assert len(_scan(tmp_path, "Ctl.java", SPRING, "java.sqli")) == 1
 
 

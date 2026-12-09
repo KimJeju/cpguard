@@ -20,7 +20,7 @@ from pathlib import Path
 # IR 스키마가 바뀌면 이 버전을 올려 캐시를 무효화한다.
 #
 # 보안: 캐시는 CPGuard 가 직접 만든 자체 파싱 결과를 사용자 홈(~/.cpguard/cache,
-# 앱 전용·비공개 디렉터리)에 쓴 것만 unpickle 한다 — 외부/신뢰불가 입력이 아니다.
+# 앱 전용·비공개 디렉터리)에 쓴 것만 unpickle 한다 · 외부/신뢰불가 입력이 아니다.
 # 그 디렉터리에 쓸 수 있는 주체는 이미 앱과 동일한 신뢰 수준을 가진다.
 def _normalizer_version() -> str:
     """정규화기 소스 해시. IR 모양이 바뀌면 캐시가 자동으로 무효화된다.
@@ -28,7 +28,7 @@ def _normalizer_version() -> str:
     상수를 손으로 올리는 방식은 잊기 쉽고, 잊으면 옛 IR 이 그대로 재사용돼
     "고쳤는데 결과가 안 바뀐다"는 조용한 오류가 난다."""
     h = hashlib.sha1()
-    # 언어별 정규화기를 손으로 나열하면 새로 추가한 것이 빠진다 — 디렉터리를 그대로 훑는다.
+    # 언어별 정규화기를 손으로 나열하면 새로 추가한 것이 빠진다 · 디렉터리를 그대로 훑는다.
     try:
         for f in sorted((Path(__file__).parent / "parse").glob("normalize*.py")):
             h.update(f.read_bytes())
@@ -80,7 +80,7 @@ class ScanReport:
     text_scanned: int = 0                              # 패턴 축이 훑은 텍스트 파일 수(소스 포함)
     code_lines: int = 0                                # 분석한 소스의 총 라인 수(진단 규모 근거)
     languages: list[str] = field(default_factory=list)  # 분석한 개발언어(보고서 '개발언어')
-    # 언어별 (파일 수, 라인 수) — 보고서 첫 장의 '분석 대상 현황'과 밀도 계산에 쓴다.
+    # 언어별 (파일 수, 라인 수) · 보고서 첫 장의 '분석 대상 현황'과 밀도 계산에 쓴다.
     by_language: dict[str, dict[str, int]] = field(default_factory=dict)
     skipped_too_large: list[str] = field(default_factory=list)
     failed: list[tuple[str, str]] = field(default_factory=list)  # (경로, 사유)
@@ -224,7 +224,7 @@ def parse_file(path: str | Path, use_cache: bool = True) -> tuple[ir.Module, byt
     """파일 하나를 파싱해 (IR 모듈, 원본 바이트, 언어이름, 구문오류여부) 반환.
 
     tree-sitter 는 깨진 소스에도 예외를 던지지 않고 ERROR 노드를 넣는다.
-    따라서 "예외가 안 났다"는 분석이 온전했다는 뜻이 아니다 — has_error 를 봐야 한다.
+    따라서 "예외가 안 났다"는 분석이 온전했다는 뜻이 아니다 · has_error 를 봐야 한다.
 
     use_cache: (경로+내용) 해시로 파싱 결과를 캐시해 재파싱을 생략한다. 키에 경로를
     포함하므로 Loc.file 이 다른 파일과 섞이지 않는다(같은 프로젝트 재스캔이 주 이득).
@@ -353,7 +353,7 @@ def scan_path(root: str | Path, rules: list[Rule] | None = None,
             for i, f in enumerate(src_files, 1):
                 _accept(_parse_one(str(f)), i)
         report.scanned = len(parsed)
-        # 진단 규모 근거 — 산출물의 '파일 수 / 빌드 라인 수 / 개발언어' 열이 이걸 쓴다.
+        # 진단 규모 근거 · 산출물의 '파일 수 / 빌드 라인 수 / 개발언어' 열이 이걸 쓴다.
         report.code_lines = sum(src.count(b"\n") + 1 for _p, _m, src, _l in parsed if src)
         report.languages = sorted({lang for _p, _m, _s, lang in parsed if lang})
         # 변수명 주의: _p 는 이 함수의 진행 콜백이다(제너레이터식과 달리 for 는 덮어쓴다).
@@ -378,7 +378,7 @@ def scan_path(root: str | Path, rules: list[Rule] | None = None,
             all_lits = _all_sink_literals(rules)
             present = {lit for t in file_text.values() for lit in all_lits if lit in t}
             # 언어도 본다. 아래 파일별 applicable 이 언어로 거르므로 존재하지 않는 언어의
-            # 규칙 요약은 계산해도 한 번도 안 쓰인다 — Java 전용 프로젝트에서 exec·query
+            # 규칙 요약은 계산해도 한 번도 안 쓰인다 · Java 전용 프로젝트에서 exec·query
             # 같은 이름이 cpp·js 규칙을 깨워 요약 시간의 86% 를 버리고 있었다.
             langs = {loader.rule_language(lang) for _, _, _, lang in parsed}
             active = [r for r in rules

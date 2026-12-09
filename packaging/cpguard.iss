@@ -26,7 +26,7 @@ AppSupportURL={#AppURL}
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
-; 관리자 권한 없이 사용자 영역에 설치 — 설치 마찰을 줄인다
+; 관리자 권한 없이 사용자 영역에 설치 · 설치 마찰을 줄인다
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir=output
@@ -53,7 +53,7 @@ Source: "..\dist\CPGuard\_internal\*"; DestDir: "{app}\_internal"; Flags: ignore
 ; 문서
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion isreadme
 #if HasWV2
-; WebView2 런타임 설치기 — 런타임이 없을 때만 임시폴더로 풀어 실행한다
+; WebView2 런타임 설치기 · 런타임이 없을 때만 임시폴더로 풀어 실행한다
 Source: "{#WV2Setup}"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: WebView2Missing
 #endif
 
@@ -70,7 +70,7 @@ Filename: "{tmp}\MicrosoftEdgeWebView2Setup.exe"; Parameters: "/silent /install"
 Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 
 [Code]
-// WebView2(에버그린) 런타임 존재 여부 — per-machine(WOW6432Node) 과 per-user 키를 본다.
+// WebView2(에버그린) 런타임 존재 여부 · per-machine(WOW6432Node) 과 per-user 키를 본다.
 // 클라이언트 GUID {F3017226-...} 는 WebView2 런타임 고정값.
 function WebView2Present(): Boolean;
 var pv: String;

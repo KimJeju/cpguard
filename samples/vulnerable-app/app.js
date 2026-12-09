@@ -17,7 +17,7 @@ app.get('/file', function (req, res) {
   fs.readFile(name, function (e, data) { res.send(data); });
 });
 
-// 3) 안전 — 정제됨 (탐지되면 오탐)
+// 3) 안전 · 정제됨 (탐지되면 오탐)
 app.get('/safe', function (req, res) {
   const clean = path.basename(req.query.name);
   fs.readFile(clean, function (e, data) { res.send(data); });

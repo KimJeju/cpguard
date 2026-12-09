@@ -1,4 +1,4 @@
-"""SCA — 잠금파일 파싱과 OSV 응답 변환. 네트워크는 타지 않는다."""
+"""SCA · 잠금파일 파싱과 OSV 응답 변환. 네트워크는 타지 않는다."""
 import json
 import textwrap
 from pathlib import Path
@@ -187,7 +187,7 @@ def test_local_snapshot_clears_fixed_version(tmp_path):
 
 
 def test_blocked_lookup_is_reported_as_not_performed(tmp_path, monkeypatch):
-    """조회가 막힌 것을 '취약점 없음'으로 쓰면 안 된다 — 산출물에서 전혀 다른 값이다."""
+    """조회가 막힌 것을 '취약점 없음'으로 쓰면 안 된다 · 산출물에서 전혀 다른 값이다."""
     (tmp_path / "requirements.txt").write_text("flask==0.12.2\n", encoding="utf-8")
     monkeypatch.setattr(sca, "query_osv", lambda comps, timeout=30.0: None)
     findings, note, comps = sca.scan(tmp_path, db_dir=None)

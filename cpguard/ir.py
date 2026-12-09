@@ -5,7 +5,7 @@ tree-sitter의 언어별 CST를 taint 분석에 필요한 최소 노드로 정�
 
 설계 원칙:
   - taint에 필요한 노드만 둔다. 그 외 표현식/문은 Opaque로 접는다(자식 taint 합집합 전파).
-  - 모든 노드는 원본 위치(Loc)를 보존한다 — 리포트의 dataflow 트레이스에 필요.
+  - 모든 노드는 원본 위치(Loc)를 보존한다 · 리포트의 dataflow 트레이스에 필요.
 """
 from __future__ import annotations
 
@@ -80,7 +80,7 @@ class Binary(Node):
     op: str
     children: list[Node] = field(default_factory=list)
     # 결과가 반드시 수치인 연산인가. 어떤 언어의 + 는 산술뿐이지만 JS·파이썬의 +
-    # 는 문자열 결합이라 언어를 모르는 엔진은 판단할 수 없다 — 정규화기가 표시한다.
+    # 는 문자열 결합이라 언어를 모르는 엔진은 판단할 수 없다 · 정규화기가 표시한다.
     numeric: bool = False
 
 
@@ -125,7 +125,7 @@ class If(Node):
     then: list[Node] = field(default_factory=list)
     orelse: list[Node] = field(default_factory=list)
     # 조건이 식별자 없이 리터럴만으로 정해져 항상 이 가지만 실행된다(True=then, False=orelse).
-    # constfold 가 채운다. None 이면 모른다 — 엔진은 양쪽을 합류한다.
+    # constfold 가 채운다. None 이면 모른다 · 엔진은 양쪽을 합류한다.
     taken: Optional[bool] = None
 
 

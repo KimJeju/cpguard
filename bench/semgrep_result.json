@@ -1,6 +1,6 @@
 {
   "benchmark": "OWASP Benchmark v1.2 (Java)",
-  "tool": "Semgrep OSS (1.176.1) — config p/java",
+  "tool": "Semgrep OSS (1.176.1) · config p/java",
   "findings_total": 1909,
   "per_category": {
     "cmdi": {

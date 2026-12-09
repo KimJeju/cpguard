@@ -1,4 +1,4 @@
-"""탐지 결과 모델 — source→sink 데이터 흐름 트레이스를 담는다."""
+"""탐지 결과 모델 · source→sink 데이터 흐름 트레이스를 담는다."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -11,7 +11,7 @@ class Step:
     """흐름의 한 단계. kind: 'source' | 'propagation' | 'sink'.
 
     uncertain 은 이 단계가 '분석 대상에 코드가 없는 함수'를 지났다는 표시다. 불확실성은
-    흐름의 성질이라 단계가 들고 다녀야 한다 — 분석 문맥에 두면 finding 을 내지 않은
+    흐름의 성질이라 단계가 들고 다녀야 한다 · 분석 문맥에 두면 finding 을 내지 않은
     앞선 계산의 흔적이 남거나(오표시), 변수에 담겼다가 나중에 쓰이는 흐름에서 사라진다.
     """
     kind: str
@@ -41,7 +41,7 @@ class Finding:
     matched_value: str | None = None  # 탐지값(마스킹됨). 산출물이 유출원이 되지 않게
     category: str = "flow"            # flow | secret | pii | config | hygiene | infra
     # 분석 대상에 코드가 없는 함수를 거친 흐름. 그 함수 안에서 정제됐을 수 있으므로
-    # 결과가 부정확할 수 있다 — 진단원이 오탐 우선 검토 순서를 잡는 데 쓴다.
+    # 결과가 부정확할 수 있다 · 진단원이 오탐 우선 검토 순서를 잡는 데 쓴다.
     uncertain: bool = False
 
     @property
@@ -73,7 +73,7 @@ def canonical_rule_id(rule_id: str) -> str:
 
 
 def fingerprint(rule_id: str, rel_file: str, sink_code: str) -> str:
-    """스캔 간 같은 이슈를 잇는 지문. 줄 번호는 넣지 않는다 — 위에 코드가 추가되면 밀리므로.
+    """스캔 간 같은 이슈를 잇는 지문. 줄 번호는 넣지 않는다 · 위에 코드가 추가되면 밀리므로.
 
     규칙 + 파일 + 위험 지점 코드(공백 제거) 로 만든다. 같은 파일에 같은 sink 가 두 번
     있으면 하나로 묶이는 한계가 있지만, 신규/해결 판정에는 이쪽이 더 안정적이다.
@@ -91,5 +91,5 @@ def stored_fp(f: dict) -> str:
         return f.get("fp") or ""
     steps = f.get("steps") or []
     if not steps:
-        return f.get("fp") or ""     # 옛 스캔에 흐름이 없으면 재계산 불가 — 있는 값 그대로
+        return f.get("fp") or ""     # 옛 스캔에 흐름이 없으면 재계산 불가 · 있는 값 그대로
     return fingerprint(rid, f.get("file") or "", steps[-1].get("code") or "")

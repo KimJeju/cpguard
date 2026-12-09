@@ -93,7 +93,7 @@
   .issue:hover { background:var(--hover) } .issue.sel { background:var(--sel); box-shadow:inset 3px 0 0 var(--accent) }
   .issue > div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   .issue .rid { font-weight:700 } .rid2 { margin-left:7px; color:var(--muted); font-size:11.5px; font-family:Consolas,monospace } .issue .loc { color:var(--muted); font-size:11.5px; font-family:Consolas,monospace }
-  /* 감사 상태별 행 배경 — 확정 옅은빨강 · 오탐 주황 · 조치완료 옅은초록 · 보류 옅은노랑 */
+  /* 감사 상태별 행 배경 · 확정 옅은빨강 · 오탐 주황 · 조치완료 옅은초록 · 보류 옅은노랑 */
   .issue.a-confirmed      { background:color-mix(in srgb, var(--crit) 14%, transparent) }
   .issue.a-false_positive { background:color-mix(in srgb, var(--high) 22%, transparent) }
   .issue.a-fixed          { background:color-mix(in srgb, var(--low) 16%, transparent) }
@@ -161,7 +161,7 @@
         border:1px solid var(--line); border-radius:2px; color:var(--muted) }
   .ab.on .kb { border-color:var(--c); color:var(--fg) }
   /* 5개를 flex-wrap 으로 흘리면 폭이 제각각이고 마지막 하나만 아래 줄에 남는다.
-     2열 격자로 고정한다 — 판정 4개가 q w / e r 자판 배열과 그대로 겹쳐 눈이 덜 헤맨다.
+     2열 격자로 고정한다 · 판정 4개가 q w / e r 자판 배열과 그대로 겹쳐 눈이 덜 헤맨다.
      '미확인'(해제)은 성격이 달라 맨 위에 한 줄로 뺀다. */
   .audit-btns { display:grid; grid-template-columns:1fr 1fr; gap:6px }
   .ab { display:flex; align-items:center; justify-content:center; gap:2px; min-width:0; padding:9px 8px; --c:var(--muted);
@@ -171,7 +171,7 @@
   .ab[data-audit=fixed] { --c:var(--low) } .ab[data-audit=deferred] { --c:var(--med) }
   .ab[data-audit=""] { grid-column:1 / -1; --c:var(--ln); padding:6px 8px }
   .ab:hover { border-color:var(--c) } .ab.on { background:color-mix(in srgb,var(--c) 26%,transparent); border-color:var(--c); font-weight:700 }
-  /* 판정은 인스펙터 아래에 붙여 둔다 — 흐름이 길어도 스크롤 밖으로 밀려나지 않게 */
+  /* 판정은 인스펙터 아래에 붙여 둔다 · 흐름이 길어도 스크롤 밖으로 밀려나지 않게 */
   .verdict { flex:0 0 auto; border-top:1px solid var(--line); background:var(--panel); padding:10px 12px }
   .verdict[hidden] { display:none }
   .verdict-hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px; color:var(--muted) }
@@ -513,7 +513,7 @@
   const PROJECT  = "{{ scan.project|default:scan.name|escapejs }}";
   const CSRF = (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || '';
 
-  // 감사 판정이 화면 숫자에 바로 보이게 한다 — 오탐으로 내린 건 그 자리에서 조치대상에서 빠진다.
+  // 감사 판정이 화면 숫자에 바로 보이게 한다 · 오탐으로 내린 건 그 자리에서 조치대상에서 빠진다.
   // 서버 값에서 출발해 판정마다 차이만 더하고 뺀다. 대량 모드처럼 목록이 잘려 있어도
   // 전체를 다시 세지 않으므로 정확하다.
   const CLOSED_AUDIT = new Set(['false_positive', 'deferred', 'fixed']);
@@ -582,17 +582,17 @@
   const COLS = [['severity','위험도'],['rule_id','규칙'],['file','파일'],['line','줄'],['cwe','CWE'],['precision','신뢰도'],['audit','감사']];
   const COLS_KEYS = new Set(COLS.map(c => c[0]));
   const AUDIT_LABEL = { '': '미확인', confirmed: '취약 확정', false_positive: '오탐', fixed: '조치완료', deferred: '보류' };
-  // 판정 단축키. 목록 이동이 j/k 라 손이 그 근처에 머문다 — 왼손만으로 끝나게 qwer 를 쓴다.
+  // 판정 단축키. 목록 이동이 j/k 라 손이 그 근처에 머문다 · 왼손만으로 끝나게 qwer 를 쓴다.
   // 버튼 배치(2열)가 자판 배열과 그대로 겹친다: 위 q w / 아래 e r.
   const AUDIT_KEYS = { confirmed: 'q', false_positive: 'w', fixed: 'e', deferred: 'r' };
-  // 조사 '로/으로' — 앞 글자에 받침이 없거나 받침이 ㄹ 이면 '로'. 안 맞추면
+  // 조사 '로/으로' · 앞 글자에 받침이 없거나 받침이 ㄹ 이면 '로'. 안 맞추면
   // "보류 으로 바꿉니다" 처럼 읽힌다.
   const ro = w => {
     const c = String(w || '').slice(-1).charCodeAt(0) - 0xAC00;
     return (c >= 0 && c <= 11171 && ![0, 8].includes(c % 28)) ? '으로' : '로';
   };
 
-  // 체크로 고른 이슈. 비어 있으면 예전처럼 "지금 보이는 전부"가 대상이다 —
+  // 체크로 고른 이슈. 비어 있으면 예전처럼 "지금 보이는 전부"가 대상이다 ·
   // 같은 sink 에서 수십 건이 함께 나오면 그쪽이 여전히 빠르다.
   // issueHtml 이 읽으므로 렌더보다 먼저 선언되어야 한다.
   const CHECKED = new Set();
@@ -603,7 +603,7 @@
   const CAT_LABEL = { flow: '데이터 흐름', secret: '비밀정보', pii: '개인정보', config: '설정', infra: '인프라', hygiene: '코드 정리', dependency: '오픈소스 컴포넌트' };
   const sevTag = s => `<span class="sev sev-${s}">${SEV_ICON[s] || ''} ${String(s).toUpperCase()}</span>`;
 
-  // ---------- 작업공간 상태 (패널 폭·표시·탭·필터) — 브라우저에 기억 ----------
+  // ---------- 작업공간 상태 (패널 폭·표시·탭·필터) · 브라우저에 기억 ----------
   const WS_KEY = 'cpguard.ws.v1';
   let ws = { leftW: 320, rightW: 380, bottomH: 260, bottom: true, left: true, right: true, tab: 'ai', view: 'tree',
              group: 'severity', sev: '', cat: '', fnew: '', audit: 'all', std: '', item: '', hideAudited: false, sort: 'severity', asc: true,
@@ -645,7 +645,7 @@
     ws.sev = ws.sev === b.dataset.sev ? '' : b.dataset.sev;
     applyWS(); saveWS(); renderTree();
   };
-  // 접힌 필터가 목록을 줄이고 있으면 그 사실이 보여야 한다 — 몇 개가 걸렸는지와 한 번에 푸는 버튼.
+  // 접힌 필터가 목록을 줄이고 있으면 그 사실이 보여야 한다 · 몇 개가 걸렸는지와 한 번에 푸는 버튼.
   const FILT_DEFAULT = { sev: '', cat: '', fnew: '', audit: 'all', item: '', hideAudited: false, flowq: '' };
   function syncFilt() {
     const n = Object.keys(FILT_DEFAULT).filter(k => (ws[k] || FILT_DEFAULT[k]) !== FILT_DEFAULT[k]).length;
@@ -654,7 +654,7 @@
     el('freset').hidden = !n;
   }
   el('freset').onclick = e => {
-    e.preventDefault();                       // summary 안의 버튼 — 접기/펼치기는 건드리지 않는다
+    e.preventDefault();                       // summary 안의 버튼 · 접기/펼치기는 건드리지 않는다
     Object.assign(ws, FILT_DEFAULT); FLOW_RE = null;
     el('fitem').value = ''; setItemCwes();
     applyWS(); saveWS(); renderTree();
@@ -685,7 +685,7 @@
   try { GONEXT = !!localStorage.getItem('cpguard.gonext'); } catch (e) {}
 
   // ---------- 필터 ----------
-  // 흐름 내용 필터 — 정오탐은 대부분 "이 sanitizer 를 거쳤는가 / 이 sink 인가"로 갈린다.
+  // 흐름 내용 필터 · 정오탐은 대부분 "이 sanitizer 를 거쳤는가 / 이 sink 인가"로 갈린다.
   // 경로 민감도가 없는 엔진의 오탐을 사람이 가장 싸게 걷어내는 자리라, 흐름 안의 코드를
   // 조건으로 걸 수 있게 한다. /.../ 로 감싸면 정규식, 아니면 부분 문자열.
   function flowMatcher(q) {
@@ -788,7 +788,7 @@
   function selectLarge(idx) {
     ensureFinding(idx).then(f => { if (f) select(f.id); });
   }
-  // 무한 스크롤 — 좌측 목록 하단 근처에서 다음 페이지
+  // 무한 스크롤 · 좌측 목록 하단 근처에서 다음 페이지
   document.addEventListener('DOMContentLoaded', () => {});
 
   // ---------- 좌: 목록 / 표 ----------
@@ -822,7 +822,7 @@
   }
   // SCA 탐지는 rule_id 가 sca.vulnerable-dependency 로 전부 같아 목록에서 구분이 안 된다.
   // 구분되는 것은 컴포넌트와 CVE 이고, 그건 matched_value 에 있다.
-  // 점검 기준을 고르면 그 기준이 부르는 이름(점검항목명)으로 바꾼다 — 발주처 점검표와 같은 말로
+  // 점검 기준을 고르면 그 기준이 부르는 이름(점검항목명)으로 바꾼다 · 발주처 점검표와 같은 말로
   // 읽혀야 대조가 된다. 기준에 없는 CWE 는 규칙 이름 그대로 둔다.
   const stdItem = f => (ws.std && STD.byCwe.get((f.cwe || '').toUpperCase())) || null;
   const label = f => {
@@ -926,9 +926,9 @@
     el('center-title').textContent = '소스';
     if (!key) { el('code').innerHTML = `<div class="empty">원본을 보관하지 않은 파일입니다.<br><code>${esc(file)}</code></div>`; return; }
     const marks = new Map();
-    // 한 줄에 여러 단계가 걸리는 일이 흔하다(읽고 바로 대입) — 덮어쓰지 않고 모아 둔다.
+    // 한 줄에 여러 단계가 걸리는 일이 흔하다(읽고 바로 대입) · 덮어쓰지 않고 모아 둔다.
     if (f) f.steps.forEach((s, i) => { if (findSource(s.file) === key) marks.set(s.line, [...(marks.get(s.line) || []), { kind: s.kind, n: i + 1 }]); });
-    // 이 파일에 있는 다른 이슈의 위치도 여백(gutter)에 표시 — 클릭하면 그 이슈로
+    // 이 파일에 있는 다른 이슈의 위치도 여백(gutter)에 표시 · 클릭하면 그 이슈로
     const others = new Map();
     for (const x of FINDINGS) if (findSource(x.file) === key && (!f || x.id !== f.id)) others.set(x.line, x);
     const lines = SOURCES[key].split('\n');
@@ -995,7 +995,7 @@
     }
     el('verdict').innerHTML = vh + '</div>'; el('verdict').hidden = false;
     html += `<div id="hist" class="muted" style="font-size:11.5px;padding:0 12px"></div>`;
-    // 감사자 의견 메모 — 값은 .value 로 넣어 HTML 로 렌더되지 않게 한다(평문 취급).
+    // 감사자 의견 메모 · 값은 .value 로 넣어 HTML 로 렌더되지 않게 한다(평문 취급).
     html += `<div class="note-box"><label>감사자 의견</label>`
       + `<textarea id="note-input" placeholder="이 이슈에 대한 판단 근거·메모를 적으세요 (평문)"></textarea>`
       + `<div class="note-row"><button class="note-save" id="note-save">저장</button>`
@@ -1003,7 +1003,7 @@
     el('detail').innerHTML = html;
     el('detail').querySelectorAll('.flow-step').forEach(n => n.onclick = () => gotoStep(f, Number(n.dataset.step)));
     el('verdict').querySelectorAll('.ab').forEach(n => n.onclick = () => setAudit(f, n.dataset.audit, el('gonext') && el('gonext').checked));
-    const ta = el('note-input'); ta.value = f.audit_note || '';   // HTML 아님 — 평문 값 주입
+    const ta = el('note-input'); ta.value = f.audit_note || '';   // HTML 아님 · 평문 값 주입
     const save = el('note-save'), st = el('note-status');
     ta.oninput = () => { st.textContent = ''; };
     save.onclick = () => saveNote(f, ta.value, save, st);
@@ -1012,7 +1012,7 @@
     loadHistory(f);
   }
 
-  // 판정 이력 — 발주처 검수에서 "이 오탐 판정 누가 언제" 를 물으면 근거가 있어야 한다.
+  // 판정 이력 · 발주처 검수에서 "이 오탐 판정 누가 언제" 를 물으면 근거가 있어야 한다.
   function loadHistory(f) {
     const box = el('hist');
     if (!box) return;
@@ -1041,7 +1041,7 @@
   // 판정 하나 때문에 목록 전체를 다시 그리면 스크롤이 맨 위로 튀고(innerHTML 교체),
   // 2,600건 규모에서는 연속 판정 때 키 입력이 눈에 띄게 밀린다. 바뀐 행만 갈아 끼운다.
   function updateIssueRow(f) {
-    // 감사 완료 숨기기가 켜져 있으면 판정한 행은 목록에서 빠져야 한다 — 그때만 전체 갱신.
+    // 감사 완료 숨기기가 켜져 있으면 판정한 행은 목록에서 빠져야 한다 · 그때만 전체 갱신.
     if (ws.hideAudited && f.audit) { renderTree(); return; }
     const node = el('tree').querySelector(`.issue[data-id="${f.id}"]`);
     if (!node) { renderTree(); return; }          // 표·파일 보기는 통째로
@@ -1142,7 +1142,7 @@
   };
   function sel_id() { return typeof sel === 'undefined' ? null : sel; }
 
-  // 판정 후 다음 이슈로 — 100건을 연속 처리할 때 클릭 수가 절반이 된다.
+  // 판정 후 다음 이슈로 · 100건을 연속 처리할 때 클릭 수가 절반이 된다.
   function nextAfter(f) {
     const items = visible();
     const i = items.findIndex(x => x.id === f.id);
@@ -1203,7 +1203,7 @@
   }
   el('presets').querySelectorAll('[data-preset]').forEach(b => b.onclick = () => askAI(b.dataset.preset));
   el('askform').onsubmit = e => { e.preventDefault(); const q = el('askq').value.trim(); if (q) askAI('explain', q); };
-  // 줄마다 별개 노드로 넣는다 — 세 줄을 한 텍스트 노드에 담으면 i18n 이 통째로 찾다가
+  // 줄마다 별개 노드로 넣는다 · 세 줄을 한 텍스트 노드에 담으면 i18n 이 통째로 찾다가
   // 어느 항목과도 안 맞아 영어 모드에서 그대로 한글로 남는다.
   el('log').textContent = '';
   for (const line of [`scan #${SCAN_PK} · ${FINDINGS.length}건 · 보관 소스 ${Object.keys(SOURCES).length}파일`,
@@ -1227,7 +1227,7 @@
   }
   const hideTip = () => { el('tip').style.display = 'none'; };
 
-  // ---------- 커맨드 팔레트 (Ctrl+P) — 규칙·파일·CWE 로 즉시 이동 ----------
+  // ---------- 커맨드 팔레트 (Ctrl+P) · 규칙·파일·CWE 로 즉시 이동 ----------
   let palSel = 0, palRows = [];
   function openPalette() {
     el('palette').classList.add('on'); el('pal-in').value = ''; renderPalette(''); el('pal-in').focus();
@@ -1310,7 +1310,7 @@
     if (LARGE) {
       // 대량 모드: 원본은 임베드돼 있지 않으므로, 아직 안 불러온 이슈면 먼저 가져온 뒤
       // 다시 들어온다. 호출자(j/k·거터 점프·팔레트·컨텍스트 메뉴)마다 처리하지 않고
-      // 여기 한 곳에서 보장한다 — 안 그러면 "원본을 보관하지 않은 파일" 오탐이 뜬다.
+      // 여기 한 곳에서 보장한다 · 안 그러면 "원본을 보관하지 않은 파일" 오탐이 뜬다.
       const have = FINDINGS.find(x => x.id === id);
       if (!have || !have._loaded) { ensureFinding(id).then(f => { if (f) select(f.id); }); return; }
     }
@@ -1344,7 +1344,7 @@
   // 켜져 있는 게 기본 상태다. e.code 는 입력기·자판 배열과 무관하게 같은 자리를 가리킨다.
   const physKey = e => (e.code && /^Key[A-Z]$/.test(e.code))
     ? e.code.slice(3).toLowerCase() : String(e.key || '').toLowerCase();
-  // 단축키 도움말 — 판정 키는 AUDIT_KEYS 에서 그대로 읽어 실제 동작과 어긋나지 않게 한다.
+  // 단축키 도움말 · 판정 키는 AUDIT_KEYS 에서 그대로 읽어 실제 동작과 어긋나지 않게 한다.
   el('keys-body').innerHTML = [
     ['j / k · ↑ / ↓', '다음 / 이전 이슈'], ['n / p', '데이터 흐름 다음 / 이전 단계'],
     ...Object.entries(AUDIT_KEYS).map(([k, key]) => [key, AUDIT_LABEL[k] + ' 판정']),
@@ -1358,7 +1358,7 @@
   document.addEventListener('keydown', e => {
     const inField = ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName) && e.target.id !== 'pal-in';
     if (el('keys-ov').classList.contains('on')) { if (e.key === 'Escape' || e.key === '?' || e.key === 'Enter') { e.preventDefault(); toggleKeys(false); } return; }
-    // Ctrl+P / Ctrl+Shift+F — 커맨드 팔레트(전역 이동). 팔레트 입력은 자체 keydown 이 처리.
+    // Ctrl+P / Ctrl+Shift+F · 커맨드 팔레트(전역 이동). 팔레트 입력은 자체 keydown 이 처리.
     if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'p' || (e.shiftKey && e.key.toLowerCase() === 'f'))) { e.preventDefault(); openPalette(); return; }
     // 공용 알림·확인 창이 떠 있으면 그쪽이 먼저다(그 창은 캡처 단계에서 키를 가져간다).
     if (el('cg-dlg-ov') && el('cg-dlg-ov').classList.contains('on')) return;
@@ -1372,7 +1372,7 @@
     if (inField) { if (e.key === 'Enter' && e.target.id === 'q') { const v = visible(); if (v.length) select(v[0].id); } return; }
     if (e.key === '?') { e.preventDefault(); toggleKeys(true); return; }
     // j/k 는 "화면에 보이는 목록" 순서를 탄다. 대량 모드의 좌측 목록은 서버 페이지(LG.rows)라
-    // 임베드 배열(visible())과 순서·내용이 다르다 — 그걸 타면 엉뚱한 이슈로 튄다.
+    // 임베드 배열(visible())과 순서·내용이 다르다 · 그걸 타면 엉뚱한 이슈로 튄다.
     const items = LARGE ? LG.rows.map(r => ({ id: r.idx })) : visible(); if (!items.length) return;
     const i = items.findIndex(x => x.id === sel);
     const pk = physKey(e);
@@ -1383,7 +1383,7 @@
     else if (pk === 'k' || e.key === 'ArrowUp') { e.preventDefault(); select(items[Math.max(i - 1, 0)].id); }
     else if (sel !== null && (pk === 'n' || pk === 'p')) { const f = FINDINGS.find(x => x.id === sel); gotoStep(f, pk === 'n' ? Math.min(curStep + 1, f.steps.length - 1) : Math.max(curStep - 1, 0)); }
     else if (e.key === 'Enter' && sel !== null) { askAI('explain'); }
-    // q/w/e/r — 판정. '판정 후 다음 이슈로' 를 켜 두면 그대로 다음 건으로 넘어간다.
+    // q/w/e/r · 판정. '판정 후 다음 이슈로' 를 켜 두면 그대로 다음 건으로 넘어간다.
     else if (sel !== null && !e.ctrlKey && !e.metaKey && !e.altKey && KEY_AUDIT[pk]) {
       const f = FINDINGS.find(x => x.id === sel);
       if (f) { e.preventDefault(); setAudit(f, KEY_AUDIT[pk], el('gonext') && el('gonext').checked); }
@@ -1420,12 +1420,12 @@
     return it ? (STD.showCode ? `${it.code} ${it.name}` : it.name)
               : (ws.std ? '기준 미매핑' : '(기준 미선택)');
   }
-  // 산출물에 실을 점검 기준은 내보내기 패널이 소유한다(검토 화면의 기준 필터와는 별개 —
+  // 산출물에 실을 점검 기준은 내보내기 패널이 소유한다(검토 화면의 기준 필터와는 별개 ·
   // 화면에서 무엇을 보는지와 산출물에 무엇을 싣는지는 다른 결정이다).
   function applyStdLinks() {
     const picked = [...document.querySelectorAll('#exportbox input[name=xstd]:checked')]
       .map(i => i.value);
-    // 아무것도 안 고르면 파라미터를 비워 보낸다 — 서버가 기준 없는 산출물을 낸다.
+    // 아무것도 안 고르면 파라미터를 비워 보낸다 · 서버가 기준 없는 산출물을 낸다.
     const tplSel = el('xtpl');
     const tpl = tplSel && tplSel.value ? '&tpl=' + tplSel.value : '';
     const q = '?std=' + picked.join(',');
@@ -1474,7 +1474,7 @@
   el('fstd').onchange = () => { ws.std = el('fstd').value; ws.item = ''; saveWS(); loadStandard(); };
   el('fitem').onchange = () => { ws.item = el('fitem').value; setItemCwes(); saveWS(); renderTree(); };
 
-  // 상단 안내 배너 닫기 — 스캔별로 기억해 다음에 안 뜬다(다시 보려면 새 스캔이거나 localStorage 삭제)
+  // 상단 안내 배너 닫기 · 스캔별로 기억해 다음에 안 뜬다(다시 보려면 새 스캔이거나 localStorage 삭제)
   document.querySelectorAll('.notice').forEach(n => {
     const key = `cpguard.notice.${SCAN_PK}.${n.dataset.notice}`;
     try { if (localStorage.getItem(key)) { n.remove(); return; } } catch (e) {}
