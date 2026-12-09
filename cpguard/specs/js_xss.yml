@@ -134,9 +134,14 @@ sanitizers:
   - escapeHtml
   - sanitizeHtml
   - DOMPurify.sanitize
-  # 모듈을 받는 지역 이름은 제각각이다(isoDompurify · purify · createDOMPurify(window)).
-  # HTML 정제기의 sanitize 메서드는 이름 자체가 약속이다 — 이 규칙(xss)에서만 인정한다.
-  - sanitize
+  # DOMPurify 를 받는 흔한 지역 이름들. 맨 `sanitize` 는 넣지 않는다 — express-mongo-sanitize 는
+  # `$` 키만 지우고 sanitize-filename 은 파일명용이라, 이름만 보고 인정하면 그 값이 응답에
+  # 나가는 XSS 를 놓친다(보안 리뷰가 잡았다).
+  - isoDompurify.sanitize
+  - dompurify.sanitize
+  - domPurify.sanitize
+  - purify.sanitize
+  - createDOMPurify.sanitize
   - encodeURIComponent
   - encodeURI
   - he.encode

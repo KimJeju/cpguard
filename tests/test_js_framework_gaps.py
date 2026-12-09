@@ -45,12 +45,17 @@ CASES = [
     ("argv-source-path", ".js", "js.path-traversal", "취약", EXPRESS % "  fs.readFileSync('/var/app/data/' + process.argv[2]);"),
     # HTML 정제기 — 모듈을 받는 지역 이름은 제각각이다(isoDompurify · purify · …). 규칙엔
     # `DOMPurify.sanitize` 만 있어 isomorphic-dompurify 를 쓴 안전 케이스 36건이 오탐이었다.
-    ("xss-sanitize-method", ".js", "js.xss", "안전",
-     EXPRESS % "  const iso = require('isomorphic-dompurify'); const p = iso.sanitize(req.query.q); res.send('<div>' + p + '</div>');"),
+    ("xss-dompurify-sanitize", ".js", "js.xss", "안전",
+     EXPRESS % "  const isoDompurify = require('isomorphic-dompurify'); const p = isoDompurify.sanitize(req.query.q); res.send('<div>' + p + '</div>');"),
+    # 이름이 sanitize 라고 HTML 정제기는 아니다 — 아래 둘은 응답에 나가면 그대로 XSS 다.
+    ("xss-mongo-sanitize-is-not-html", ".js", "js.xss", "취약",
+     EXPRESS % "  const mongoSanitize = require('express-mongo-sanitize'); const p = mongoSanitize.sanitize(req.query.q); res.send('<div>' + p + '</div>');"),
+    ("xss-sanitize-filename-is-not-html", ".js", "js.xss", "취약",
+     EXPRESS % "  const sanitize = require('sanitize-filename'); const p = sanitize(req.query.q); res.send('<div>' + p + '</div>');"),
     ("xss-unsanitized-control", ".js", "js.xss", "취약",
      EXPRESS % "  const p = String(req.query.q); res.send('<div>' + p + '</div>');"),
     ("html-sanitize-is-not-sql-sanitizer", ".js", "js.sqli", "취약",   # HTML 정제는 SQL 을 씻지 않는다
-     EXPRESS % "  const iso = require('isomorphic-dompurify'); const p = iso.sanitize(req.query.q); await db.query('SELECT * FROM t WHERE a = ' + p);"),
+     EXPRESS % "  const isoDompurify = require('isomorphic-dompurify'); const p = isoDompurify.sanitize(req.query.q); await db.query('SELECT * FROM t WHERE a = ' + p);"),
 ]
 
 
