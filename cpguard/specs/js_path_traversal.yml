@@ -27,6 +27,7 @@ sources:
   - session
   - user
   - socket
+  - cookies
 - pattern: annotation
   name:
   - Query
@@ -89,6 +90,10 @@ sources:
   - raw
   - url
   - path
+# 명령행 인자 — 외부 입력이다.
+- pattern: name
+  name:
+  - process.argv
 sinks:
 - pattern: call
   callee:
@@ -97,6 +102,29 @@ sinks:
   - fs.writeFile
   - fs.writeFileSync
   - fs.createReadStream
+  - fs.unlink
+  - fs.unlinkSync
+  - fs.rm
+  - fs.rmSync
+  - fs.rmdir
+  - fs.rmdirSync
+  - fs.readdir
+  - fs.readdirSync
+  - fs.stat
+  - fs.statSync
+  - fs.appendFile
+  - fs.appendFileSync
+  - fs.createWriteStream
+  - fs.open
+  - fs.openSync
+  - fs.mkdir
+  - fs.mkdirSync
+  - fs.access
+  - fs.accessSync
+  - fs.copyFile
+  - fs.copyFileSync
+  - fs.rename
+  - fs.renameSync
   - res.sendFile
   arg: 0
 sanitizers:

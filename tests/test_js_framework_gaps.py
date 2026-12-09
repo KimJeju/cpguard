@@ -1,0 +1,57 @@
+"""JS/TS — 프레임워크 응답 방식과 빠져 있던 싱크·소스 이름.
+
+BenchProctor 의 미탐을 소스 형태 × 싱크 호출로 교차 집계해 찾은 공백들이다.
+- koa 는 응답을 `ctx.body = …` 대입으로 쓴다(호출이 아니다). xss 두 카테고리가 0/50 이었다.
+- NestJS 는 핸들러의 리턴값이 곧 응답 본문이다. 역시 0/50.
+- ssrf: `net.connect(port, host)` 가 싱크 목록에 없었다(0/27).
+- 경로 조작: `fs.unlinkSync` 등 읽기·쓰기 말고의 fs 계열이 없었다(0/23).
+- 소스: `req.cookies` 가 규칙마다 들쭉날쭉했고, 환경변수는 어디에도 없었다.
+각각 "이름만 같은 무해한 형태"가 잡히지 않는 것도 같이 고정한다.
+"""
+import pytest
+
+from cpguard.scanner import scan_file
+from cpguard.taint.spec import load_rules
+
+RULES = load_rules()
+
+KOA = "const h = async (ctx) => {\n%s\n};\nmodule.exports = { h };\n"
+EXPRESS = "const net = require('net'); const fs = require('fs'); const http = require('http');\nconst { db } = require('./shared');\nasync function h(req, res) {\n%s\n}\nmodule.exports = { h };\n"
+NEST = ("import { Body, Controller, Get, Post } from '@nestjs/common';\n"
+        "@Controller('b')\nexport class C {\n%s\n}\n")
+
+CASES = [
+    # koa — 대입 싱크
+    ("koa-body-assign", ".js", "js.xss", "취약", KOA % "  ctx.body = '<div>' + ctx.request.query.q + '</div>';"),
+    ("koa-response-body-assign", ".js", "js.xss", "취약", KOA % "  ctx.response.body = '<div>' + ctx.request.query.q + '</div>';"),
+    ("koa-body-constant", ".js", "js.xss", "안전", KOA % "  const q = ctx.request.query.q; ctx.body = { done: true };"),
+    ("other-object-body-assign", ".js", "js.xss", "안전",   # 아무 객체의 .body 대입이 응답은 아니다
+     KOA % "  const msg = {}; msg.body = '<div>' + ctx.request.query.q + '</div>';"),
+    # NestJS — 리턴 싱크
+    ("nest-handler-return", ".ts", "js.xss", "취약",
+     NEST % "  @Post('x')\n  async x(@Body('f') f: string): Promise<unknown> {\n    return '<div>' + f + '</div>';\n  }"),
+    ("nest-plain-method-return", ".ts", "js.xss", "안전",   # 라우트 데코레이터가 없는 메서드의 리턴은 응답이 아니다
+     NEST % "  @Post('x')\n  async x(@Body('f') f: string): Promise<unknown> {\n    return { ok: this.wrap(f).length };\n  }\n  wrap(v: string): string {\n    return '<div>' + v + '</div>';\n  }"),
+    # ssrf — net.connect(port, host)
+    ("ssrf-net-connect", ".js", "js.ssrf", "취약", EXPRESS % "  net.connect(80, req.query.host);"),
+    ("ssrf-net-connect-constant", ".js", "js.ssrf", "안전", EXPRESS % "  const h = req.query.host; net.connect(80, 'example.com');"),
+    ("ssrf-cookie-source", ".js", "js.ssrf", "취약", EXPRESS % "  http.get(req.cookies.target);"),
+    # 경로 조작 — fs 계열
+    ("path-unlink", ".js", "js.path-traversal", "취약", EXPRESS % "  fs.unlinkSync('/var/app/data/' + req.query.f);"),
+    ("path-unlink-constant", ".js", "js.path-traversal", "안전", EXPRESS % "  const f = req.query.f; fs.unlinkSync('/var/app/data/fixed.txt');"),
+    ("path-cookie-source", ".js", "js.path-traversal", "취약", EXPRESS % "  fs.readFileSync('/var/app/data/' + req.cookies.name);"),
+    # 환경변수 소스 (저장소 스위치 아래 — 기본 켜짐)
+    ("env-source-sqli", ".js", "js.sqli", "취약", EXPRESS % "  await db.query('SELECT * FROM t WHERE a = ' + process.env.USER_INPUT);"),
+    ("argv-source-path", ".js", "js.path-traversal", "취약", EXPRESS % "  fs.readFileSync('/var/app/data/' + process.argv[2]);"),
+]
+
+
+@pytest.mark.parametrize("name,ext,rule_id,want,code", CASES, ids=[c[0] for c in CASES])
+def test_js_framework_gaps(tmp_path, name, ext, rule_id, want, code):
+    f = tmp_path / ("t" + ext)
+    f.write_text(code, encoding="utf-8")
+    hit = any(x.rule_id == rule_id for x in scan_file(f, RULES))
+    if want == "취약":
+        assert hit, f"미탐: {name}"
+    else:
+        assert not hit, f"오탐: {name}"

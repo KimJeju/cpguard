@@ -269,7 +269,7 @@ def _function(node: TSNode, file: str) -> ir.Function:
         body = [ir.Return(loc=loc_of(body_node, file), value=_expr(body_node, file))]
 
     return ir.Function(loc=loc_of(node, file), name=name, params=params, body=body,
-                       decorators=_decorators(node))
+                       decorators=_decorators(node) + _leading_decorators(node))
 
 
 #: 타입 표기·접근제어자를 감싼 파라미터 노드(TS). 안의 pattern 이 진짜 이름이다.
@@ -295,21 +295,34 @@ def _param(node: TSNode, file: str) -> ir.Param:
                     annotations=_decorators(node))
 
 
+def _decorator_name(dec: TSNode) -> str | None:
+    """@Query('n') → 'Query', @a.b() → 'b'."""
+    inner = dec.named_children[0] if dec.named_children else None
+    if inner is None:
+        return None
+    if inner.type == "call_expression":
+        inner = child_by_field(inner, "function") or inner
+    return text_of(inner).rpartition(".")[2]
+
+
 def _decorators(node: TSNode) -> list[str]:
     """@Query('n') → 'Query'. NestJS 계열은 요청 값을 파라미터로 주입하므로,
     이 표시를 못 보면 컨트롤러 진입점이 통째로 사라진다."""
+    return [n for c in node.named_children if c.type == "decorator"
+            if (n := _decorator_name(c))]
+
+
+def _leading_decorators(node: TSNode) -> list[str]:
+    """메서드 앞에 붙은 데코레이터. 문법상 메서드의 자식이 아니라 class_body 안의 **앞선 형제**
+    로 온다 — 자식만 보면 `@Post('x') handler() {…}` 의 @Post 를 못 본다(파라미터의 @Body 는
+    자식이라 보였다). 라우트 데코레이터를 못 보면 핸들러 리턴이 응답이라는 사실도 못 본다."""
     out: list[str] = []
-    for c in node.named_children:
-        if c.type != "decorator":
-            continue
-        inner = c.named_children[0] if c.named_children else None
-        if inner is None:
-            continue
-        if inner.type == "call_expression":
-            inner = child_by_field(inner, "function") or inner
-        name = text_of(inner)
-        out.append(name.rpartition(".")[2])
-    return out
+    sib = node.prev_named_sibling
+    while sib is not None and sib.type == "decorator":
+        if (n := _decorator_name(sib)):
+            out.append(n)
+        sib = sib.prev_named_sibling
+    return out[::-1]
 
 
 def _return(node: TSNode, file: str) -> ir.Return:

@@ -90,6 +90,10 @@ sources:
   - raw
   - url
   - path
+# 명령행 인자 — 외부 입력이다.
+- pattern: name
+  name:
+  - process.argv
 sinks:
 - pattern: call
   callee:

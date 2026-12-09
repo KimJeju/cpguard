@@ -830,7 +830,8 @@ def _check_assign_sink(s: ir.Assign, env: dict[str, Trace], ctx: Ctx) -> None:
     if not isinstance(tgt, ir.Member) or tgt.computed:
         return
     for sink in ctx.rule.sinks:
-        if sink.kind == "assign" and tgt.prop in sink.property:
+        if (sink.kind == "assign" and tgt.prop in sink.property
+                and (not sink.object or path_of(tgt.obj) in sink.object)):
             tr = _taint(s.value, env, ctx)
             if tr:
                 _emit(ctx, tr + [Step("sink", s.loc, _snippet(s.loc, ctx.src))])

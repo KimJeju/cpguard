@@ -58,6 +58,9 @@ class SinkPattern:
     kind: str = "call"
     decorator: list[str] = field(default_factory=list)
     property: list[str] = field(default_factory=list)
+    # assign 싱크의 수신자 한정. koa 의 `ctx.body = …` 처럼 프로퍼티 이름이 흔할 때(body)
+    # 아무 객체의 대입이나 잡지 않게 한다. 비어 있으면 수신자를 가리지 않는다.
+    object: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -109,7 +112,8 @@ def rule_from_dict(d: dict) -> Rule:
     sinks = [SinkPattern(callee=_as_list(s.get("callee")), arg=s.get("arg"),
                          kind=s.get("pattern", "call"),
                          decorator=_as_list(s.get("decorator")),
-                         property=_as_list(s.get("property")))
+                         property=_as_list(s.get("property")),
+                         object=_as_list(s.get("object")))
              for s in d.get("sinks", [])]
     sanitizers: list[str] = []
     sanitizer_args: dict[str, list[str]] = {}
@@ -186,10 +190,18 @@ _STORE_SOURCES: dict[str, list[dict]] = {
            {"pattern": "name", "name": ["os.ReadFile", "ioutil.ReadFile", "os.Open"]}],
     "javascript": [{"pattern": "name", "name": [
         "db.query", "db.execute", "db.querySync", "db.collection", "db.get", "db.all",
-        "readFileSync", "fs.readFileSync", "fs.readFile", "readFile"]}],
+        "readFileSync", "fs.readFileSync", "fs.readFile", "readFile",
+        "redisClient.get", "redisClient.getSync", "redis.get"]},
+        # 환경변수도 코드 밖에서 들어오는 값이다. 설정으로만 쓰는 조직엔 소음이 될 수 있어
+        # 저장소와 같은 스위치(--trust-stored-data) 아래에 둔다.
+        {"pattern": "member", "object": "process", "property": ["env"]}],
     "typescript": [{"pattern": "name", "name": [
         "db.query", "db.execute", "db.querySync", "db.collection", "db.get", "db.all",
-        "readFileSync", "fs.readFileSync", "fs.readFile", "readFile"]}],
+        "readFileSync", "fs.readFileSync", "fs.readFile", "readFile",
+        "redisClient.get", "redisClient.getSync", "redis.get"]},
+        # 환경변수도 코드 밖에서 들어오는 값이다. 설정으로만 쓰는 조직엔 소음이 될 수 있어
+        # 저장소와 같은 스위치(--trust-stored-data) 아래에 둔다.
+        {"pattern": "member", "object": "process", "property": ["env"]}],
     "ruby": [{"pattern": "name", "name": [
         "find_by", "find_by_sql", "exec_query", "File.read", "IO.read"]}],
     "java": [{"pattern": "name", "name": [

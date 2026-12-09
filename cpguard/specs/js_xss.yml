@@ -96,6 +96,10 @@ sources:
   - raw
   - url
   - path
+# 명령행 인자 — 외부 입력이다.
+- pattern: name
+  name:
+  - process.argv
 sinks:
 - pattern: call
   callee:
@@ -105,6 +109,26 @@ sinks:
   - document.write
   - element.insertAdjacentHTML
   arg: 0
+# koa 는 응답을 대입으로 쓴다(호출이 아니다). body 는 흔한 이름이라 수신자를 한정한다.
+- pattern: assign
+  object:
+  - ctx
+  - ctx.response
+  - context
+  - context.response
+  property:
+  - body
+# NestJS 는 라우트 데코레이터가 붙은 핸들러의 리턴값이 곧 응답 본문이다(문자열이면 text/html).
+- pattern: return
+  decorator:
+  - Get
+  - Post
+  - Put
+  - Delete
+  - Patch
+  - All
+  - Head
+  - Options
 sanitizers:
 - callee:
   - escapeHtml
