@@ -153,6 +153,12 @@ def _matches_source(path: str, rule: Rule) -> bool:
             for n in s.name:
                 if path == n or path.startswith(n + "."):
                     return True
+        elif s.kind == "model":
+            # User.first — 클래스(CamelCase 상수)에 바로 부르는 조회. NAMES.first 같은 상수 배열이나
+            # 지역 변수의 names.first 는 해당하지 않는다.
+            if (len(segs) > 1 and segs[0][:1].isupper() and not segs[0].isupper()
+                    and segs[1] in s.name):
+                return True
     return False
 
 
@@ -821,6 +827,11 @@ def _check_sinks(node: ir.Node, env: dict[str, Trace], ctx: Ctx) -> None:
                 targets = [call.args[sink.arg]]
             else:
                 targets = []
+            if sink.skip_kinds:
+                targets = [a for a in targets
+                           if not (isinstance(a, ir.Opaque) and a.kind in sink.skip_kinds)]
+            if sink.receiver and isinstance(call.callee, ir.Member):
+                targets = list(targets) + [call.callee.obj]
             for arg in targets:
                 tr = _taint(arg, env, ctx)
                 if tr:

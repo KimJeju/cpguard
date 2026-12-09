@@ -33,7 +33,7 @@ class SourcePattern:
     member: req.query.* 같은 접근, name: process.argv 같은 호출/이름,
     annotation: @RequestParam 처럼 프레임워크가 요청 값을 파라미터에 주입하는 형태.
     """
-    kind: str                                   # 'member' | 'name' | 'annotation' | 'outparam'
+    kind: str                                   # 'member' | 'name' | 'annotation' | 'outparam' | 'model'
     object: str | None = None                   # member 의 루트 (예: req)
     property: list[str] = field(default_factory=list)   # member 의 2번째 세그먼트 후보
     name: list[str] = field(default_factory=list)       # name/annotation 패턴의 이름 후보
@@ -56,6 +56,10 @@ class SinkPattern:
     callee: list[str] = field(default_factory=list)
     arg: int | None = None
     kind: str = "call"
+    # 수신자도 검사 대상이다. URI.parse(x).open 처럼 위험한 값이 인자가 아니라 수신자 쪽에 있는 호출.
+    receiver: bool = False
+    # 이 종류의 인자는 세지 않는다. where(name: x) 의 해시처럼 값이 바인딩되는 형태(파서 노드 종류).
+    skip_kinds: list[str] = field(default_factory=list)
     decorator: list[str] = field(default_factory=list)
     property: list[str] = field(default_factory=list)
     # assign 싱크의 수신자 한정. koa 의 `ctx.body = …` 처럼 프로퍼티 이름이 흔할 때(body)
@@ -117,7 +121,9 @@ def rule_from_dict(d: dict) -> Rule:
                          kind=s.get("pattern", "call"),
                          decorator=_as_list(s.get("decorator")),
                          property=_as_list(s.get("property")),
-                         object=_as_list(s.get("object")))
+                         object=_as_list(s.get("object")),
+                         receiver=bool(s.get("receiver", False)),
+                         skip_kinds=_as_list(s.get("skip_kinds")))
              for s in d.get("sinks", [])]
     sanitizers: list[str] = []
     sanitizer_args: dict[str, list[str]] = {}
@@ -213,7 +219,13 @@ _STORE_SOURCES: dict[str, list[dict]] = {
         # 저장소와 같은 스위치(--trust-stored-data) 아래에 둔다.
         {"pattern": "member", "object": "process", "property": ["env"]}],
     "ruby": [{"pattern": "name", "name": [
-        "find_by", "find_by_sql", "exec_query", "File.read", "IO.read"]}],
+        "find_by", "find_by_sql", "exec_query", "File.read", "IO.read",
+        "Redis.new.get", "Redis.current.get", "redis.get", "$redis.get",
+        # 다른 서버가 돌려준 본문도 코드 밖에서 온 값이다(_matches_source 가 Net:: 을 떼고 본다).
+        "HTTP.get", "HTTP.get_response"]},
+        {"pattern": "member", "object": "DB"},                       # Sequel: DB[:table]…
+        {"pattern": "model", "name": ["first", "last", "find", "take", "all", "where",
+                                      "find_each", "first!", "last!", "find_by!"]}],
     "java": [{"pattern": "name", "name": [
         "getString", "getObject", "readAllBytes", "readString"]}],
     "php": [{"pattern": "name", "name": [

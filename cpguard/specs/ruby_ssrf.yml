@@ -28,18 +28,30 @@ sinks:
   - Net::HTTP.get_response
   - Net::HTTP.post
   - Net::HTTP.start
-  - URI.open
   - RestClient.get
   - RestClient.post
   - HTTParty.get
   - HTTParty.post
   - Faraday.get
   - Faraday.post
-  - URI.parse
   - Typhoeus.get
   - Excon.get
   - HTTP.get
   - Net::HTTP.new
+  - TCPSocket.new
+  - TCPSocket.open
+  - Socket.tcp
+  - UDPSocket.new
+# URI(x).open / URI.parse(x).read — 요청을 보내는 것은 URI 객체의 open·read 이고 주소는
+# 수신자 쪽에 있다. URI.parse 자체는 요청을 보내지 않으므로 싱크가 아니다(검증 코드가
+# 가장 먼저 하는 일이 주소를 파싱하는 것이라, 싱크로 두면 방어한 코드가 전부 오탐이 된다).
+- pattern: call
+  receiver: true
+  callee:
+  - URI.open
+  - URI.read
+  - URI.parse.open
+  - URI.parse.read
 sanitizers:
 - callee:
   - sanitize

@@ -39,6 +39,12 @@ sinks:
   - select_all
   - select_values
   - reorder
+  # SQL 은 첫 인자다. 뒤 인자는 바인딩 값이라 주입 지점이 아니다(execute("… = ?", [v])).
+  arg: 0
+  # where(name: x) — 해시 조건은 값이 바인딩된다. 문자열·변수로 넘긴 조건만 본다.
+  skip_kinds: [pair, hash]
+- pattern: call
+  callee:
   - calculate
 sanitizers:
 - callee:

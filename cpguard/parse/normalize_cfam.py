@@ -18,6 +18,24 @@ from .. import ir
 from .normalize import child_by_field, loc_of, text_of
 
 
+def _implicit_return(body: list[ir.Node]) -> list[ir.Node]:
+    """본문의 마지막 식을 리턴으로 바꾼다. 마지막이 if/else 면 양쪽 가지의 마지막 식이 리턴값이다.
+    `x = v` 로 끝나면 대입은 그대로 두고 그 값을 돌려준다(대입도 식이다)."""
+    if not body:
+        return body
+    last = body[-1]
+    if isinstance(last, ir.If):
+        last.then = _implicit_return(last.then)
+        last.orelse = _implicit_return(last.orelse)
+        return body
+    if isinstance(last, ir.Assign):
+        return body + [ir.Return(loc=last.loc, value=last.target)]
+    if isinstance(last, (ir.Return, ir.Loop, ir.Function)):
+        return body
+    return body[:-1] + [ir.Return(loc=last.loc, value=last)]
+
+
+
 @dataclass
 class Spec:
     """언어별 노드/필드 이름표."""
@@ -76,6 +94,9 @@ class Spec:
     trailing_lambda: tuple[str, ...] = field(default_factory=tuple)
     #: 파라미터를 안 적은 람다가 쓰는 암묵 이름(Kotlin 의 it). 없으면 빈 문자열.
     implicit_lambda_param: str = ""
+    #: 마지막 식이 곧 리턴값인 언어(루비). `return` 을 쓴 것만 리턴으로 보면 `def h(x); x; end`
+    #: 를 거치는 흐름이 통째로 끊긴다.
+    implicit_return: bool = False
     #: if_ 말고도 조건문으로 다룰 노드(루비의 unless). 없으면 Opaque 로 접혀
     #: 가드가 통째로 사라진다 — `unless 허용목록.include?(x) then 거부; return` 이
     #: 안 보이면 그 뒤의 값이 계속 오염으로 남는다.
@@ -246,8 +267,8 @@ LANG: dict[str, Spec] = {
         ret=("return",),
         if_="if", if_cond="condition", if_then="consequence", if_else="alternative",
         if_alt=("unless",),
-        loops=("while", "until", "for"),
-        block=("program", "body_statement", "then", "else", "begin", "do"),
+        loops=("while", "until", "for", "while_modifier", "until_modifier"),
+        block=("program", "body_statement", "block_body", "then", "else", "begin", "do"),
         idents=_ID + ("constant", "instance_variable", "global_variable", "class_variable"),
         literals=_LIT_COMMON + ("string", "symbol", "simple_symbol", "hash_key_symbol"),
         descend=("class", "module"),
@@ -256,6 +277,7 @@ LANG: dict[str, Spec] = {
         # `post "/x" do ... end` — 루비의 블록도 인자 컨테이너 밖에 온다. 인자로 세지
         # 않으면 시나트라 라우트 본문이 통째로 분석에서 빠진다.
         trailing_lambda=("do_block", "block"),
+        implicit_return=True,
         binary=("binary",),
         unary=("unary",),
         ternary=("conditional",),
@@ -402,6 +424,9 @@ class _Worker:
         if t in s.loops:
             return self._loop(node)
 
+        if t in s.assign and (multi := self._multi_assign(node)) is not None:
+            return multi
+
         if t in s.decl:
             return self._decl(node)
 
@@ -530,6 +555,38 @@ class _Worker:
             elif d < depth:
                 stack.extend((c, d + 1) for c in self._named(n))
 
+    def _multi_assign(self, node: TSNode):
+        """a, b = x, y — 자리끼리 짝지은 대입 여러 개. 개수가 안 맞으면(a, b = pair) 각 대상이
+        우변 전체를 받는다(과대근사). 루비의 left_assignment_list 에만 해당한다."""
+        left, right = self._fld(node, "left"), self._fld(node, "right")
+        if left is None or right is None or left.type != "left_assignment_list":
+            return None
+        targets = self._named(left)
+        values = self._named(right) if right.type == "right_assignment_list" else [right]
+        if len(values) != len(targets):
+            values = [right] * len(targets) if len(values) == 1 else None
+        if values is None:
+            return None
+        return [ir.Assign(loc=loc_of(node, self.file), target=self.expr(a), value=self.expr(v), operator="=")
+                for a, v in zip(targets, values)]
+
+    def _ivar_reflect(self, node: TSNode):
+        """instance_variable_set(:@v, x) / instance_variable_get(:@v) — 이름이 리터럴 심볼이면
+        그 인스턴스 변수의 대입·읽기와 같다. 이름이 식이면 건드리지 않는다."""
+        if self._fld(node, "receiver") is not None:
+            return None
+        meth, args = self._fld(node, "method"), self._fld(node, "arguments")
+        if meth is None or args is None:
+            return None
+        a = self._named(args)
+        want = {"instance_variable_get": 1, "instance_variable_set": 2}.get(text_of(meth))
+        if want != len(a) or a[0].type != "simple_symbol" or not text_of(a[0]).startswith(":@"):
+            return None
+        var = ir.Ident(loc=loc_of(a[0], self.file), name=text_of(a[0])[1:])
+        if want == 1:
+            return var
+        return ir.Assign(loc=loc_of(node, self.file), target=var, value=self.expr(a[1]), operator="=")
+
     def _stmt_or_expr(self, node: TSNode):
         r = self.stmt(node)
         return r if r is not None else self._opaque(node)
@@ -580,6 +637,10 @@ class _Worker:
         bnode = self._fld(node, s.func_body) if s.func_body else None
         if bnode is None:
             bnode = next((c for c in reversed(self._named(node)) if c.type in s.block), None)
+        # -> { x } — 루비 람다의 본문은 그 자체가 block 노드다. 그대로 두면 함수 안의 함수가 되어
+        # 바깥 것은 리턴이 없는 껍데기가 된다.
+        while node.type == "lambda" and s.implicit_return and bnode is not None and bnode.type in s.func:
+            bnode = self._fld(bnode, s.func_body)
         if bnode is not None:
             body = self._body(bnode)
         else:
@@ -590,6 +651,9 @@ class _Worker:
             body = self.block([c for c in self._named(node)
                                if c.type not in skip
                                and (name_node is None or c.start_byte != name_node.start_byte)])
+        if (s.implicit_return and node.type not in _CTOR_NODES
+                and not (name_node is not None and text_of(name_node) == "initialize")):
+            body = _implicit_return(body)
         return ir.Function(loc=loc_of(node, self.file),
                            name=text_of(name_node) if name_node is not None else None,
                            params=params, body=body,
@@ -799,6 +863,9 @@ class _Worker:
         t = node.type
         kids = self._named(node)
 
+        if t == "call" and s.implicit_return and (iv := self._ivar_reflect(node)) is not None:
+            return iv
+
         if t in _RECEIVER_NODES:
             # this / self — Opaque 로 접으면 this.cmd 의 경로가 아예 만들어지지 않아
             # 필드에 담긴 오염을 추적할 수 없다(생성자→필드→메서드 흐름이 통째로 미탐).
@@ -806,6 +873,12 @@ class _Worker:
 
         if t == s.dollar_interp:
             return self._dollar_string(node)
+
+        if t == "scope_resolution":
+            # ActiveRecord::Base — 상수 경로다. Opaque 로 접으면 `A::B.c.execute(…)` 의 호출 경로가
+            # 만들어지지 않아 싱크·소스·정제 이름이 하나도 걸리지 않는다(규칙에 execute 가 있는데도
+            # rails 의 sqli 가 통째로 미탐이었고, Net::HTTP.* 싱크는 한 번도 걸린 적이 없다).
+            return ir.Ident(loc=loc_of(node, self.file), name=text_of(node))
 
         if t in s.idents:
             if text_of(node) in ("true", "false", "null", "nil", "None"):
@@ -875,7 +948,13 @@ class _Worker:
                 # annotated_lambda 는 lambda_literal 을 한 겹 감싼 껍데기다. 껍데기를
                 # 그대로 함수로 만들면 본문 컨테이너를 못 찾아 몸통이 빈 함수가 된다.
                 inner = next((q for q in self._named(c) if q.type in s.func), c)
-                args.append(self.expr(inner))
+                block = self.expr(inner)
+                if isinstance(block, ir.Function) and isinstance(callee, ir.Ident):
+                    # get "/x" do … end — 수신자 없는 호출에 넘긴 블록에는 그 이름을 표시해 둔다.
+                    # 시나트라의 라우트 블록은 리턴값이 곧 응답인데, 그걸 알 방법이 이것뿐이다.
+                    # 수신자가 있는 호출(conn.get(…) do … end)에는 달지 않는다 — 라우트가 아니다.
+                    block.decorators = [callee.name]
+                args.append(block)
             return ir.Call(loc=loc_of(node, self.file), callee=callee, args=args)
 
         if t in s.new_expr:

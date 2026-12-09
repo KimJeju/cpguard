@@ -11,6 +11,8 @@ CPGuard 의 데이터 흐름(taint) 탐지 정확도를 **라벨링된 정답지
 | 코퍼스 | 언어 | 지표 대상 | 재현율 | 정밀도 | 오탐률 | **점수** |
 |---|---|---:|---:|---:|---:|---:|
 | [C# Vulnerability Test Suite](#c-vulnerability-test-suite-sard) | C# | 33,024 | 97.2% | 97.7% | 3.1% | **0.941** |
+| [BenchProctor](#benchproctor-6언어) rails | Ruby | 1,200 | 96.0% | 92.5% | 7.8% | **0.882** |
+| [BenchProctor](#benchproctor-6언어) sinatra | Ruby | 1,200 | 96.0% | 92.5% | 7.8% | **0.882** |
 | [OWASP Benchmark v1.2](#owasp-benchmark-java--python) | Java | 1,572 | 95.8% | 88.7% | 13.3% | **0.826** |
 | [BenchProctor](#benchproctor-6언어) express | JavaScript | 1,100 | 90.9% | 90.6% | 9.5% | **0.815** |
 | [BenchProctor](#benchproctor-6언어) koa | JavaScript | 1,100 | 90.9% | 90.6% | 9.5% | **0.815** |
@@ -22,15 +24,14 @@ CPGuard 의 데이터 흐름(taint) 탐지 정확도를 **라벨링된 정답지
 | [BenchProctor](#benchproctor-6언어) gin | Go | 1,000 | 81.4% | 83.9% | 15.6% | **0.658** |
 | [BenchProctor](#benchproctor-6언어) net_http | Go | 1,000 | 79.0% | 85.1% | 13.8% | **0.652** |
 | [BenchProctor](#benchproctor-6언어) standalone | C | 500 | 52.0% | 100% | 0.0% | **0.520** |
-| [BenchProctor](#benchproctor-6언어) rails | Ruby | 1,200 | 59.2% | 81.2% | 13.7% | **0.455** |
-| [BenchProctor](#benchproctor-6언어) sinatra | Ruby | 1,200 | 52.7% | 80.6% | 12.7% | **0.400** |
 | [PHP Vulnerability test suite](#php-vulnerability-test-suite-samate) | PHP | 31,824 | 47.0% | 66.4% | 10.1% | **0.369** |
 | [DVWA](#dvwa-php-실제-앱-보조-지표) | PHP | 4 | 100% | 80% | — | (표본 소규모) |
 
 **점수 = 재현율 − 오탐률** (OWASP Benchmark 공식 지표, 무작위 추측 = 0.000).
 
-숫자를 그대로 읽는 법: **C#·Java·JS·C++·TS·Python·Go(0.65~0.94) 는 실무 수준,
-C·Ruby(0.40~0.52) 는 쓸 만한 수준, PHP(0.37) 는 아직 부족하다.**
+숫자를 그대로 읽는 법: **C#·Ruby·Java·JS·C++·TS·Python·Go(0.65~0.94) 는 실무 수준,
+C(0.52) 는 쓸 만한 수준, PHP(0.37) 는 아직 부족하다.** Ruby 는 0.4 대에서 한 번에 올라온
+수치라 [아래 절](#ruby-가-04-대에서-088-로)의 단서를 같이 읽어야 한다.
 아래에 유형별 내역과 남은 원인을 적었다.
 
 **C·C++ 의 오탐 0 은 그대로 믿을 숫자가 아니다.** 표본이 400~500건으로 작고, 이
@@ -134,6 +135,8 @@ c·cpp** 의 quicktest 티어 11개 스위트(60,600 케이스)를 쓴다. 구�
 
 | 언어 | 스위트 | 대상 | 재현율 | 정밀도 | 오탐률 | 점수 |
 |---|---|---:|---:|---:|---:|---:|
+| Ruby | rails | 1,200 | 96.0% | 92.5% | 7.8% | 0.882 |
+| Ruby | sinatra | 1,200 | 96.0% | 92.5% | 7.8% | 0.882 |
 | JavaScript | express | 1,100 | 90.9% | 90.6% | 9.5% | 0.815 |
 | JavaScript | koa | 1,100 | 90.9% | 90.6% | 9.5% | 0.815 |
 | C++ | httplib | 400 | 80.0% | 100% | 0.0% | 0.800 |
@@ -143,8 +146,54 @@ c·cpp** 의 quicktest 티어 11개 스위트(60,600 케이스)를 쓴다. 구�
 | Go | gin | 1,000 | 81.4% | 83.9% | 15.6% | 0.658 |
 | Go | net_http | 1,000 | 79.0% | 85.1% | 13.8% | 0.652 |
 | C | standalone | 500 | 52.0% | 100% | 0.0% | 0.520 |
-| Ruby | rails | 1,200 | 59.2% | 81.2% | 13.7% | 0.455 |
-| Ruby | sinatra | 1,200 | 52.7% | 80.6% | 12.7% | 0.400 |
+
+## Ruby 가 0.4 대에서 0.88 로
+
+재현율이 59%·53% 였다. 카테고리별로 보니 rails 의 sqli 가 0/50, sinatra 의 xss 두 카테고리가
+0/50 이었고, 나머지도 60~78% 에 고르게 묶여 있었다. 규칙이 모자란 것이 아니라 **루비 코드를
+읽는 쪽**이 비어 있었다. 소스 형태 × 싱크 줄 머리로 교차 집계해 찾은 원인은 아래와 같다.
+
+| 원인 | 형태 | 걸려 있던 것 |
+|---|---|---|
+| 암묵적 리턴 | `def h(x); x; end` · `-> { u.to_s }` — `return` 을 쓴 것만 리턴으로 봤다 | 도우미·람다를 거치는 흐름 전부 |
+| 범위 지정 수신자 | `ActiveRecord::Base.connection.execute(…)` — `A::B` 에서 호출 경로가 끊겼다 | rails sqli 0/50, `Net::HTTP.*` 싱크 전부 |
+| 라우트 블록의 응답 | 시나트라는 `get "/x" do … end` 의 마지막 식이 응답 본문이다 | sinatra xss 0/100 |
+| 람다 본문 | `-> { … }` 가 함수 안의 빈 함수로, `block_body` 가 통째로 불투명 노드로 내려갔다 | 클로저 변형 |
+| 다중 대입 · 수식어 루프 | `a, _b = x, 'http'` · `d = q.shift until q.empty?` | 변형당 10~20건 |
+| 리플렉션 | `instance_variable_set(:@v, x)` / `instance_variable_get(:@v)` (이름이 리터럴 심볼일 때만) | 13건 |
+| 저장소 소스 | Sequel `DB[:t]…` · 모델 조회 `User.first` · Redis · 다른 서버의 응답 본문 | 스위트당 70여 건 |
+| 소켓 싱크 | `TCPSocket.new(host, …)` | ssrf 25건 |
+
+재현율이 오르자 오탐이 82 → 113 으로 늘었고, 그 원인 셋도 규칙 쪽에 있었다.
+
+- **`URI.parse` 가 ssrf 싱크였다.** 파싱은 요청을 보내지 않는다. 방어 코드가 가장 먼저 하는
+  일이 주소를 파싱해 호스트를 꺼내는 것이라, 방어한 코드가 전부 오탐이었다(안전 50건 중 32건).
+  싱크에서 빼고, 실제로 요청을 보내는 `URI(x).open` · `URI.parse(x).read` 를 **수신자 쪽 인자**
+  까지 보는 싱크(`receiver: true`)로 따로 넣었다.
+- **sqli 싱크가 모든 인자를 봤다.** `execute("… = ?", [v])` 의 바인딩 값은 주입 지점이 아니다.
+  첫 인자만 보게 하고, `where(name: v)` 같은 해시 조건도 뺐다(`skip_kinds`) — 레일즈에서 가장
+  흔한 안전한 형태인데 지금까지 전부 sqli 로 보고되고 있었다.
+- sanitize gem(`Sanitize.fragment` 등)을 xss 정제기로 넣었다.
+
+결과: **오탐 82 → 47, 정탐 355·316 → 576**. 두 스위트의 수치가 똑같은 것은 우연이 아니라
+생성기가 프레임워크 껍데기만 바꾸고 본문은 같은 600쌍을 쓰기 때문이다.
+
+**이 수치를 읽을 때의 단서.**
+
+- C# 과 같은 종류의 숫자다. 변형 하나(다중 대입, `until` 수식어)가 수십 건을 한꺼번에 움직이는
+  생성 코퍼스라, 0.88 은 "이 생성기의 형태를 얼마나 읽는가"이지 실제 레일즈 앱의 측정치가 아니다.
+- **모델 조회를 소스로 보는 규칙은 이름 규약에 기댄다.** `User.first` 처럼 CamelCase 상수에 바로
+  부른 `first/last/find/take/all/where/find_each` 만 본다(`NAMES.first` · `names.first` 는 아님).
+  인스턴스를 거친 조회(`user.posts.first`)는 못 본다. `--trust-stored-data` 로 끌 수 있다.
+- **시나트라의 리턴 싱크는 응답 종류를 모른다.** `content_type :json` 뒤의 `{…}.to_json` 도
+  xss 로 보고된다(불확실 표시가 붙는다). 응답 종류를 추적하지 않는 한 남는 소음이다.
+- `uri = URI.parse(x)` 로 변수에 담은 뒤의 `uri.open` 은 놓친다. 예전엔 `URI.parse` 가 싱크라
+  우연히 걸렸다. 타입 없이 `x.open` 을 싱크로 두면 `File.open` 이 전부 ssrf 가 된다.
+
+**남은 오탐 47건**은 네 형태다: `system("echo", data)` (인자를 나눠 주면 셸을 거치지 않는다 —
+25건. 첫 인자만 보면 사라지지만 `system("sh", "-c", data)` 를 놓치게 되어 그대로 뒀다),
+`Integer(data) rescue halt` (예외로 거부하는 검증 6건), `data =~ /\A\w+\z/ ? data : "users"`
+(삼항 안의 검증 5건), Redcarpet 의 `SafeHTML` 렌더러(수신자의 생성자 인자로 갈리는 정제 11건).
 
 ## JS·TS 가 0.4 대에서 0.8 로
 

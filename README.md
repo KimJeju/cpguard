@@ -261,6 +261,7 @@ Measured against **labelled ground truth in eight languages** — five corpora t
 | Corpus | Language | Scored | Recall | Precision | Score |
 |---|---|---:|---:|---:|---:|
 | C# Vulnerability Test Suite | C# | 33,024 | 97.2% | 97.7% | **0.941** |
+| BenchProctor (rails / sinatra) | Ruby | 2,400 | 96.0% | 92.5% | **0.882** |
 | OWASP Benchmark v1.2 | Java | 1,572 | 95.8% | 88.7% | **0.826** |
 | BenchProctor (express / koa) | JavaScript | 2,200 | 90.9% | 90.6% | **0.815** |
 | BenchProctor (httplib / standalone) | C++ | 800 | ~79% | 100% | **0.79** |
@@ -268,10 +269,9 @@ Measured against **labelled ground truth in eight languages** — five corpora t
 | OWASP Benchmark for Python | Python | 346 | 82.1% | 83.3% | **0.717** |
 | BenchProctor (gin / net_http) | Go | 2,000 | ~80% | ~85% | **0.66** |
 | BenchProctor (standalone) | C | 500 | 52.0% | 100% | **0.520** |
-| BenchProctor (rails / sinatra) | Ruby | 2,400 | ~56% | ~81% | **0.43** |
 | PHP Vulnerability test suite | PHP | 31,824 | 47.0% | 66.4% | **0.369** |
 
-Read it plainly: **C#, Java, JavaScript/TypeScript, C++, Python and Go are at working-tool quality; C and Ruby are usable; PHP is not there yet.** The C# figure comes from a generated suite where recognising one form moves thousands of cases at once — read it as how well that generator's forms are covered, not as a field measurement. Where the score is low it is usually recall, not noise (PHP recall is 47.0%).
+Read it plainly: **C#, Ruby, Java, JavaScript/TypeScript, C++, Python and Go are at working-tool quality; C is usable; PHP is not there yet.** The C# and Ruby figures come from generated suites where recognising one form moves dozens to thousands of cases at once — read them as how well that generator's forms are covered, not as a field measurement. Where the score is low it is usually recall, not noise (PHP recall is 47.0%).
 
 **Values read out of a database or a file count as user input by default** — that is where second-order injection and stored XSS come from. Pass `--trust-stored-data` to turn it off. The default was chosen by measurement, not taste: across 15 suites, treating stored data as a source cost nothing anywhere and bought Go 50 extra true positives for 9 extra false ones.
 
