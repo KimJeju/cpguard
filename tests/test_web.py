@@ -635,6 +635,19 @@ def test_workbench_keeps_the_list_and_the_verdict_within_reach():
     assert n >= 1 and f'id="c-aud">{n}<' in html
 
 
+def test_issue_names_follow_the_selected_standard():
+    """기준을 고르면 목록이 그 기준의 점검항목명으로 부른다 — 이름의 출처는 항목 API 다."""
+    c = Client()
+    pk = _seed_scan(c)
+    html = c.get(f"/scan/{pk}/", SERVER_NAME="127.0.0.1").content.decode()
+    assert "const stdItem" in html and "ridHtml(f)" in html and "ridHtml(r)" in html
+    from cpguard import standards as _std
+    sid = next(iter(_std.STANDARDS))
+    d = c.get(f"/scan/{pk}/api/standard?std={sid}", SERVER_NAME="127.0.0.1").json()
+    hit = [i for i in d["items"] if i["n"] > 0]
+    assert hit and all(i["name"] and i["cwes"] for i in hit)   # 이름·CWE 가 있어야 바꿔 부를 수 있다
+
+
 def test_severity_badges_come_out_most_severe_first():
     from cpguard.web.models import Scan
     c = Client()

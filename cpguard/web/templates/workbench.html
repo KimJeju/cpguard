@@ -92,7 +92,7 @@
   .issue .pick { grid-row:1 / span 2; align-self:center }
   .issue:hover { background:var(--hover) } .issue.sel { background:var(--sel); box-shadow:inset 3px 0 0 var(--accent) }
   .issue > div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-  .issue .rid { font-weight:700 } .issue .loc { color:var(--muted); font-size:11.5px; font-family:Consolas,monospace }
+  .issue .rid { font-weight:700 } .rid2 { margin-left:7px; color:var(--muted); font-size:11.5px; font-family:Consolas,monospace } .issue .loc { color:var(--muted); font-size:11.5px; font-family:Consolas,monospace }
   /* 감사 상태별 행 배경 — 확정 옅은빨강 · 오탐 주황 · 조치완료 옅은초록 · 보류 옅은노랑 */
   .issue.a-confirmed      { background:color-mix(in srgb, var(--crit) 14%, transparent) }
   .issue.a-false_positive { background:color-mix(in srgb, var(--high) 22%, transparent) }
@@ -730,7 +730,7 @@
       if (ws.audit === 'none' && f.audit) return false;
       if (ws.audit && ws.audit !== 'all' && ws.audit !== 'none' && (f.audit || '') !== ws.audit) return false;
       if (!q) return true;
-      return (f.rule_id + ' ' + f.file + ' ' + f.message + ' ' + (f.cwe || '') + ' ' + (f.owasp || '')).toLowerCase().includes(q);
+      return (label(f) + ' ' + f.rule_id + ' ' + f.file + ' ' + f.message + ' ' + (f.cwe || '') + ' ' + (f.owasp || '')).toLowerCase().includes(q);
     });
   }
 
@@ -770,7 +770,7 @@
   }
   function lgRowHtml(r) {
     return `<div class="issue${sel === r.idx ? ' sel' : ''}${r.audit ? ' audited a-' + r.audit : ''}" data-id="${r.idx}">
-      <div>${sevTag(r.severity)}<span class="rid">${esc(r.rule_id)}</span></div>
+      <div>${sevTag(r.severity)}${ridHtml(r)}</div>
       <div class="loc" title="${esc(r.file)}:${r.line}">${esc(r.file)}:${r.line}${r.audit ? ' · ' + esc(AUDIT_LABEL[r.audit] || r.audit) : (r.verdict ? ' · ' + esc(r.verdict) : '')}</div></div>`;
   }
   function ensureFinding(idx) {
@@ -808,7 +808,7 @@
     let html = items.length ? '' : '<div class="empty">조건에 맞는 이슈가 없습니다.</div>';
     for (const k of keys) {
       const list = groups.get(k);
-      html += `<div class="group"><div class="group-hd"><span>${key === 'severity' ? (SEV_ICON[k] || '') + ' ' : ''}${esc(k)}</span><span>${list.length}</span></div>`;
+      html += `<div class="group"><div class="group-hd"><span>${key === 'severity' ? (SEV_ICON[k] || '') + ' ' : ''}${esc(key === 'similar' ? label(list[0]) + k.slice(list[0].rule_id.length) : k)}</span><span>${list.length}</span></div>`;
       for (const f of list) html += issueHtml(f);
       html += '</div>';
     }
@@ -822,12 +822,22 @@
   }
   // SCA 탐지는 rule_id 가 sca.vulnerable-dependency 로 전부 같아 목록에서 구분이 안 된다.
   // 구분되는 것은 컴포넌트와 CVE 이고, 그건 matched_value 에 있다.
-  const label = f => (f.category === 'dependency' && f.matched_value) ? f.matched_value : f.rule_id;
+  // 점검 기준을 고르면 그 기준이 부르는 이름(점검항목명)으로 바꾼다 — 발주처 점검표와 같은 말로
+  // 읽혀야 대조가 된다. 기준에 없는 CWE 는 규칙 이름 그대로 둔다.
+  const stdItem = f => (ws.std && STD.byCwe.get((f.cwe || '').toUpperCase())) || null;
+  const label = f => {
+    if (f.category === 'dependency' && f.matched_value) return f.matched_value;
+    const it = stdItem(f);
+    return it ? (STD.showCode ? it.code + ' ' : '') + it.name : f.rule_id;
+  };
+  // 이름이 규칙 ID 가 아닐 때는 규칙 ID 를 옆에 작게 남긴다(어느 규칙이 잡았는지는 여전히 필요하다).
+  const ridHtml = f => { const l = label(f); return `<span class="rid" title="${esc(f.rule_id)}">${esc(l)}</span>`
+    + (l !== f.rule_id && f.category !== 'dependency' ? `<span class="rid2">${esc(f.rule_id)}</span>` : ''); };
 
   function issueHtml(f) {
     return `<div class="issue${sel === f.id ? ' sel' : ''}${f.audit ? ' audited a-' + f.audit : ''}" data-id="${f.id}">
       <input type="checkbox" class="cb pick" data-id="${f.id}"${CHECKED.has(f.id) ? ' checked' : ''} title="일괄 판정 대상으로 선택">
-      <div>${sevTag(f.severity)}<span class="rid">${esc(label(f))}</span>${f.is_new ? '<span class="newtag">NEW</span>' : ''}${f.fp_hint ? '<span class="fptag" title="같은 줄에 환경변수/예시 신호 — 오탐 가능">?</span>' : ''}</div>
+      <div>${sevTag(f.severity)}${ridHtml(f)}${f.is_new ? '<span class="newtag">NEW</span>' : ''}${f.fp_hint ? '<span class="fptag" title="같은 줄에 환경변수/예시 신호 — 오탐 가능">?</span>' : ''}</div>
       <div class="loc" title="${esc(f.file)}:${f.line}">${esc(f.file)}:${f.line}${f.audit ? ' · ' + esc(AUDIT_LABEL[f.audit]) : ''}${f.uncertain ? ' · <span class="muted" title="분석 대상에 코드가 없는 함수를 거친 흐름">불확실</span>' : ''}</div></div>`;
   }
   function renderTable(items) {
@@ -959,6 +969,7 @@
     const v = f.verdict ? `<span class="badge v-${f.verdict}">${esc(f.verdict)}</span>${f.confidence != null ? ` <span class="muted">${(f.confidence * 100).toFixed(0)}%</span>` : ''}` : '<span class="muted">미실행</span>';
     let html = `<dl class="kv">
       <dt>위험도</dt><dd>${sevTag(f.severity)}</dd>
+      ${stdItem(f) ? `<dt>점검항목</dt><dd><b>${esc((STD.showCode ? stdItem(f).code + ' ' : '') + stdItem(f).name)}</b></dd>` : ''}
       <dt>규칙</dt><dd>${esc(f.rule_id)} ${f.is_new ? '<span class="newtag">NEW</span>' : ''}</dd>
       <dt>유형</dt><dd>${esc(CAT_LABEL[f.category || 'flow'] || f.category)}</dd>
       <dt>CWE</dt><dd>${esc(f.cwe || '-')}</dd><dt>OWASP</dt><dd>${esc(f.owasp || '-')}</dd>
@@ -1224,7 +1235,7 @@
   function closePalette() { el('palette').classList.remove('on'); }
   function renderPalette(q) {
     q = q.trim().toLowerCase();
-    const scored = f => (f.rule_id + ' ' + f.file + ' ' + f.message + ' ' + (f.cwe || '')).toLowerCase();
+    const scored = f => (label(f) + ' ' + f.rule_id + ' ' + f.file + ' ' + f.message + ' ' + (f.cwe || '')).toLowerCase();
     const finds = FINDINGS.filter(f => !q || scored(f).includes(q)).slice(0, 40);
     const files = [...new Set(Object.keys(SOURCES))].filter(p => !q || p.toLowerCase().includes(q)).slice(0, 15);
     palRows = [];
@@ -1232,7 +1243,7 @@
     if (finds.length) {
       html += `<div class="pal-grp">이슈 ${finds.length}</div>`;
       finds.forEach(f => { const i = palRows.length; palRows.push({ kind: 'finding', id: f.id });
-        html += `<div class="pal-row" data-i="${i}"><span>${SEV_ICON[f.severity]}</span><span class="pr-main"><b>${esc(f.rule_id)}</b> <span class="muted">${esc(f.cwe || '')}</span></span><span class="pr-loc">${esc(f.file)}:${f.line}</span></div>`; });
+        html += `<div class="pal-row" data-i="${i}"><span>${SEV_ICON[f.severity]}</span><span class="pr-main"><b>${esc(label(f))}</b> <span class="muted">${esc(label(f) === f.rule_id ? '' : f.rule_id + ' ')}${esc(f.cwe || '')}</span></span><span class="pr-loc">${esc(f.file)}:${f.line}</span></div>`; });
     }
     if (files.length) {
       html += `<div class="pal-grp">파일 ${files.length}</div>`;
@@ -1438,7 +1449,7 @@
     STD.items = []; STD.byCwe = new Map(); STD.cwes = new Set();
     if (!ws.std) {
       sel.innerHTML = '<option value="">점검항목 전체</option>'; sel.disabled = true;
-      ws.item = ''; saveWS(); renderTree(); return;
+      ws.item = ''; saveWS(); renderTree(); refreshDetail(); return;
     }
     sel.disabled = true;
     fetch(`/scan/${SCAN_PK}/api/standard?std=${encodeURIComponent(ws.std)}`).then(r => r.json()).then(d => {
@@ -1451,9 +1462,10 @@
       sel.value = ws.item || '';
       sel.disabled = false;
       setItemCwes();
-      saveWS(); renderTree();
+      saveWS(); renderTree(); refreshDetail();
     }).catch(() => { sel.disabled = false; });
   }
+  function refreshDetail() { const cur = FINDINGS.find(x => x.id === sel); if (cur && (!LARGE || cur._loaded)) renderDetail(cur); }
   function setItemCwes() {
     STD.cwes = new Set();
     const it = STD.items.find(i => i.code === ws.item);
