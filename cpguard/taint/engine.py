@@ -1378,6 +1378,12 @@ def _run(stmts: list[ir.Node], env: dict[str, Trace], ctx: Ctx) -> dict[str, Tra
 
         elif isinstance(s, ir.If):
             _check_sinks(s.test, env, ctx)
+            if s.taken is not None:
+                # 조건이 리터럴만으로 정해진다(constfold) — 실행되는 가지는 하나뿐이다. 비워진
+                # 반대편을 가능한 경로로 합류시키면 if 앞의 오염이 되살아난다(SARD C# 에서
+                # 정제를 `if((1==1)){…}` 로 감싼 변형이 버킷마다 2/3 였다).
+                env = _run(s.then if s.taken else s.orelse, dict(env), ctx)
+                continue
             env = _bind_inline(s.test, env, ctx)
             # 조건이 검증한 경로는 참 분기에서만 오염을 뺀다(경로 민감도 최소판).
             guarded = _guarded_paths(s.test, ctx)

@@ -27,6 +27,7 @@ children 이 하나면 그 가지만 전파된다).
 """
 from __future__ import annotations
 
+import math as _math
 import operator as _op
 from collections import Counter
 
@@ -46,6 +47,13 @@ _UN = {"!": lambda v: not bool(v), "not": lambda v: not bool(v),
        "-": _op.neg, "+": _op.pos, "~": _op.invert, "bang": lambda v: not bool(v)}
 
 _INT_SUFFIX = "lLuUfFdD"
+
+#: 인자가 상수면 결과도 상수인 순수 수학 함수. `Math.Sqrt(42) <= 42` 같은 조건이 접힌다
+#: (SARD 가 정제를 감싸는 데 쓰는 형태의 절반). Math.X · math.x 로 부른 것과, 언어가 내장으로
+#: 주는 맨 이름 sqrt · pow · abs 만 본다 — 그 밖의 맨 이름은 사용자 함수일 수 있다.
+_PURE_MATH = {"sqrt": _math.sqrt, "pow": _math.pow, "abs": abs, "floor": _math.floor,
+              "ceil": _math.ceil, "min": min, "max": max}
+_BARE_MATH = frozenset({"sqrt", "pow", "abs"})
 
 
 def _literal_value(node: ir.Literal):
@@ -119,8 +127,23 @@ def _eval(node: ir.Node, consts: dict[str, object]):
             return _UNK
 
     if isinstance(node, ir.Call):
-        # "ABC".charAt(1) — 자바에서 같은 자리를 차지하는 형태.
         callee = node.callee
+        fname = None
+        if (isinstance(callee, ir.Member) and isinstance(callee.obj, ir.Ident)
+                and callee.obj.name in ("Math", "math")):
+            fname = callee.prop.lower()
+        elif isinstance(callee, ir.Ident) and callee.name in _BARE_MATH:
+            fname = callee.name
+        if fname in _PURE_MATH and node.args:
+            args = [_eval(a, consts) for a in node.args]
+            if any(a is _UNK or isinstance(a, bool) or not isinstance(a, (int, float))
+                   for a in args):
+                return _UNK
+            try:
+                return _PURE_MATH[fname](*args)
+            except Exception:
+                return _UNK          # 음수의 제곱근 · 인자 수 불일치 등 → 모르는 것으로
+        # "ABC".charAt(1) — 자바에서 같은 자리를 차지하는 형태.
         if (isinstance(callee, ir.Member) and callee.prop in ("charAt", "substring")
                 and node.args):
             base = _eval(callee.obj, consts)
@@ -196,6 +219,21 @@ def _simple_name(node: ir.Node) -> str | None:
     return node.name if isinstance(node, ir.Ident) else None
 
 
+#: 증감식의 IR 모양. 문법마다 이름이 다르고 일부는 `!x` · `-x` 도 같은 종류로 온다 — 그것까지
+#: 대입으로 세면 상수가 줄어들 뿐이라(보수적) 괜찮다.
+#: ponytail: ref/out 인자 · 포인터로 바꾸는 것은 세지 않는다. 그 이름을 상수로 믿는 구멍이
+#: 남아 있다 — 문제가 되면 호출 인자로 넘어간 이름을 통째로 빼는 쪽으로 넓힌다.
+_UPDATE_KINDS = frozenset({"update_expression", "postfix_unary_expression",
+                           "prefix_unary_expression", "postfix_expression", "prefix_expression",
+                           "inc_statement", "dec_statement"})
+
+
+def _is_update(n: ir.Node) -> bool:
+    if isinstance(n, ir.Unary):
+        return n.op in ("++", "--")
+    return isinstance(n, ir.Opaque) and n.kind in _UPDATE_KINDS
+
+
 def _fold_scope(body: list[ir.Node], params: list[str]) -> None:
     # (1) 이름별 대입 횟수. 두 번 이상이면 값을 특정할 수 없다.
     counts = Counter({p: 2 for p in params})         # 파라미터는 호출자가 정한다 → 상수 아님
@@ -204,6 +242,13 @@ def _fold_scope(body: list[ir.Node], params: list[str]) -> None:
             name = _simple_name(n.target)
             if name:
                 counts[name] += 1
+        elif _is_update(n):
+            # k++ · --k 도 대입이다. 빼먹으면 `int k = 0; k++; if (k == 1) {…}` 에서 k 를 0 으로
+            # 믿고 실제로 실행되는 가지를 죽은 코드로 지운다 — 그 안의 흐름을 통째로 놓친다.
+            for c in n.children:
+                name = _simple_name(c)
+                if name:
+                    counts[name] += 1
 
     # (2) 전위 순회하며 상수표를 채우고, 그 시점 표로 분기를 접는다.
     consts: dict[str, object] = {}
@@ -222,6 +267,23 @@ def _fold_scope(body: list[ir.Node], params: list[str]) -> None:
                 n.orelse = []
             elif t is False:
                 n.then = []
+            # 가지를 비우는 것만으로는 부족하다 — 엔진은 비워진 가지도 "가능한 경로"로 합류시켜
+            # if 앞의 상태가 그대로 살아남는다. 실행되는 가지가 하나뿐임을 표시해 둔다.
+            # 이 강한 판정은 **식별자 없이 리터럴만으로** 정해지는 조건에만 준다: 상수표는
+            # "한 번만 대입된 이름"이라는 근사라서, 틀리면 가지 하나를 통째로 믿게 된다.
+            lit = _truth(_eval(n.test, {}))
+            if lit is not None:
+                n.taken = lit
+            continue
+
+        if isinstance(n, ir.Loop) and n.test is not None:
+            # while ((4+2 <= 42)) { …; break; } — 조건이 리터럴만으로 참이면 본문은 최소 한 번
+            # 돈다. 거짓이면 한 번도 돌지 않는다(do-while 은 그래도 한 번 돈다).
+            lit = _truth(_eval(n.test, {}))
+            if lit is True:
+                n.at_least_once = True
+            elif lit is False and not n.at_least_once:
+                n.body = []
             continue
 
         if isinstance(n, ir.Ternary) and len(n.children) == 3:

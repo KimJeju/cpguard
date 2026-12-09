@@ -124,6 +124,9 @@ class If(Node):
     test: Node
     then: list[Node] = field(default_factory=list)
     orelse: list[Node] = field(default_factory=list)
+    # 조건이 식별자 없이 리터럴만으로 정해져 항상 이 가지만 실행된다(True=then, False=orelse).
+    # constfold 가 채운다. None 이면 모른다 — 엔진은 양쪽을 합류한다.
+    taken: Optional[bool] = None
 
 
 @dataclass
