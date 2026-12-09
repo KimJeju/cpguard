@@ -556,13 +556,16 @@ def test_readme_counts_match_reality():
     from cpguard.parse import loader
     from cpguard.taint.spec import load_rules
     from collections import Counter
-    taint = load_rules()
+    from cpguard.patterns import load_pattern_rules
+    taint, patterns = load_rules(), load_pattern_rules()
     per_lang = Counter(r.id.split(".")[0] for r in taint)
     root = Path(__file__).resolve().parent.parent
     for name in ("README.md", "README.ko.md"):
         txt = (root / name).read_text(encoding="utf-8")
         badge = re.search(r"badge/taint%20rules-(\d+)-", txt)
         assert badge and int(badge.group(1)) == len(taint), f"{name} 배지: {badge and badge.group(1)} != {len(taint)}"
+        pbadge = re.search(r"badge/pattern%20rules-(\d+)-", txt)
+        assert pbadge and int(pbadge.group(1)) == len(patterns), f"{name} 패턴 배지: {pbadge and pbadge.group(1)} != {len(patterns)}"
         # '무엇을 찾나' 표의 첫 행이 흐름 규칙 수다
         assert re.search(rf"\*\*(Data flow \(taint\)|데이터 흐름\(taint\))\*\* \|[^|]+\| {len(taint)} \|", txt), f"{name} 본문 규칙 수"
         # 언어 표: 확장자가 빠지지 않고, 언어별 규칙 수의 합이 전체와 같다
