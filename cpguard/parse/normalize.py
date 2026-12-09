@@ -79,7 +79,118 @@ def normalize(tree: Tree, file: str = "<memory>", language: str = "javascript") 
         from .normalize_cfam import normalize_cfam
         return fold(normalize_cfam(tree, file, language))
     root = tree.root_node
-    return fold(ir.Module(loc=loc_of(root, file), body=_block(root.named_children, file)))
+    return fold(ir.Module(loc=loc_of(root, file), body=_block(root.named_children, file),
+                          bindings=_bindings(root)))
+
+
+_FUNC_DECLS = frozenset({"function_declaration", "generator_function_declaration", "function_expression",
+                         "function", "class_declaration", "abstract_class_declaration", "class"})
+
+
+def _pattern_names(node: TSNode | None) -> list[str]:
+    """선언 패턴 안의 이름들(구조 분해 · 기본값 · 나머지 포함)."""
+    out: list[str] = []
+    stack = [node] if node is not None else []
+    while stack:
+        n = stack.pop()
+        if n.type in ("identifier", "shorthand_property_identifier_pattern"):
+            out.append(text_of(n))
+        else:
+            stack.extend(n.named_children)
+    return out
+
+
+def _module_of(node: TSNode | None) -> str | None:
+    """`require("m")` 호출이면 m."""
+    if node is None or node.type != "call_expression":
+        return None
+    fn, args = child_by_field(node, "function"), child_by_field(node, "arguments")
+    if fn is None or text_of(fn) != "require" or args is None or not args.named_children:
+        return None
+    first = args.named_children[0]
+    return text_of(first)[1:-1] if first.type == "string" else None
+
+
+def _bindings(root: TSNode) -> dict[str, str | None]:
+    """이 파일에서 모듈에 묶인 이름들 — **구문 트리에서** 읽는다.
+
+    원문을 정규식으로 훑으면 주석·문자열 속의 `require('dompurify')` 도 바인딩이 되고, 같은
+    이름이 두 번 나오면 어느 것인지 가를 수 없다. 여기서는 `const x = require("m")` ·
+    `import x from "m"` · `import * as x` · `import { a as x }` · `import x = require("m")` 만
+    바인딩으로 보고, 그 이름이 파일 안의 **다른 자리에서도** 선언·대입되면(다른 모듈, 지역 객체,
+    파라미터, 재대입) 값을 None 으로 둔다 — 무엇에 묶였는지 모르는 이름은 믿지 않는다.
+    선언이 전혀 없는 이름(브라우저 전역 등)은 키 자체가 없다.
+    """
+    mods: dict[str, set[str]] = {}
+    declared: dict[str, int] = {}
+    clean: dict[str, int] = {}
+
+    def decl(name: str, module: str | None = None) -> None:
+        declared[name] = declared.get(name, 0) + 1
+        if module is not None:
+            mods.setdefault(name, set()).add(module)
+            clean[name] = clean.get(name, 0) + 1
+
+    stack = [root]
+    while stack:
+        n = stack.pop()
+        t = n.type
+        if t == "import_statement":
+            src = child_by_field(n, "source")
+            module = text_of(src)[1:-1] if src is not None else None
+            for c in n.named_children:
+                if c.type == "import_clause":
+                    for k in c.named_children:
+                        if k.type == "identifier":
+                            decl(text_of(k), module)
+                        elif k.type == "namespace_import":
+                            for name in _pattern_names(k):
+                                decl(name, module)
+                        elif k.type == "named_imports":
+                            for spec in k.named_children:
+                                who = child_by_field(spec, "alias") or child_by_field(spec, "name")
+                                if who is not None:
+                                    decl(text_of(who), module)
+                elif c.type == "import_require_clause":
+                    ids = [k for k in c.named_children if k.type == "identifier"]
+                    s = child_by_field(c, "source")
+                    if ids:
+                        decl(text_of(ids[0]), text_of(s)[1:-1] if s is not None else None)
+            continue
+        if t == "variable_declarator":
+            name, value = child_by_field(n, "name"), child_by_field(n, "value")
+            module = _module_of(value)
+            if name is not None and name.type == "identifier" and module is not None:
+                decl(text_of(name), module)
+            else:
+                for who in _pattern_names(name):
+                    decl(who)
+        elif t in _FUNC_DECLS:
+            name = child_by_field(n, "name")
+            if name is not None:
+                decl(text_of(name))
+        elif t in ("required_parameter", "optional_parameter"):
+            for who in _pattern_names(child_by_field(n, "pattern")):
+                decl(who)
+        elif t == "formal_parameters":
+            for c in n.named_children:
+                if c.type not in ("required_parameter", "optional_parameter"):
+                    for who in _pattern_names(child_by_field(c, "left") if c.type == "assignment_pattern" else c):
+                        decl(who)
+        elif t == "arrow_function":
+            for who in _pattern_names(child_by_field(n, "parameter")):
+                decl(who)
+        elif t == "catch_clause":
+            for who in _pattern_names(child_by_field(n, "parameter")):
+                decl(who)
+        elif t in ("assignment_expression", "augmented_assignment_expression"):
+            left = child_by_field(n, "left")
+            if left is not None and left.type == "identifier":
+                decl(text_of(left))
+        stack.extend(n.named_children)
+    return {name: (next(iter(mods[name]))
+                   if len(mods.get(name, ())) == 1 and clean.get(name) == count else None)
+            for name, count in declared.items()}
 
 
 def _block(nodes, file: str) -> list[ir.Node]:

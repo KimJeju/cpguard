@@ -14,6 +14,7 @@ from cpguard.scanner import scan_file
 from cpguard.taint.spec import load_rules
 
 RULES = load_rules()
+_NL, _Q = chr(10), chr(34)   # 줄바꿈·큰따옴표 — 탈출 표기 없이 쓰려고 상수로 둔다
 
 KOA = "const h = async (ctx) => {\n%s\n};\nmodule.exports = { h };\n"
 EXPRESS = "const net = require('net'); const fs = require('fs'); const http = require('http');\nconst { db } = require('./shared');\nasync function h(req, res) {\n%s\n}\nmodule.exports = { h };\n"
@@ -69,6 +70,29 @@ CASES = [
      EXPRESS % "  const p = DOMPurify.sanitize(req.query.q); res.send('<div>' + p + '</div>');"),
     ("xss-suffix-is-not-a-match", ".js", "js.xss", "취약",        # 다른 객체에 매달린 같은 이름
      EXPRESS % "  const tools = require('./tools'); const p = tools.DOMPurify.sanitize(req.query.q); res.send('<div>' + p + '</div>');"),
+    # 바인딩은 구문 트리에서 읽는다 — 주석·문자열 속의 require 는 바인딩이 아니다.
+    ("xss-binding-decoy-in-string", ".js", "js.xss", "취약",
+     EXPRESS % ("  const purify = require('express-mongo-sanitize'); const note = " + _Q + "const purify = require('dompurify')" + _Q
+                + "; const p = purify.sanitize(req.query.q); res.send('<div>' + p + '</div>');")),
+    ("xss-binding-decoy-in-comment", ".js", "js.xss", "취약",
+     EXPRESS % "  const purify = require('express-mongo-sanitize'); /* const purify = require('dompurify') */ const p = purify.sanitize(req.query.q); res.send('<div>' + p + '</div>');"),
+    # 같은 이름이 파일 안에서 다르게도 선언되면 어느 것인지 모른다 → 정제로 보지 않는다.
+    ("xss-binding-conflict-other-scope", ".js", "js.xss", "취약",
+     "function a() { const p = require('dompurify'); return p; }" + _NL
+     + EXPRESS % "  const p = require('express-mongo-sanitize'); res.send('<div>' + p.sanitize(req.query.q) + '</div>');"),
+    ("xss-binding-reassigned", ".js", "js.xss", "취약",
+     EXPRESS % "  let clean = require('dompurify'); clean = req.app.locals.other; res.send('<div>' + clean.sanitize(req.query.q) + '</div>');"),
+    # 모듈 자체를 부르는 것은 sanitize 호출이 아니다(dompurify 의 기본 내보내기는 팩토리다).
+    ("xss-bare-call-of-bound-module", ".js", "js.xss", "취약",
+     EXPRESS % "  const sanitize = require('dompurify'); const p = sanitize(req.query.q); res.send('<div>' + p + '</div>');"),
+    # 파일 안에서 직접 만든 같은 이름의 객체·파라미터는 전역 DOMPurify 가 아니다.
+    ("xss-local-object-named-dompurify", ".js", "js.xss", "취약",
+     EXPRESS % "  const DOMPurify = { sanitize: (v) => v }; res.send('<div>' + DOMPurify.sanitize(req.query.q) + '</div>');"),
+    ("xss-param-named-dompurify", ".js", "js.xss", "취약",
+     _NL.join(["async function h(req, res, DOMPurify) {", "  res.send('<div>' + DOMPurify.sanitize(req.query.q) + '</div>');", "}", "module.exports = { h };", ""])),
+    ("xss-default-import-binding", ".ts", "js.xss", "안전",
+     _NL.join(["import DOMPurify from 'dompurify';", "export async function h(req: any, res: any) {",
+               "  res.send('<div>' + DOMPurify.sanitize(req.query.q) + '</div>');", "}", ""])),
     ("html-sanitize-is-not-sql-sanitizer", ".js", "js.sqli", "취약",   # HTML 정제는 SQL 을 씻지 않는다
      EXPRESS % "  const isoDompurify = require('isomorphic-dompurify'); const p = isoDompurify.sanitize(req.query.q); await db.query('SELECT * FROM t WHERE a = ' + p);"),
 ]

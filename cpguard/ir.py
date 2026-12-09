@@ -165,3 +165,6 @@ class Function(Node):
 class Module(Node):
     """파일 하나 = 하나의 Module. body는 최상위 문 리스트."""
     body: list[Node] = field(default_factory=list)
+    # 모듈에 묶인 이름들(JS/TS 의 require · import): 이름 → 모듈. 같은 이름이 파일 안에서 다르게도
+    # 선언·대입되면 값이 None 이다(무엇에 묶였는지 모른다). 선언이 아예 없는 이름은 키가 없다.
+    bindings: dict = field(default_factory=dict)

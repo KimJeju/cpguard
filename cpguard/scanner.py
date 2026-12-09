@@ -384,6 +384,8 @@ def scan_path(root: str | Path, rules: list[Rule] | None = None,
             active = [r for r in rules
                       if set(r.languages) & langs and _rule_sink_literals(r) & present]
 
+            # 요약 계산이 정제기 판정에 바인딩을 쓰므로 먼저 등록한다.
+            engine.register_bindings((m, src) for _, m, src, _ in parsed)
             registry = collect_functions([(m, src, str(p)) for p, m, src, _ in parsed])
             summaries_by_rule = {r.id: engine.compute_summaries(registry, r) for r in active}
 

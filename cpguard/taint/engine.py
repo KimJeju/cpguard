@@ -25,7 +25,6 @@
 """
 from __future__ import annotations
 
-import functools
 import re
 
 from dataclasses import dataclass, field
@@ -178,37 +177,40 @@ def _sink_for(path: str, rule: Rule) -> SinkPattern | None:
     return None
 
 
-_REQUIRE_RE = re.compile(
-    rb"""(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*require\(\s*["']([^"']+)["']\s*\)"""
-    rb"""|import\s+(?:\*\s+as\s+)?([A-Za-z_$][\w$]*)\s+from\s+["']([^"']+)["']"""
-    rb"""|import\s+([A-Za-z_$][\w$]*)\s*=\s*require\(\s*["']([^"']+)["']\s*\)""")
+#: 분석 중인 파일들의 모듈 바인딩(소스 바이트열 → Module.bindings). 요약 계산은 함수가 정의된
+#: 파일의 소스로 돌기 때문에 파일 경계를 넘어도 맞는 바인딩을 본다.
+_BINDINGS: dict[bytes, dict] = {}
 
 
-@functools.lru_cache(maxsize=256)
-def _imports(src: bytes) -> dict[str, str]:
-    """이 파일에서 모듈에 묶인 지역 이름들: `const x = require("m")` · `import x from "m"` ·
-    `import * as x from "m"` → {x: m}. 바이트열의 해시는 객체에 캐시되므로 조회가 싸다."""
-    out: dict[str, str] = {}
-    for m in _REQUIRE_RE.finditer(src):
-        g = m.groups()
-        name, mod = (g[0], g[1]) if g[0] else ((g[2], g[3]) if g[2] else (g[4], g[5]))
-        out[name.decode("utf-8", "ignore")] = mod.decode("utf-8", "ignore")
-    return out
+def register_bindings(modules) -> None:
+    """(module, src) 들의 바인딩을 등록한다. 요약 계산·분석보다 먼저 불러야 한다."""
+    if len(_BINDINGS) > 20000:
+        _BINDINGS.clear()
+    for module, src in modules:
+        _BINDINGS[src] = getattr(module, "bindings", None) or {}
 
 
 def _is_sanitizer(path: str, rule: Rule, call: "ir.Call | None" = None,
                   ctx: "Ctx | None" = None) -> bool:
-    if rule.sanitizer_modules and ctx is not None:
+    by_name = True
+    if rule.sanitizer_modules and ctx is not None and "." in path:
         # 메서드 이름만으로는 정제기인지 모른다(sanitize 는 DOMPurify 에도, mongo-sanitize 에도
-        # 있다). 수신자가 모듈에 묶여 있으면 **그 모듈로만** 판정한다 — 이름이 그럴듯해도
-        # 다른 모듈이면 정제가 아니고, 이름이 낯설어도 허용 모듈이면 정제다. 묶인 것이
-        # 없을 때(브라우저 전역 등)만 아래의 이름 목록으로 내려간다.
+        # 있다). 수신자가 이 파일에서 무엇으로 선언됐는지로 가른다.
+        #   허용 모듈에 깨끗하게 묶임            → 정제
+        #   파일 안에서 다르게 선언됨            → 정제 아님. 이름이 DOMPurify 여도 다른 모듈 ·
+        #     (다른 모듈 · 지역 객체 · 파라미터 ·    직접 만든 객체 · 충돌하는 바인딩이면 믿지 않는다
+        #      재대입 · 충돌)                      (아래 이름 목록으로도 인정하지 않는다)
+        #   파일에 선언이 없음(브라우저 전역 등) → 아래 이름 목록에 맡긴다
+        # 맨 이름 호출(`sanitize(x)`)은 여기 해당하지 않는다 — 묶인 모듈 자체를 부르는 것은
+        # 그 모듈의 sanitize 를 부르는 것이 아니다.
         root, meth = path.partition(".")[0], path.rpartition(".")[2]
         if meth in rule.sanitizer_modules:
-            mod = _imports(ctx.src).get(root)
-            if mod is not None:
-                return mod in rule.sanitizer_modules[meth] and path in (meth, f"{root}.{meth}")
-    if _callee_matches(path, rule.sanitizers):
+            known = _BINDINGS.get(ctx.src, {})
+            if root in known:
+                if known[root] in rule.sanitizer_modules[meth] and path == f"{root}.{meth}":
+                    return True
+                by_name = False
+    if by_name and _callee_matches(path, rule.sanitizers):
         return True
     if call is None or ctx is None or not rule.sanitizer_args:
         return False
@@ -1699,6 +1701,7 @@ def analyze(module: ir.Module, src: bytes, rules: list[Rule],
     registry / summaries_by_rule 를 주면 파일 경계를 넘는 분석이 된다(scanner 가 전달).
     주지 않으면 이 모듈 안에서만 프로시저간 분석을 수행한다.
     """
+    register_bindings([(module, src)])
     if registry is None:
         registry = collect_functions([(module, src, module.loc.file)])
 
