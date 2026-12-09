@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}프로젝트 — CPGuard{% endblock %}
+{% block title %}프로젝트 · CPGuard{% endblock %}
 
 {% block head %}
 <style>
@@ -121,7 +121,7 @@
           <b class="{% if s.sev_low %}sc-low{% else %}z{% endif %}">{{ s.sev_low }}</b>
         </span>
       </td>
-      <td>{% if s.new_count %}<span class="newtag">+{{ s.new_count }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td>{% if s.new_count %}<span class="newtag">+{{ s.new_count }}</span>{% else %}<span class="muted">·</span>{% endif %}</td>
       <td class="rowact">
         <a href="{% url 'detail' s.pk %}">자세히</a>
         <a class="rep" download data-base="{% url 'export_pdf_report' s.pk %}" href="{% url 'export_pdf_report' s.pk %}">보고서</a>

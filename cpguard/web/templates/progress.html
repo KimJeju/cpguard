@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}진단 상태 — {{ name }}{% endblock %}
+{% block title %}진단 상태 · {{ name }}{% endblock %}
 
 {% block head %}
 <style>
@@ -184,7 +184,7 @@
       if (d.status === 'error') {
         clearInterval(timer);
         el('title').textContent = '진단 실패';
-        el('err').hidden = false; el('err').textContent = '스캔 실패 — ' + (d.error || '');
+        el('err').hidden = false; el('err').textContent = '스캔 실패 · ' + (d.error || '');
         return;
       }
       if (d.status === 'done' && d.pk) {

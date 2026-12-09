@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}스냅샷 비교 — CPGuard{% endblock %}
+{% block title %}스냅샷 비교 · CPGuard{% endblock %}
 
 {% block head %}
 <style>
@@ -48,7 +48,7 @@
 </div>
 
 <div class="card">
-  <h2><span style="color:var(--crit)">●</span> 신규 — <span class="muted">{{ a.name }} → {{ b.name }}</span></h2>
+  <h2><span style="color:var(--crit)">●</span> 신규 · <span class="muted">{{ a.name }} → {{ b.name }}</span></h2>
   {% if new %}
   <table>
     <tr><th>위험도</th><th>규칙</th><th>파일</th><th>CWE</th></tr>
@@ -58,7 +58,7 @@
 </div>
 
 <div class="card">
-  <h2><span style="color:var(--low)">●</span> 해결 — <span class="muted">기준에 있었으나 대상에서 사라짐</span></h2>
+  <h2><span style="color:var(--low)">●</span> 해결 · <span class="muted">기준에 있었으나 대상에서 사라짐</span></h2>
   {% if resolved %}
   <table>
     <tr><th>위험도</th><th>규칙</th><th>파일</th><th>CWE</th></tr>

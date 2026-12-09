@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}설정 — CPGuard{% endblock %}
+{% block title %}설정 · CPGuard{% endblock %}
 
 {% block head %}
 <style>
@@ -55,7 +55,7 @@
         <span class="name">{{ r.label }}</span>
         {% if r.set %}<span class="pill on">설정됨</span>{% else %}<span class="pill off">미설정</span>{% endif %}
         <button type="button" class="gbtn" data-guide="{{ r.pname }}">발급 가이드</button>
-        <span class="cur">{% if r.masked %}{{ r.masked }}{% else %}—{% endif %}</span>
+        <span class="cur">{% if r.masked %}{{ r.masked }}{% else %}·{% endif %}</span>
       </div>
       <input type="password" name="{{ r.env }}" autocomplete="off" spellcheck="false"
              placeholder="{% if r.set %}변경하려면 새 키 입력 (비우면 유지){% else %}{{ r.env }} 값 입력{% endif %}">
@@ -83,7 +83,7 @@
       <label class="clr"><input type="checkbox" name="clear_{{ e.env }}"> 삭제</label>
       {% endif %}
       <div class="note" style="margin-top:6px">
-        <b>이름이 아니라 ID</b> 입니다 — <code>wrkspc_01AbCd…</code> 형식.
+        <b>이름이 아니라 ID</b> 입니다 · <code>wrkspc_01AbCd…</code> 형식.
         <code>console.anthropic.com</code> → <b>Settings → Workspaces</b> 의 <b>ID 열</b>에서 복사하세요
         (<code>Default</code> 는 이름이라 안 됩니다).
         <br>더 쉬운 방법: 키를 <b>특정 워크스페이스로 제한</b>해 새로 발급하면 이 값이 아예 필요 없습니다.
@@ -109,13 +109,13 @@
       <button class="btn" type="submit">저장</button>
       <a class="btn ghost" href="/">홈으로</a>
       <span class="note" style="margin:0">
-        사용 가능: {% if providers %}<b>{{ providers|join:", " }}</b>{% else %}없음 — 위에 키를 넣어 활성화하세요{% endif %}
+        사용 가능: {% if providers %}<b>{{ providers|join:", " }}</b>{% else %}없음 · 위에 키를 넣어 활성화하세요{% endif %}
       </span>
     </div>
   </form>
 
   <p class="note" style="margin-top:22px">
-    키 발급 위치 — Claude: <code>console.anthropic.com</code> ·
+    키 발급 위치 · Claude: <code>console.anthropic.com</code> ·
     OpenAI: <code>platform.openai.com/api-keys</code> ·
     Gemini: <code>aistudio.google.com/apikey</code>.
     환경변수(<code>ANTHROPIC_API_KEY</code> 등)가 이미 설정돼 있으면 그쪽이 우선합니다.
@@ -137,14 +137,14 @@
       <br><b>가장 쉬운 해결:</b> 키 생성 시 <b>특정 워크스페이스로 제한(Default 등)</b>해서 발급하면
       워크스페이스 ID 가 필요 없습니다.
       <br><code>anthropic-workspace-id is required</code> 오류(신원 연동 키)면, 아래 칸에
-      <b>워크스페이스 ID</b> 를 넣으세요 — <b>이름(Default)이 아니라</b> <code>wrkspc_…</code> 형식 ID.
+      <b>워크스페이스 ID</b> 를 넣으세요 · <b>이름(Default)이 아니라</b> <code>wrkspc_…</code> 형식 ID.
       Settings → Workspaces 의 <b>ID 열</b>에서 복사합니다.</div>
     <div class="m-actions"><a class="btn" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">콘솔 열기 ↗</a><button class="btn ghost" data-close type="button">닫기</button></div>
   </div>
 
   <div class="modal" id="guide-gemini" hidden>
     <h3>Gemini (Google) API 키 발급</h3>
-    <div class="sub">무료 티어로 바로 사용 가능 — 처음 테스트에 추천</div>
+    <div class="sub">무료 티어로 바로 사용 가능 · 처음 테스트에 추천</div>
     <ol>
       <li><code>aistudio.google.com/apikey</code> 접속 → Google 계정 로그인</li>
       <li>최초 접속 시 <b>약관 동의</b> · 지역 확인</li>
@@ -157,7 +157,7 @@
 
   <div class="modal" id="guide-openai" hidden>
     <h3>ChatGPT (OpenAI) API 키 발급</h3>
-    <div class="sub">선불 결제 필요 — 크레딧 없으면 호출이 실패합니다</div>
+    <div class="sub">선불 결제 필요 · 크레딧 없으면 호출이 실패합니다</div>
     <ol>
       <li><code>platform.openai.com/api-keys</code> 접속 → 로그인</li>
       <li><b>Create new secret key</b> → 이름·권한 선택 → 생성</li>
@@ -196,12 +196,12 @@
     {% for t in templates %}
     <tr>
       <td><b>{{ t.name }}</b>{% if t.references %} <span class="muted">· {{ t.references }}</span>{% endif %}</td>
-      <td>{% if t.include_detail %}✔{% else %}—{% endif %}</td>
-      <td>{% if t.include_source %}✔{% else %}—{% endif %}</td>
-      <td>{% if t.include_comment %}✔{% else %}—{% endif %}</td>
-      <td>{% if t.include_exclusions %}✔{% else %}—{% endif %}</td>
-      <td>{% if t.include_rule_list %}✔{% else %}—{% endif %}</td>
-      <td>{% if t.include_scope %}✔{% else %}—{% endif %}</td>
+      <td>{% if t.include_detail %}✔{% else %}·{% endif %}</td>
+      <td>{% if t.include_source %}✔{% else %}·{% endif %}</td>
+      <td>{% if t.include_comment %}✔{% else %}·{% endif %}</td>
+      <td>{% if t.include_exclusions %}✔{% else %}·{% endif %}</td>
+      <td>{% if t.include_rule_list %}✔{% else %}·{% endif %}</td>
+      <td>{% if t.include_scope %}✔{% else %}·{% endif %}</td>
       <td style="text-align:right"><form method="post" action="{% url 'report_templates' %}" style="display:inline">{% csrf_token %}
         <input type="hidden" name="delete" value="{{ t.pk }}"><button class="btn ghost" type="submit">삭제</button></form></td>
     </tr>
@@ -209,10 +209,10 @@
   </table>
   {% endif %}
   <form method="post" action="{% url 'report_templates' %}" style="display:grid;gap:8px;max-width:760px">{% csrf_token %}
-    <input name="name" placeholder="양식 이름 — 예: 행안부2021(소스 포함)" required>
+    <input name="name" placeholder="양식 이름 · 예: 행안부2021(소스 포함)" required>
     <input name="title_override" placeholder="표지 제목 (비우면 기본)">
     <input name="header_note" placeholder="표지 머리말 (선택)">
-    <input name="references" placeholder="점검 기준 id, 쉼표 — 예: mois,efs (비우면 내보낼 때 고른 기준)">
+    <input name="references" placeholder="점검 기준 id, 쉼표 · 예: mois,efs (비우면 내보낼 때 고른 기준)">
     <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px" class="muted">
       <label><input type="checkbox" name="include_detail" checked> 상세 결과</label>
       <label><input type="checkbox" name="include_source" checked> 소스·흐름 포함</label>

@@ -81,7 +81,7 @@
     <h2>{% if secrets_mode %}시크릿·설정 빠른 점검{% else %}프로젝트 업로드{% endif %}</h2>
     <p class="muted">소스 프로젝트를 zip 으로 올리면 자동으로 해제해 진단합니다.
        지원: <code>.js</code> <code>.ts</code> <code>.py</code> <code>.java</code> <code>.kt</code> <code>.go</code> <code>.rb</code> <code>.cpp</code> <code>.c</code> <code>.swift</code> <code>.cs</code>
-       {% if not secrets_mode %}(데이터 흐름 + 패턴 두 축){% else %}(패턴 축만 — 하드코딩 비밀정보·개인정보·설정 점검){% endif %}</p>
+       {% if not secrets_mode %}(데이터 흐름 + 패턴 두 축){% else %}(패턴 축만 · 하드코딩 비밀정보·개인정보·설정 점검){% endif %}</p>
 
     <form id="scanform" method="post" action="{% url 'upload' %}" enctype="multipart/form-data" class="upform">
       {% csrf_token %}
@@ -105,7 +105,7 @@
     <details class="opts" id="opts"{% if secrets_mode %} open{% endif %}>
       <summary>진단 옵션 <span class="muted" id="optsum"></span></summary>
     <fieldset style="margin-top:10px;border:1px solid var(--line);padding:10px 14px 12px">
-      <legend class="muted" style="font-size:12px;padding:0 6px">점검 기준 — 어떤 레퍼런스로 판정할지 (복수 선택)</legend>
+      <legend class="muted" style="font-size:12px;padding:0 6px">점검 기준 · 어떤 레퍼런스로 판정할지 (복수 선택)</legend>
       <div style="display:flex;gap:16px;flex-wrap:wrap">
         {% for s in standards %}
         <label class="muted" style="display:flex;gap:7px;align-items:center;cursor:pointer;font-size:12.5px" title="{{ s.source }}">
@@ -151,7 +151,7 @@
         <option value="gpt-4o-mini">gpt-4o-mini</option>
       </select>
       <span class="muted" style="font-size:12px">
-        {% if providers %}LLM 사용 가능: {{ providers|join:", " }}{% else %}LLM 키 없음 — <a href="{% url 'settings' %}">설정</a>에서 추가{% endif %}
+        {% if providers %}LLM 사용 가능: {{ providers|join:", " }}{% else %}LLM 키 없음 · <a href="{% url 'settings' %}">설정</a>에서 추가{% endif %}
       </span>
     </div>
     </details>
@@ -213,7 +213,7 @@
         <td>
           {% if s.new_count %}<span class="badge v-true_positive">+{{ s.new_count }}</span>{% endif %}
           {% if s.resolved_count %}<span class="badge v-false_positive">−{{ s.resolved_count }}</span>{% endif %}
-          {% if not s.new_count and not s.resolved_count %}<span class="muted">—</span>{% endif %}
+          {% if not s.new_count and not s.resolved_count %}<span class="muted">·</span>{% endif %}
         </td>
         <td>{% for sev, n in s.open_severity_counts.items %}<span class="badge {{ sev }}">{{ sev|upper }} {{ n }}</span> {% endfor %}</td>
         <td style="text-align:right"><a class="btn ghost" href="{% url 'detail' s.pk %}">자세히</a></td>
@@ -238,7 +238,7 @@
         <td class="muted">{{ s.created_at|date:"Y-m-d H:i" }}</td>
         <td class="muted">{{ s.file_count }}</td>
         <td>{% if s.finding_count %}<b>{{ s.finding_count }}</b>{% else %}<span class="muted">0</span>{% endif %}</td>
-        <td>{% for sev, n in s.open_severity_counts.items %}<span class="badge {{ sev }}">{{ sev|upper }} {{ n }}</span> {% empty %}<span class="muted">—</span>{% endfor %}</td>
+        <td>{% for sev, n in s.open_severity_counts.items %}<span class="badge {{ sev }}">{{ sev|upper }} {{ n }}</span> {% empty %}<span class="muted">·</span>{% endfor %}</td>
         <td style="text-align:right">
           <button class="btn ghost js-del" type="button"
                   data-url="{% url 'delete' s.pk %}" data-name="{{ s.name }}">삭제</button>
@@ -403,7 +403,7 @@
     if (on('secrets_only')) parts.push('시크릿·설정만');
     if (on('triage')) parts.push('LLM 트리아지');
     if (on('sca')) parts.push('SCA');
-    sum.innerHTML = '— ' + parts.map(function (p) { return '<span>' + p + '</span>'; }).join(', ');  // 조각별로 감싸야 영문 사전이 맞는다
+    sum.innerHTML = '· ' + parts.map(function (p) { return '<span>' + p + '</span>'; }).join(', ');  // 조각별로 감싸야 영문 사전이 맞는다
   }
   box.addEventListener('change', draw); draw();
 })();

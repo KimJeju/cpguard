@@ -220,8 +220,8 @@ def _run_scan_job(job_id: str, workdir: Path, zip_name: str,
         try:
             n = safe_extract_zip(workdir / "upload.zip", src_dir)
         except UnsafeArchive as e:
-            _job_log(job_id, f"거부: 안전하지 않은 아카이브 — {e}")
-            _job_set(job_id, status="error", error=f"안전하지 않은 아카이브라 거부했습니다 — {e}", ended=time.time())
+            _job_log(job_id, f"거부: 안전하지 않은 아카이브 · {e}")
+            _job_set(job_id, status="error", error=f"안전하지 않은 아카이브라 거부했습니다 · {e}", ended=time.time())
             return
         _job_log(job_id, f"압축 해제 완료 · {n}개 파일")
         base = src_dir.resolve()
@@ -291,8 +291,8 @@ def _run_scan_job(job_id: str, workdir: Path, zip_name: str,
                                 model=(model.strip() or appcfg.model_for(eff)))
                 _job_log(job_id, "트리아지 완료")
             except TriageUnavailable as e:
-                triage_note = f"LLM 트리아지를 건너뛰었습니다 — {e}"
-                _job_log(job_id, f"트리아지 건너뜀 — {e}")
+                triage_note = f"LLM 트리아지를 건너뛰었습니다 · {e}"
+                _job_log(job_id, f"트리아지 건너뜀 · {e}")
 
         order = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
         findings.sort(key=lambda f: (order.get(f.severity, 9), f.rule_id))
@@ -365,6 +365,12 @@ def _run_scan_job(job_id: str, workdir: Path, zip_name: str,
         # 백그라운드 스레드일 때만 커넥션 정리 — 동기(테스트) 실행에선 요청 커넥션을 닫으면 안 된다
         if threading.current_thread() is not threading.main_thread():
             connection.close()
+
+
+def _shown(text: str) -> str:
+    """화면에 내보내는 규칙 메시지. 저장된 문장은 산출물과 영문 사전의 키라 그대로 두고,
+    화면 표기만 다른 UI 문구처럼 가운뎃점으로 맞춘다."""
+    return text.replace("—", "·")
 
 
 def _std_names(std, lang: str = "ko") -> dict[str, str]:
@@ -962,7 +968,7 @@ def scan_finding_api(request, pk: int, idx: int):
     f = findings[idx]
     f["audit"] = scan.audit.get(str(idx), "")
     f["audit_note"] = scan.audit_notes.get(str(idx), "")
-    f["message"] = tr(f.get("message", ""), _lang(request))
+    f["message"] = _shown(tr(f.get("message", ""), _lang(request)))
     prev = scan.previous()
     new_fps = scan.compare_with(prev)["new_fps"] if prev else set()
     f["is_new"] = bool(prev) and f.get("fp") in new_fps
@@ -1376,7 +1382,7 @@ def cancel_scan(request, job_id: str):
     if not _job_get(job_id):
         return JsonResponse({"ok": False, "error": "없는 작업"}, status=404)
     _job_set(job_id, cancel=True)
-    _job_log(job_id, "중단 요청 접수 — 진행 중인 단계가 끝나는 대로 멈춥니다")
+    _job_log(job_id, "중단 요청 접수 · 진행 중인 단계가 끝나는 대로 멈춥니다")
     return JsonResponse({"ok": True})
 
 
@@ -1433,7 +1439,7 @@ def detail(request, pk: int):
         f.setdefault("id", i)   # 구버전/외부 생성 스캔은 id 가 없을 수 있다
         f["audit"] = audit.get(str(f["id"]), "")
         f["audit_note"] = notes.get(str(f["id"]), "")
-        f["message"] = tr(f.get("message", ""), lang)
+        f["message"] = _shown(tr(f.get("message", ""), lang))
 
     # 이전 스캔 대비 신규 여부를 각 이슈에 표시 (조사 우선순위의 첫 번째 신호)
     prev = scan.previous()

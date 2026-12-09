@@ -406,13 +406,13 @@ STANDARDS: dict[str, Standard] = {
     "mois": Standard("mois", "행정안전부 소프트웨어 개발보안 가이드",
                      "MOIS Secure Coding Guide (Korea)",
                      "「행정기관 및 공공기관 정보시스템 구축·운영 지침」 [별표 3] "
-                     "소프트웨어 보안약점 기준 — 구현단계 보안약점 제거 기준", _mois(),
+                     "소프트웨어 보안약점 기준 · 구현단계 보안약점 제거 기준", _mois(),
                      source_en="MOIS Software Development Security Guide (Korea)",
                      show_code=False),
     "mois-design": Standard("mois-design", "행정안전부 보안설계 기준(설계단계)",
                             "MOIS Secure Design Criteria (Korea, design phase)",
                             "「행정기관 및 공공기관 정보시스템 구축·운영 지침」 [별표 3] "
-                            "소프트웨어 보안약점 기준 — 설계단계 보안설계 기준",
+                            "소프트웨어 보안약점 기준 · 설계단계 보안설계 기준",
                             _mois_design(),
                             source_en=("Information System Development and Operation Guideline "
                                        "[Annex 3], design-phase secure design criteria (Korea)"),

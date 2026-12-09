@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ project }} — CPGuard{% endblock %}
+{% block title %}{{ project }} · CPGuard{% endblock %}
 
 {% block head %}
 <style>
@@ -88,10 +88,10 @@
 </div>
 
 <div class="card">
-  <h2>보안 상태 <span class="muted" style="font-weight:400;font-size:12px">— 배지를 누르면 아래 탐색기에서 해당 위험도만 봅니다</span></h2>
+  <h2>보안 상태 <span class="muted" style="font-weight:400;font-size:12px">· 배지를 누르면 아래 탐색기에서 해당 위험도만 봅니다</span></h2>
   <div class="status">
     <span class="big">{{ latest.open_count }} <span class="muted" style="font-size:13px;font-weight:400">건 조치대상</span></span>
-    <span class="muted" title="스캔이 찾은 총 건수 — 감사로 바뀌지 않습니다">/ 탐지 {{ latest.finding_count }}</span>
+    <span class="muted" title="스캔이 찾은 총 건수 · 감사로 바뀌지 않습니다">/ 탐지 {{ latest.finding_count }}</span>
     {% for sev, n in counts.items %}<span class="badge {{ sev }} sevbtn" data-sev="{{ sev }}" style="font-size:13px;padding:4px 10px">{{ sev|upper }} {{ n }}</span>{% endfor %}
     {% if prev %}
       <span class="sep muted">|</span>
@@ -99,10 +99,10 @@
       <span class="badge v-true_positive">신규 +{{ new_count }}</span>
       <span class="badge v-false_positive">해결 −{{ resolved_count }}</span>
       <span class="{% if risk_delta > 0 %}delta-up{% elif risk_delta < 0 %}delta-down{% else %}delta-flat{% endif %}">
-        {% if risk_delta > 0 %}▲ 위험 증가 (+{{ risk_delta }}){% elif risk_delta < 0 %}▼ 위험 감소 ({{ risk_delta }}){% else %}— 변화 없음{% endif %}
+        {% if risk_delta > 0 %}▲ 위험 증가 (+{{ risk_delta }}){% elif risk_delta < 0 %}▼ 위험 감소 ({{ risk_delta }}){% else %}· 변화 없음{% endif %}
       </span>
     {% else %}
-      <span class="muted">첫 스캔 — 다음 스캔부터 신규/해결을 비교합니다</span>
+      <span class="muted">첫 스캔 · 다음 스캔부터 신규/해결을 비교합니다</span>
     {% endif %}
     <span class="muted" style="margin-left:auto">감사 완료 {{ audited }}/{{ latest.finding_count }}</span>
   </div>
@@ -133,9 +133,9 @@
   <details style="margin-top:12px">
     <summary class="muted" style="cursor:pointer;font-size:12.5px">진단 제외 설정{% if setting %} · 경로 {{ setting.glob_list|length }} · 규칙 {{ setting.rule_list|length }}{% endif %}</summary>
     <form method="post" action="{% url 'project_settings' project %}" style="margin-top:10px;display:grid;gap:8px;max-width:720px">{% csrf_token %}
-      <label class="muted" style="font-size:12px">제외 경로 (한 줄에 하나, glob) — 예: <code>tests/*</code>, <code>**/vendor/**</code>, <code>*.min.js</code>
+      <label class="muted" style="font-size:12px">제외 경로 (한 줄에 하나, glob) · 예: <code>tests/*</code>, <code>**/vendor/**</code>, <code>*.min.js</code>
         <textarea name="exclude_globs" rows="3" style="width:100%">{{ setting.exclude_globs }}</textarea></label>
-      <label class="muted" style="font-size:12px">제외 규칙 (한 줄에 하나, 규칙 id) — 예: <code>hygiene.debug-enabled</code>
+      <label class="muted" style="font-size:12px">제외 규칙 (한 줄에 하나, 규칙 id) · 예: <code>hygiene.debug-enabled</code>
         <textarea name="exclude_rules" rows="2" style="width:100%">{{ setting.exclude_rules }}</textarea></label>
       <label class="muted" style="font-size:12px">제외 사유 (보고서 '제외 정보' 절에 실립니다)
         <textarea name="note" rows="2" style="width:100%">{{ setting.note }}</textarea></label>
@@ -148,19 +148,19 @@
     <summary class="muted" style="cursor:pointer;font-size:12.5px">최근 진단 수행 조건 · 규칙 조정 {{ tuned_specs|length }}건 · SCA {% if sca_done %}수행{% else %}미수행{% endif %}</summary>
     <div class="muted" style="font-size:12px;margin-top:8px;display:grid;gap:6px;max-width:720px">
       <div>
-        <b>사용자 규칙 조정</b> —
+        <b>사용자 규칙 조정</b> ·
         {% if tuned_specs %}동봉 규칙 위에 겹쳐 적용됨: {% for s in tuned_specs %}<code>{{ s }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}
         {% else %}없음. 오탐이 나는 규칙은 <code>~/.cpguard/specs/</code> 에 같은 <code>id</code> 의 yml 을 두면
         sink·sanitizer 를 더하거나 위험도를 낮출 수 있습니다 (제외보다 정밀합니다).{% endif %}
       </div>
       <div>
-        <b>오픈소스 컴포넌트(SCA)</b> —
+        <b>오픈소스 컴포넌트(SCA)</b> ·
         {% if sca_note %}{{ sca_note }}
         {% else %}이번 진단에서는 수행하지 않았습니다. 업로드 화면에서 켤 수 있습니다
         (패키지명·버전이 OSV.dev 로 전송됩니다).{% endif %}
       </div>
       {% if sca_done %}
-      <div style="font-size:11px">직전 진단과 SCA 수행 여부가 다르면 오픈소스 항목은 신규/해결 비교에서 제외됩니다 —
+      <div style="font-size:11px">직전 진단과 SCA 수행 여부가 다르면 오픈소스 항목은 신규/해결 비교에서 제외됩니다 ·
         점검하지 않은 것을 조치했다고 셀 수 없기 때문입니다.</div>
       {% endif %}
     </div>
@@ -169,7 +169,7 @@
 
 <div class="grid2">
   <div class="card" style="margin-bottom:0">
-    <h2>우선 조사 대상 <span class="muted" style="font-weight:400;font-size:12px">— 신규 → 위험도 순, 감사 안 된 것만</span></h2>
+    <h2>우선 조사 대상 <span class="muted" style="font-weight:400;font-size:12px">· 신규 → 위험도 순, 감사 안 된 것만</span></h2>
     {% for f in priority %}
       <div class="prio">
         <span class="sev-ico"><i class="sd sd-{{ f.severity }}"></i></span>
@@ -205,7 +205,7 @@
     </div>
 
     <div class="card" style="margin-bottom:0">
-      <h2>위험도 추세 <span class="muted" style="font-weight:400;font-size:12px">— 스캔별 누적</span></h2>
+      <h2>위험도 추세 <span class="muted" style="font-weight:400;font-size:12px">· 스캔별 누적</span></h2>
       <div class="trend">
         {% for t in trend %}
           <div class="bar {% if t.pk == latest.pk %}cur{% endif %}" title="{{ t.when|date:'m-d H:i' }} · {{ t.total }}건">
@@ -225,7 +225,7 @@
 
 <!-- ── 취약점 탐색 ── -->
 <div class="card" id="explorer" style="margin-top:16px">
-  <h2>취약점 탐색 <span class="muted" style="font-weight:400;font-size:12px">— 위험도·규칙·CWE 분포와 전체 목록(필터·페이지네이션)</span></h2>
+  <h2>취약점 탐색 <span class="muted" style="font-weight:400;font-size:12px">· 위험도·규칙·CWE 분포와 전체 목록(필터·페이지네이션)</span></h2>
 
   <div class="charts">
     <div class="chart">
@@ -285,8 +285,8 @@
       <td><a href="{% url 'detail' s.pk %}">{{ s.name }}</a></td>
       <td class="muted">{{ s.file_count }}</td>
       <td><b>{{ s.finding_count }}</b></td>
-      <td>{% if s.new_count %}<span class="badge v-true_positive">+{{ s.new_count }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
-      <td>{% if s.resolved_count %}<span class="badge v-false_positive">−{{ s.resolved_count }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td>{% if s.new_count %}<span class="badge v-true_positive">+{{ s.new_count }}</span>{% else %}<span class="muted">·</span>{% endif %}</td>
+      <td>{% if s.resolved_count %}<span class="badge v-false_positive">−{{ s.resolved_count }}</span>{% else %}<span class="muted">·</span>{% endif %}</td>
       <td>{% for sev, n in s.open_severity_counts.items %}<span class="badge {{ sev }}">{{ sev|upper }} {{ n }}</span> {% endfor %}</td>
       <td style="text-align:right">
         <form method="post" action="{% url 'delete' s.pk %}" style="display:inline">{% csrf_token %}<button class="btn ghost" type="submit">삭제</button></form>
@@ -409,7 +409,7 @@
       else {
         tb.innerHTML = rows.map(function(r){
           var owasp = r.owasp? ' <span class="muted-c">· '+r.owasp+'</span>':'';
-          var vd = r.verdict? '<span class="badge v-'+r.verdict+'">'+r.verdict+'</span>':'<span class="muted-c">—</span>';
+          var vd = r.verdict? '<span class="badge v-'+r.verdict+'">'+r.verdict+'</span>':'<span class="muted-c">·</span>';
           return '<tr class="frow" data-idx="'+r.idx+'">'+
             '<td>'+badge(r.severity)+'</td>'+
             '<td class="rid" title="'+r.rule_id+'">'+nameOf(r.rule_id, r.cwe)+'</td>'+
