@@ -29,6 +29,16 @@ CASES = [
      ' cmd.Parameters.AddWithValue("@n", t); cmd.ExecuteReader();'),
 ]
 
+# System.Data.SQLite 는 `SQLiteCommand`(대문자 L), Microsoft.Data.Sqlite 는 `SqliteCommand` 다.
+# 규칙에 뒤쪽 표기만 있어 SARD C# 의 sqlite 케이스(CWE-89 bad 의 1/5)가 통째로 미탐이었다.
+CASES += [
+    ("system-data-sqlite-ctor", "취약",
+     'string t=Console.ReadLine(); var cmd=new SQLiteCommand("SELECT * FROM u WHERE n=" + t, null); cmd.ExecuteReader();'),
+    ("system-data-sqlite-parameterized", "안전",
+     'string t=Console.ReadLine(); var cmd=new SQLiteCommand("SELECT * FROM u WHERE n=@n", null);'
+     ' cmd.Parameters.AddWithValue("@n", t); cmd.ExecuteReader();'),
+]
+
 # 진입점 명령행 인자(Main(string[] args)) — args[i] 가 오염 소스인지. 코퍼스 CWE-89 의
 # 1/4 이 이 소스다.
 ARGS_CASES = [

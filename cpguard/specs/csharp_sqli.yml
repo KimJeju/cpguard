@@ -234,6 +234,8 @@ sinks:
   - MySqlCommand
   - NpgsqlCommand
   - SqliteCommand
+  - SQLiteCommand
+  - SQLiteDataAdapter
   - OdbcCommand
   - SqlDataAdapter
   - CommandText
