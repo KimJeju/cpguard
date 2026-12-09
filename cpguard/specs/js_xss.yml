@@ -130,18 +130,19 @@ sinks:
   - Head
   - Options
 sanitizers:
+# HTML 정제기의 sanitize 메서드 — 수신자가 이 모듈에 묶였을 때만(require / import). 지역 이름은
+# 제각각이고(isoDompurify · purify · clean …) 같은 이름의 메서드가 express-mongo-sanitize ·
+# sanitize-filename 에도 있어, 이름만으로는 인정하지 않는다. 묶인 것이 없는 전역
+# `DOMPurify.sanitize`(브라우저)는 아래 이름 목록이 맡는다.
+- callee:
+  - sanitize
+  module:
+  - dompurify
+  - isomorphic-dompurify
 - callee:
   - escapeHtml
   - sanitizeHtml
   - DOMPurify.sanitize
-  # DOMPurify 를 받는 흔한 지역 이름들. 맨 `sanitize` 는 넣지 않는다 — express-mongo-sanitize 는
-  # `$` 키만 지우고 sanitize-filename 은 파일명용이라, 이름만 보고 인정하면 그 값이 응답에
-  # 나가는 XSS 를 놓친다(보안 리뷰가 잡았다).
-  - isoDompurify.sanitize
-  - dompurify.sanitize
-  - domPurify.sanitize
-  - purify.sanitize
-  - createDOMPurify.sanitize
   - encodeURIComponent
   - encodeURI
   - he.encode

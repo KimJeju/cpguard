@@ -25,6 +25,7 @@
 """
 from __future__ import annotations
 
+import functools
 import re
 
 from dataclasses import dataclass, field
@@ -177,8 +178,36 @@ def _sink_for(path: str, rule: Rule) -> SinkPattern | None:
     return None
 
 
+_REQUIRE_RE = re.compile(
+    rb"""(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*require\(\s*["']([^"']+)["']\s*\)"""
+    rb"""|import\s+(?:\*\s+as\s+)?([A-Za-z_$][\w$]*)\s+from\s+["']([^"']+)["']"""
+    rb"""|import\s+([A-Za-z_$][\w$]*)\s*=\s*require\(\s*["']([^"']+)["']\s*\)""")
+
+
+@functools.lru_cache(maxsize=256)
+def _imports(src: bytes) -> dict[str, str]:
+    """이 파일에서 모듈에 묶인 지역 이름들: `const x = require("m")` · `import x from "m"` ·
+    `import * as x from "m"` → {x: m}. 바이트열의 해시는 객체에 캐시되므로 조회가 싸다."""
+    out: dict[str, str] = {}
+    for m in _REQUIRE_RE.finditer(src):
+        g = m.groups()
+        name, mod = (g[0], g[1]) if g[0] else ((g[2], g[3]) if g[2] else (g[4], g[5]))
+        out[name.decode("utf-8", "ignore")] = mod.decode("utf-8", "ignore")
+    return out
+
+
 def _is_sanitizer(path: str, rule: Rule, call: "ir.Call | None" = None,
                   ctx: "Ctx | None" = None) -> bool:
+    if rule.sanitizer_modules and ctx is not None:
+        # 메서드 이름만으로는 정제기인지 모른다(sanitize 는 DOMPurify 에도, mongo-sanitize 에도
+        # 있다). 수신자가 모듈에 묶여 있으면 **그 모듈로만** 판정한다 — 이름이 그럴듯해도
+        # 다른 모듈이면 정제가 아니고, 이름이 낯설어도 허용 모듈이면 정제다. 묶인 것이
+        # 없을 때(브라우저 전역 등)만 아래의 이름 목록으로 내려간다.
+        root, meth = path.partition(".")[0], path.rpartition(".")[2]
+        if meth in rule.sanitizer_modules:
+            mod = _imports(ctx.src).get(root)
+            if mod is not None:
+                return mod in rule.sanitizer_modules[meth] and path in (meth, f"{root}.{meth}")
     if _callee_matches(path, rule.sanitizers):
         return True
     if call is None or ctx is None or not rule.sanitizer_args:

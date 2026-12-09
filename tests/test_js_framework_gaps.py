@@ -54,6 +54,21 @@ CASES = [
      EXPRESS % "  const sanitize = require('sanitize-filename'); const p = sanitize(req.query.q); res.send('<div>' + p + '</div>');"),
     ("xss-unsanitized-control", ".js", "js.xss", "취약",
      EXPRESS % "  const p = String(req.query.q); res.send('<div>' + p + '</div>');"),
+    # 수신자의 이름이 아니라 **무엇에 묶였는지**로 판정한다(require / import 의 모듈).
+    ("xss-binding-any-local-name", ".js", "js.xss", "안전",      # 이름이 뭐든 dompurify 에 묶였으면 정제기
+     EXPRESS % "  const clean = require('isomorphic-dompurify'); const p = clean.sanitize(req.query.q); res.send('<div>' + p + '</div>');"),
+    ("xss-binding-import-star", ".ts", "js.xss", "안전",
+     "import * as tidy from 'dompurify';\nexport async function h(req: any, res: any) {\n  const p = tidy.sanitize(req.query.q);\n  res.send('<div>' + p + '</div>');\n}\n"),
+    ("xss-binding-factory-call", ".js", "js.xss", "안전",        # createDOMPurify(window).sanitize(…)
+     EXPRESS % "  const createDOMPurify = require('dompurify'); const p = createDOMPurify(globalThis).sanitize(req.query.q); res.send('<div>' + p + '</div>');"),
+    ("xss-lookalike-name-other-module", ".js", "js.xss", "취약",  # 이름은 purify 인데 다른 모듈이다
+     EXPRESS % "  const purify = require('express-mongo-sanitize'); const p = purify.sanitize(req.query.q); res.send('<div>' + p + '</div>');"),
+    ("xss-dompurify-name-local-module", ".js", "js.xss", "취약",  # DOMPurify 라는 이름을 쓴 자체 모듈
+     EXPRESS % "  const DOMPurify = require('./my-utils'); const p = DOMPurify.sanitize(req.query.q); res.send('<div>' + p + '</div>');"),
+    ("xss-global-dompurify-unbound", ".js", "js.xss", "안전",     # 바인딩이 없으면(브라우저 전역) 관례 이름을 믿는다
+     EXPRESS % "  const p = DOMPurify.sanitize(req.query.q); res.send('<div>' + p + '</div>');"),
+    ("xss-suffix-is-not-a-match", ".js", "js.xss", "취약",        # 다른 객체에 매달린 같은 이름
+     EXPRESS % "  const tools = require('./tools'); const p = tools.DOMPurify.sanitize(req.query.q); res.send('<div>' + p + '</div>');"),
     ("html-sanitize-is-not-sql-sanitizer", ".js", "js.sqli", "취약",   # HTML 정제는 SQL 을 씻지 않는다
      EXPRESS % "  const isoDompurify = require('isomorphic-dompurify'); const p = isoDompurify.sanitize(req.query.q); await db.query('SELECT * FROM t WHERE a = ' + p);"),
 ]

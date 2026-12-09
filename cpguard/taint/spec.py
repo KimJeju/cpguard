@@ -87,6 +87,10 @@ class Rule:
     # 문자들. switch 의 case 라벨이 이 집합을 덮어야 한다. 무엇이 위험 문자인지는 싱크마다
     # 다르므로(LDAP: 역슬래시 * ( ) NUL) 규칙이 선언한다. 비어 있으면 이 인식은 꺼져 있다.
     charwise_escapes: list[str] = field(default_factory=list)
+    # 메서드 이름 → 그 메서드가 정제기인 모듈들. `x.sanitize(v)` 의 x 가 require/import 로
+    # 이 모듈에 묶였을 때만 정제로 본다. 수신자의 **이름**은 증명이 아니다 — purify 라는
+    # 변수가 express-mongo-sanitize 에 묶여 있을 수 있다.
+    sanitizer_modules: dict[str, list[str]] = field(default_factory=dict)
 
 
 def _as_list(v) -> list[str]:
@@ -117,7 +121,12 @@ def rule_from_dict(d: dict) -> Rule:
              for s in d.get("sinks", [])]
     sanitizers: list[str] = []
     sanitizer_args: dict[str, list[str]] = {}
+    sanitizer_modules: dict[str, list[str]] = {}
     for s in d.get("sanitizers", []):
+        if mods := _as_list(s.get("module")):
+            for c in _as_list(s.get("callee")):
+                sanitizer_modules.setdefault(c, []).extend(mods)
+            continue
         if req := _as_list(s.get("requires")):
             for c in _as_list(s.get("callee")):
                 sanitizer_args.setdefault(c, []).extend(req)
@@ -136,6 +145,7 @@ def rule_from_dict(d: dict) -> Rule:
         sources=sources, sinks=sinks, sanitizers=sanitizers, validators=validators,
         sanitizer_args=sanitizer_args,
         charwise_escapes=_as_list(d.get("charwise_escapes")),
+        sanitizer_modules=sanitizer_modules,
     )
 
 
