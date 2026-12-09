@@ -17,8 +17,8 @@
   <img src="https://img.shields.io/badge/Platform-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-0078D6" alt="Windows / macOS / Linux">
   <img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache-2.0">
   <img src="https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white" alt="Django 5.2">
-  <img src="https://img.shields.io/badge/languages-11-4da3ff" alt="11개 언어">
-  <img src="https://img.shields.io/badge/taint%20rules-79-4da3ff" alt="taint 규칙 79개">
+  <img src="https://img.shields.io/badge/languages-10-4da3ff" alt="10개 언어">
+  <img src="https://img.shields.io/badge/taint%20rules-72-4da3ff" alt="taint 규칙 72개">
   <img src="https://img.shields.io/badge/tests-519%20passing-2e7d32" alt="tests passing">
   <img src="https://img.shields.io/badge/OWASP%20Benchmark-Java%200.826%20·%20Python%200.717-2e7d32" alt="OWASP Benchmark">
   <img src="https://img.shields.io/badge/LLM-Claude%20%C2%B7%20GPT%20%C2%B7%20Gemini-8b5cf6" alt="LLM">
@@ -45,7 +45,7 @@
 ## ✨ 주요 기능
 
 **탐지 두 축**
-- **데이터 흐름(taint)** — **11개 언어**: JavaScript · TypeScript · PHP · Python · Java · Kotlin · Go · Ruby · C/C++ · Swift · C# (확장자 27종, **규칙 79개**).
+- **데이터 흐름(taint)** — **10개 언어**: JavaScript · TypeScript · Python · Java · Kotlin · Go · Ruby · C/C++ · Swift · C# (확장자 24종, **규칙 72개**).
   SQL 주입(CWE-89) · 명령 주입(78) · 코드 주입(94) · XSS(79) · 경로 조작(22) · 파일 포함(98) · SSRF(918) · 오픈 리다이렉트(601) · 안전하지 않은 역직렬화(502) · 버퍼 오버플로(120) · 포맷 스트링(134) · LDAP(90)/XPath(643) 주입 · WebView XSS · Intent 리다이렉션(926) · 라이브러리 주입(114).
 - **패턴(단일 지점)** — 전 언어. 하드코딩 비밀정보·벤더키(798) · 개인정보(PII) · TLS 검증 비활성(295) · 취약 해시/암호(327) · 예측 가능 난수(338) · 쿠키 플래그(1004) · 디버그 코드.
 
@@ -252,12 +252,12 @@ tree-sitter → 언어중립 IR → CPG(AST·CFG·def-use·call) → 프로시�
 - **읽기 전용·근거 수집** 기조: 도구가 조용히 취약점을 숨기지 않고, 최종 판정은 사람이.
 - 언어 추가는 포크가 아니라 표 하나 — 정규화기가 각 문법의 노드를 공통 IR 로 옮기므로 CPG·taint 엔진은 그대로다.
 
-스택: Python 3.11+ · tree-sitter(11개 언어) · Django(SSR) · reportlab(PDF) ·
+스택: Python 3.11+ · tree-sitter(10개 언어) · Django(SSR) · reportlab(PDF) ·
 openpyxl(xlsx) · SARIF 2.1.0 · LLM SDK(anthropic/openai/google-genai) · pytest.
 
 ## 📊 정확도
 
-**라벨링된 정답지 8개 언어, 5개 코퍼스 138,785건** 기준 측정 결과입니다(그중 채점 대상 **76,866건**, 나머지는 아래 제외 기준에 해당).
+**라벨링된 정답지 7개 언어, 4개 코퍼스 96,573건** 기준 측정 결과입니다(그중 채점 대상 **45,042건**, 나머지는 아래 제외 기준에 해당).
 점수 = 재현율 − 오탐률 (OWASP Benchmark 공식 지표, 무작위 추측 = 0.000).
 
 | 코퍼스 | 언어 | 지표 대상 | 재현율 | 정밀도 | 점수 |
@@ -271,10 +271,9 @@ openpyxl(xlsx) · SARIF 2.1.0 · LLM SDK(anthropic/openai/google-genai) · pytes
 | OWASP Benchmark for Python | Python | 346 | 82.1% | 83.3% | **0.717** |
 | BenchProctor (gin / net_http) | Go | 2,000 | ~80% | ~85% | **0.66** |
 | BenchProctor (standalone) | C | 500 | 52.0% | 100% | **0.520** |
-| PHP Vulnerability test suite | PHP | 31,824 | 47.0% | 66.4% | **0.369** |
 
 그대로 읽으면 이렇습니다. **C#·Ruby·Java·JS/TS·C++·Python·Go 는 실무에 쓸 수준, C 는
-쓸 만한 수준, PHP 는 아직 부족합니다.** C#·Ruby 수치는 형태 하나를 알아보면 수십~수천 건이
+쓸 만한 수준입니다.** C#·Ruby 수치는 형태 하나를 알아보면 수십~수천 건이
 한꺼번에 움직이는 생성 코퍼스에서 나온 것이라, 실제 코드의 측정치가 아니라 그 생성기의 형태를
 얼마나 읽는지로 봐야 합니다.
 
@@ -290,14 +289,14 @@ openpyxl(xlsx) · SARIF 2.1.0 · LLM SDK(anthropic/openai/google-genai) · pytes
 가깝습니다. 재현율 52~80% 쪽이 더 정직한 신호입니다. Kotlin·Swift 는 공개된 라벨 코퍼스가 아예 없어
 관용구 테스트로 대신합니다(아래).
 
-점수가 낮은 쪽은 대개 **오탐이 많아서가 아니라 재현율이 낮아서**입니다(PHP 재현율 47.0%).
+점수가 낮은 쪽은 대개 **오탐이 많아서가 아니라 재현율이 낮아서**입니다(C 재현율 52.0%).
 
 설정 점검 성격의 유형(`weakrand`·`crypto`·`hash`·`securecookie`·`trustbound`)은 데이터
 흐름 문제가 아니므로 공짜 점수로 넣지 않고 제외합니다. 반대로 **흐름 분석 대상이지만
 우리에게 규칙이 없는 유형**(NoSQL 주입·SSTI·프로토타입 오염·XXE 등)은 앞엣것과 **따로**
 보고합니다 — 같이 묶어 빼면 커버리지를 부풀리게 됩니다.
 
-**벤치마크가 실제 엔진 개선을 이끌었습니다.** Java 는 0.137, PHP 는 0.001 에서 시작했고
+**벤치마크가 실제 엔진 개선을 이끌었습니다.** Java 는 0.137 에서 시작했고
 이후의 모든 상승은 수치가 드러낸 결함을 고친 결과입니다 — `try` 블록 안에서 오염이 끊기던
 문제, for-each 반복 변수가 컬렉션의 오염을 잃던 문제, 경로 민감도 부재, 컨테이너 변경
 미전파, 비교 연산 결과가 오염을 옮기던 문제, 생성자→필드→메서드 흐름이 **네 언어 전부에서**
@@ -314,7 +313,7 @@ openpyxl(xlsx) · SARIF 2.1.0 · LLM SDK(anthropic/openai/google-genai) · pytes
 표기를 이름에 달고 들어와 **타입을 쓴 모든 함수가 프로시저간 분석에서 빠져 있던** 결함이
 그렇게 드러났고, 고쳤을 때 벤치마크 점수는 하나도 움직이지 않았습니다.
 
-실제 앱(DVWA, PHP) 기준 보조 측정도 함께 공개합니다. 전체 방법론·유형별 표·한계는
+여기 있는 코퍼스는 전부 합성이고, 실제 앱 기준 측정은 아직 없습니다. 전체 방법론·유형별 표·한계는
 [`bench/README.md`](bench/README.md) 참조.
 
 ## 📈 대규모 코드베이스
@@ -330,8 +329,9 @@ openpyxl(xlsx) · SARIF 2.1.0 · LLM SDK(anthropic/openai/google-genai) · pytes
 - [x] Finding DB 테이블화 + 서버측 페이지네이션 · 가상 스크롤(대량 탐지)
 - [x] 싱크 사전 필터링 · 멀티프로세스 · 파싱/요약 캐시 · 트리아지 클러스터링
 - [x] CI/CD 통합 — GitHub Action · SARIF → Code Scanning · 등급 게이트
-- [x] 정확도 측정 8개 언어 — 라벨링 코퍼스 5종, 채점 76,866건 ([상세](bench/README.md))
-- [x] 11개 언어 — Java · Kotlin · Go · Ruby · C/C++ · Swift · C# 추가
+- [x] 정확도 측정 7개 언어 — 라벨링 코퍼스 4종, 채점 45,042건 ([상세](bench/README.md))
+- [x] 10개 언어 — Java · Kotlin · Go · Ruby · C/C++ · Swift · C# 추가
+- [x] PHP 지원 중단 — 정답지 점수 0.369 로 실무 수준에 못 미쳐 내렸습니다(v0.2.0 까지 포함)
 - [x] 다건 배치 진단 · 프로젝트 포트폴리오 · 대량 산출물 배부
 - [x] 상수 전파 · 컨테이너 오염 전파 · 리터럴 키 단위 맵 추적
 - [x] 재진단 판정 승계 · 벌크 판정 · 흐름 내용 필터 · 판정 이력

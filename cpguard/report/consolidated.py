@@ -77,7 +77,7 @@ GROUP_DESC = {
 }
 
 LANG_LABEL = {
-    "javascript": "JavaScript", "typescript": "TypeScript", "php": "PHP", "python": "Python",
+    "javascript": "JavaScript", "typescript": "TypeScript", "python": "Python",
     "java": "Java", "kotlin": "Kotlin", "go": "Go", "ruby": "Ruby", "cpp": "C++", "c": "C",
     "swift": "Swift", "csharp": "C#",
 }

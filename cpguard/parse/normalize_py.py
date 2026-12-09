@@ -1,6 +1,6 @@
 """Python CST -> IR 정규화.
 
-JS/PHP 와 같은 IR 을 만든다. 세 번째 언어를 붙이면서도 CPG·taint 엔진은 손대지 않는다.
+JS 와 같은 IR 을 만든다. 세 번째 언어를 붙이면서도 CPG·taint 엔진은 손대지 않는다.
 
 Python 특유 처리
   - 할당은 expression_statement 안의 `assignment` 노드다(문이 아니라 식).

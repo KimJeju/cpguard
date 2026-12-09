@@ -17,8 +17,8 @@
   <img src="https://img.shields.io/badge/Platform-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-0078D6" alt="Windows / macOS / Linux">
   <img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache-2.0">
   <img src="https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white" alt="Django 5.2">
-  <img src="https://img.shields.io/badge/languages-11-4da3ff" alt="11 languages">
-  <img src="https://img.shields.io/badge/taint%20rules-79-4da3ff" alt="79 taint rules">
+  <img src="https://img.shields.io/badge/languages-10-4da3ff" alt="10 languages">
+  <img src="https://img.shields.io/badge/taint%20rules-72-4da3ff" alt="72 taint rules">
   <img src="https://img.shields.io/badge/tests-519%20passing-2e7d32" alt="tests passing">
   <img src="https://img.shields.io/badge/OWASP%20Benchmark-Java%200.826%20·%20Python%200.717-2e7d32" alt="OWASP Benchmark">
   <img src="https://img.shields.io/badge/LLM-Claude%20%C2%B7%20GPT%20%C2%B7%20Gemini-8b5cf6" alt="LLM">
@@ -45,7 +45,7 @@ then hands the result to a three-pane review screen where a human confirms the v
 ## ✨ Features
 
 **Two detection axes**
-- **Data flow (taint)** — **11 languages**: JavaScript · TypeScript · PHP · Python · Java · Kotlin · Go · Ruby · C/C++ · Swift · C# (27 file extensions, **79 rules**).
+- **Data flow (taint)** — **10 languages**: JavaScript · TypeScript · Python · Java · Kotlin · Go · Ruby · C/C++ · Swift · C# (24 file extensions, **72 rules**).
   SQL injection (CWE-89) · command injection (78) · code injection (94) · XSS (79) · path traversal (22) · file inclusion (98) · SSRF (918) · open redirect (601) · insecure deserialization (502) · buffer overflow (120) · format string (134) · LDAP (90) / XPath (643) injection · WebView XSS · Intent redirection (926) · library injection (114).
 - **Patterns (single point)** — every language. Hardcoded secrets and vendor keys (798) · PII · TLS verification disabled (295) · weak hash/cipher (327) · predictable RNG (338) · cookie flags (1004) · debug code.
 
@@ -252,11 +252,11 @@ pattern axis, every language (secrets · PII · config) ────────
 - **Read-only, evidence-first** — the tool never silently hides a finding; the final verdict is a human's.
 - Adding a language is a table, not a fork: one normalizer maps each grammar's nodes onto the shared IR, so the CPG and taint engine stay untouched.
 
-Stack: Python 3.11+ · tree-sitter (11 languages) · Django (SSR) · reportlab (PDF) · openpyxl (xlsx) · SARIF 2.1.0 · LLM SDKs (anthropic / openai / google-genai) · pytest.
+Stack: Python 3.11+ · tree-sitter (10 languages) · Django (SSR) · reportlab (PDF) · openpyxl (xlsx) · SARIF 2.1.0 · LLM SDKs (anthropic / openai / google-genai) · pytest.
 
 ## 📊 Accuracy
 
-Measured against **labelled ground truth in eight languages** — five corpora totalling 138,785 cases, of which **76,866 are scored** (the rest are categories excluded below). Score = recall − false-positive rate (the official OWASP metric; random guessing = 0.000).
+Measured against **labelled ground truth in seven languages** — four corpora totalling 96,573 cases, of which **45,042 are scored** (the rest are categories excluded below). Score = recall − false-positive rate (the official OWASP metric; random guessing = 0.000).
 
 | Corpus | Language | Scored | Recall | Precision | Score |
 |---|---|---:|---:|---:|---:|
@@ -269,9 +269,8 @@ Measured against **labelled ground truth in eight languages** — five corpora t
 | OWASP Benchmark for Python | Python | 346 | 82.1% | 83.3% | **0.717** |
 | BenchProctor (gin / net_http) | Go | 2,000 | ~80% | ~85% | **0.66** |
 | BenchProctor (standalone) | C | 500 | 52.0% | 100% | **0.520** |
-| PHP Vulnerability test suite | PHP | 31,824 | 47.0% | 66.4% | **0.369** |
 
-Read it plainly: **C#, Ruby, Java, JavaScript/TypeScript, C++, Python and Go are at working-tool quality; C is usable; PHP is not there yet.** The C# and Ruby figures come from generated suites where recognising one form moves dozens to thousands of cases at once — read them as how well that generator's forms are covered, not as a field measurement. Where the score is low it is usually recall, not noise (PHP recall is 47.0%).
+Read it plainly: **C#, Ruby, Java, JavaScript/TypeScript, C++, Python and Go are at working-tool quality; C is usable.** The C# and Ruby figures come from generated suites where recognising one form moves dozens to thousands of cases at once — read them as how well that generator's forms are covered, not as a field measurement. Where the score is low it is usually recall, not noise (C recall is 52.0%).
 
 **Values read out of a database or a file count as user input by default** — that is where second-order injection and stored XSS come from. Pass `--trust-stored-data` to turn it off. The default was chosen by measurement, not taste: across 15 suites, treating stored data as a source cost nothing anywhere and bought Go 50 extra true positives for 9 extra false ones.
 
@@ -279,11 +278,11 @@ Read it plainly: **C#, Ruby, Java, JavaScript/TypeScript, C++, Python and Go are
 
 Config-only categories (`weakrand`, `crypto`, `hash`, `securecookie`, `trustbound`) are not data-flow problems and are excluded rather than counted as free wins. Categories that *are* data-flow problems but that CPGuard has no rule for (NoSQL injection, SSTI, prototype pollution, XXE …) are reported **separately** from those, so coverage is not quietly inflated.
 
-**The benchmarks drove real engine work.** Java started at 0.137 and PHP at 0.001; every point since came from a defect the numbers exposed — taint dying inside `try` blocks, for-each variables losing the collection's taint, no path sensitivity at all, container mutations not propagating, comparison results carrying taint, constructor-to-field-to-method flows missing in every language, by-reference output parameters (`fgets(buf, …)`, `Decode(&v)`) invisible to a return-value-only model, closures running against an empty environment so anything they captured looked clean, and — most recently — validation applied to a *projection* of the tainted value (`if !allowed[url.Parse(x).Hostname()] { reject }`) leaving the original tainted, which was 59% of all Go false positives. Each fix is a general analysis technique, not a tweak aimed at the test cases. The full before/after ledger is in [`bench/README.md`](bench/README.md).
+**The benchmarks drove real engine work.** Java started at 0.137; every point since came from a defect the numbers exposed — taint dying inside `try` blocks, for-each variables losing the collection's taint, no path sensitivity at all, container mutations not propagating, comparison results carrying taint, constructor-to-field-to-method flows missing in every language, by-reference output parameters (`fgets(buf, …)`, `Decode(&v)`) invisible to a return-value-only model, closures running against an empty environment so anything they captured looked clean, and — most recently — validation applied to a *projection* of the tainted value (`if !allowed[url.Parse(x).Hostname()] { reject }`) leaving the original tainted, which was 59% of all Go false positives. Each fix is a general analysis technique, not a tweak aimed at the test cases. The full before/after ledger is in [`bench/README.md`](bench/README.md).
 
 **Where labelled data does not exist** (Kotlin, Swift, and any framework a corpus does not cover), CPGuard ships **idiom tests** instead: 130 minimal reproductions of shapes that are common in real code, run as part of the test suite. They catch a different class of defect than the benchmarks do — TypeScript parameters were carrying their type annotation into the parameter name, which silently removed *every typed function* from interprocedural analysis, and no benchmark score moved when it was fixed.
 
-A second measurement on a real application (DVWA, PHP) is also published. Full methodology, per-category tables and limitations: [`bench/README.md`](bench/README.md).
+Every corpus here is synthetic — there is no real-application measurement yet. Full methodology, per-category tables and limitations: [`bench/README.md`](bench/README.md).
 
 ## 📈 Large codebases
 
@@ -296,8 +295,9 @@ Strategies for extreme scale (20–30 GB of source, 50k+ findings) — sink pre-
 - [x] Finding DB table + server-side pagination · virtual scrolling for large results
 - [x] Sink pre-filtering · multiprocessing · parse/summary caches · triage clustering
 - [x] CI/CD — GitHub Action · SARIF → Code Scanning · severity gate
-- [x] Accuracy measured in 8 languages — 5 labelled corpora, 76,866 scored cases ([details](bench/README.md))
-- [x] 11 languages — Java, Kotlin, Go, Ruby, C/C++, Swift, C# added
+- [x] Accuracy measured in 7 languages — 4 labelled corpora, 45,042 scored cases ([details](bench/README.md))
+- [x] 10 languages — Java, Kotlin, Go, Ruby, C/C++, Swift, C# added
+- [x] PHP dropped — it scored 0.369 on labelled ground truth, below a usable bar (it shipped up to v0.2.0)
 - [x] Batch scanning, project portfolio and bulk deliverables for hundreds of projects
 - [x] Constant propagation · container taint · key-sensitive map tracking
 - [x] Verdict inheritance across rescans, bulk verdicts, flow-content filter, verdict history

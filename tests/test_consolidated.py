@@ -26,7 +26,8 @@ settings.ALLOWED_HOSTS = ["testserver", "127.0.0.1", "localhost"]
 # 스캐너가 탐지해야 할 취약 픽스처다 — 실행되지 않고 문자열로만 쓰인다.
 VULN_JS = ("app.get('/x',(req,res)=>{eval(req.query.q)})\n"
            "app.get('/y',(req,res)=>{res.redirect(req.query.u)})\n")
-VULN_PHP = '<?php $q=$_GET["q"]; mysqli_query($c,"select $q"); ?>'
+VULN_PY = ("import os" + chr(10) + "from flask import request" + chr(10) +
+           "def v():" + chr(10) + "    os.system(request.args.get('x'))" + chr(10))
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -47,7 +48,7 @@ def _upload(c: Client, name: str, files: dict) -> Scan:
 @pytest.fixture(scope="module")
 def two_projects():
     c = Client()
-    a = _upload(c, "svc-alpha.zip", {"src/a.js": VULN_JS, "src/b.php": VULN_PHP})
+    a = _upload(c, "svc-alpha.zip", {"src/a.js": VULN_JS, "src/b.py": VULN_PY})
     b = _upload(c, "svc-beta.zip", {"src/c.js": VULN_JS * 3})
     # 진단원 판정: 1건 오탐, 1건 제외 — 3.2 절과 최초/최종 차이를 만든다
     for idx, state, note in [(0, "false_positive", "출력 경로가 상수로 고정되어 성립하지 않음."),
@@ -62,7 +63,7 @@ def test_scan_records_scale_for_the_report(two_projects):
     _c, a, _b = two_projects
     assert a.file_count == 2
     assert a.code_lines > 0
-    assert set(a.language_list) == {"javascript", "php"}
+    assert set(a.language_list) == {"javascript", "python"}
 
 
 def test_audit_verdicts_split_initial_from_final(two_projects):

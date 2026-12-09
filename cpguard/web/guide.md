@@ -53,7 +53,7 @@
   파일 포함(98) · SSRF(918) · 오픈 리다이렉트(601) · 역직렬화(502) ·
   LDAP 주입(90) · XPath 주입(643) · 버퍼 오버플로(120) · 포맷 스트링(134) ·
   라이브러리 주입(114) · Intent 리다이렉션(926)
-- Java · Kotlin · C# · JavaScript · TypeScript · Python · PHP · Go · Ruby · Swift · C/C++
+- Java · Kotlin · C# · JavaScript · TypeScript · Python · Go · Ruby · Swift · C/C++
 
 **② 패턴 (단일 지점)** — 전 언어 + 설정 파일(.env·.yml·.properties·.xml·SQL 덤프).
 

@@ -49,10 +49,6 @@ _ORACLE: dict[str, dict] = {
         "payload": "../../../../etc/passwd",
         "oracle": {"type": "file_content",
                    "expect": "응답에 /etc/passwd 내용(예: 'root:')이 보이면 경로 조작"}},
-    "file-inclusion": {
-        "payload": "../../../../etc/passwd",
-        "oracle": {"type": "file_content",
-                   "expect": "포함된 파일 내용이 응답에 드러나면 파일 삽입"}},
     "open-redirect": {
         "payload": "//evil.example/",
         "oracle": {"type": "redirect_location",

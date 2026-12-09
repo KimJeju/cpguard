@@ -501,7 +501,7 @@ def test_installer_spec_bundles_every_grammar():
     spec = (root / "packaging" / "cpguard.spec").read_text(encoding="utf-8")
     loader = (root / "cpguard" / "parse" / "loader.py").read_text(encoding="utf-8")
     grammars = set(re.findall(r"^import (tree_sitter\w*)", loader, re.M))
-    assert len(grammars) >= 12
+    assert len(grammars) >= 11
     # 스펙은 목록을 하드코딩하지 않고 loader 에서 뽑아야 한다
     assert "loader.py" in spec and r"tree_sitter\w*" in spec
     assert not re.search(r'"tree_sitter_javascript",\s*"tree_sitter_typescript"', spec)
@@ -796,7 +796,7 @@ def test_the_report_records_what_was_excluded_and_what_was_checked(tmp_path):
         "exclude_note": "테스트 코드와 벤더 라이브러리는 진단 범위 밖",
         "applied_rules": [
             {"id": "js.command-injection", "message": "m", "severity": "critical", "cwe": "CWE-78"},
-            {"id": "php.sqli", "message": "m", "severity": "critical", "cwe": "CWE-89"},
+            {"id": "js.sqli", "message": "m", "severity": "critical", "cwe": "CWE-89"},
         ],
         "sbom": [["npm", "lodash", "4.17.15", "MIT"], ["PyPI", "django", "4.2.1", "-"]],
     }, ensure_ascii=False)
@@ -808,7 +808,7 @@ def test_the_report_records_what_was_excluded_and_what_was_checked(tmp_path):
 
     assert "제외 정보" in txt and "tests/*" in txt and "js.xss" in txt
     assert "진단 범위 밖" in txt                      # 제외 사유가 남는다
-    assert "분석 기준" in txt and "php.sqli" in txt   # 검출 0건인 규칙도 실린다
+    assert "분석 기준" in txt and "js.sqli" in txt   # 검출 0건인 규칙도 실린다
     # 부록 E — 컴포넌트 목록은 취약점이 0건이어도 실린다(점검했다는 근거가 목록이다)
     assert "오픈소스 컴포넌트 목록" in txt
     assert "lodash" in txt and "django" in txt and "전체 2건" in txt

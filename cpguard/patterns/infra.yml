@@ -40,7 +40,7 @@ rules:
     message: "개발자 로컬 경로가 소스에 남아 있습니다 (사용자명·내부 구조 노출)."
     severity: low
     confidence: low
-    languages: [javascript, typescript, php, python]
+    languages: [javascript, typescript, python]
     pattern: '([A-Z]:\\Users\\[^\\\s"''<>]{1,40}|/(?:home|Users)/[a-z0-9._\-]{2,30}/)'
 
   - id: infra.admin-path-hardcoded

@@ -1,7 +1,7 @@
 """프로젝트 디렉터리 스캔 오케스트레이션.
 
 두 축이 서로 다른 파일 집합을 본다.
-  - 데이터 흐름(taint) 축 : 파서가 있는 언어 파일만 (js/ts/php/py)
+  - 데이터 흐름(taint) 축 : 파서가 있는 언어 파일만 (js/ts/py 등)
   - 패턴 축              : 모든 텍스트 파일 (.env·.properties·.yml·.sql·.xml 까지)
 비밀정보·개인정보는 소스가 아니라 설정 파일과 덤프에 더 많이 있으므로 두 번째가 중요하다.
 
@@ -379,7 +379,7 @@ def scan_path(root: str | Path, rules: list[Rule] | None = None,
             present = {lit for t in file_text.values() for lit in all_lits if lit in t}
             # 언어도 본다. 아래 파일별 applicable 이 언어로 거르므로 존재하지 않는 언어의
             # 규칙 요약은 계산해도 한 번도 안 쓰인다 — Java 전용 프로젝트에서 exec·query
-            # 같은 이름이 cpp·php·js 규칙을 깨워 요약 시간의 86% 를 버리고 있었다.
+            # 같은 이름이 cpp·js 규칙을 깨워 요약 시간의 86% 를 버리고 있었다.
             langs = {loader.rule_language(lang) for _, _, _, lang in parsed}
             active = [r for r in rules
                       if set(r.languages) & langs and _rule_sink_literals(r) & present]

@@ -69,9 +69,6 @@ def normalize(tree: Tree, file: str = "<memory>", language: str = "javascript") 
     """
     from .constfold import fold
 
-    if language == "php":
-        from .normalize_php import normalize_php
-        return fold(normalize_php(tree, file))
     if language == "python":
         from .normalize_py import normalize_py
         return fold(normalize_py(tree, file))

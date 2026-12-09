@@ -228,10 +228,6 @@ _STORE_SOURCES: dict[str, list[dict]] = {
                                       "find_each", "first!", "last!", "find_by!"]}],
     "java": [{"pattern": "name", "name": [
         "getString", "getObject", "readAllBytes", "readString"]}],
-    "php": [{"pattern": "name", "name": [
-        "mysqli_fetch_assoc", "mysqli_fetch_array", "mysqli_fetch_row",
-        "mysqli_fetch_object", "pg_fetch_assoc", "pg_fetch_array", "pg_fetch_row",
-        "fetch", "fetchAll", "fetchColumn", "file_get_contents", "fgets", "fread"]}],
     "csharp": [{"pattern": "name", "name": [
         "GetString", "GetValue", "ReadAllText", "ReadAllLines", "ReadLine"]}],
     "c": [{"pattern": "name", "name": ["sqlite3_column_text", "sqlite3_column_blob"]}],

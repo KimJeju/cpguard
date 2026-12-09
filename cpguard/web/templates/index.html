@@ -104,7 +104,7 @@
   <div class="card">
     <h2>{% if secrets_mode %}시크릿·설정 빠른 점검{% else %}프로젝트 업로드{% endif %}</h2>
     <p class="muted">소스 프로젝트를 zip 으로 올리면 자동으로 해제해 진단합니다.
-       지원: <code>.js</code> <code>.ts</code> <code>.php</code> <code>.py</code> <code>.java</code> <code>.kt</code> <code>.go</code> <code>.rb</code> <code>.cpp</code> <code>.c</code> <code>.swift</code> <code>.cs</code>
+       지원: <code>.js</code> <code>.ts</code> <code>.py</code> <code>.java</code> <code>.kt</code> <code>.go</code> <code>.rb</code> <code>.cpp</code> <code>.c</code> <code>.swift</code> <code>.cs</code>
        {% if not secrets_mode %}(데이터 흐름 + 패턴 두 축){% else %}(패턴 축만 — 하드코딩 비밀정보·개인정보·설정 점검){% endif %}
        <br><span style="font-size:12px">여러 프로젝트를 한 번에: zip 여러 개를 선택하거나, 프로젝트 zip 들을 담은 zip 하나를 올리면 각각 진단합니다.</span></p>
 
@@ -280,7 +280,7 @@
       <tr><th>축</th><th>대상 언어</th><th>점검 항목</th></tr>
       <tr>
         <td><b>데이터 흐름</b><br><span class="muted" style="font-size:12px">CPG · 프로시저간</span></td>
-        <td class="muted">Java / Kotlin / C# / JS / TS / Python / PHP / Go / Ruby / Swift / C·C++</td>
+        <td class="muted">Java / Kotlin / C# / JS / TS / Python / Go / Ruby / Swift / C·C++</td>
         <td class="muted">SQL 주입(CWE-89) · 명령 주입(78) · 코드 주입(94) · XSS(79) · 경로 조작(22) · 파일 포함(98) · SSRF(918) · 오픈 리다이렉트(601) · 역직렬화(502) · LDAP 주입(90) · XPath 주입(643) · 버퍼 오버플로(120) · 포맷 스트링(134) · 라이브러리 주입(114) · Intent 리다이렉션(926)</td>
       </tr>
       <tr>

@@ -7,7 +7,7 @@
   <g>
     <rect x="28" y="96" width="120" height="150" rx="10" fill="#171d26" stroke="#242c38"/>
     <text x="88" y="130" fill="#e6edf3" font-size="13" font-weight="600" text-anchor="middle">소스 zip</text>
-    <text x="88" y="150" fill="#8b98a8" font-size="11" text-anchor="middle">JS·TS·PHP·PY</text>
+    <text x="88" y="150" fill="#8b98a8" font-size="11" text-anchor="middle">JS·TS·PY</text>
     <text x="88" y="176" fill="#8b98a8" font-size="10.5" text-anchor="middle">안전 해제</text>
     <text x="88" y="192" fill="#8b98a8" font-size="10.5" text-anchor="middle">(zip-slip·bomb</text>
     <text x="88" y="206" fill="#8b98a8" font-size="10.5" text-anchor="middle">차단)</text>

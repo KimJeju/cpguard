@@ -1,7 +1,7 @@
 """tree-sitter 문법 로드 + 소스 파싱.
 
 이 모듈은 완성본이다(내가 깖). CST(concrete syntax tree)를 만들어 주고,
-이걸 IR로 정규화하는 건 normalize.py / normalize_php.py / normalize_py.py /
+이걸 IR로 정규화하는 건 normalize.py / normalize_py.py /
 normalize_cfam.py(Java·Kotlin·Go·C/C++·Swift·C#·Ruby).
 """
 from __future__ import annotations
@@ -15,7 +15,6 @@ import tree_sitter_go as _tsgo
 import tree_sitter_java as _tsjava
 import tree_sitter_javascript as _tsjs
 import tree_sitter_kotlin as _tskt
-import tree_sitter_php as _tsphp
 import tree_sitter_python as _tspy
 import tree_sitter_ruby as _tsrb
 import tree_sitter_swift as _tsswift
@@ -25,7 +24,6 @@ from tree_sitter import Language, Parser, Tree
 _JS = Language(_tsjs.language())
 _TS = Language(_tsts.language_typescript())
 _TSX = Language(_tsts.language_tsx())
-_PHP = Language(_tsphp.language_php())
 _PY = Language(_tspy.language())
 _JAVA = Language(_tsjava.language())
 _KT = Language(_tskt.language())
@@ -44,9 +42,6 @@ _BY_EXT: dict[str, tuple[Language, str]] = {
     ".cjs": (_JS, "javascript"),
     ".ts": (_TS, "typescript"),
     ".tsx": (_TSX, "tsx"),
-    ".php": (_PHP, "php"),
-    ".phtml": (_PHP, "php"),
-    ".inc": (_PHP, "php"),
     ".py": (_PY, "python"),
     ".pyw": (_PY, "python"),
     ".java": (_JAVA, "java"),
@@ -70,7 +65,7 @@ _BY_EXT: dict[str, tuple[Language, str]] = {
 SUPPORTED_EXTENSIONS = frozenset(_BY_EXT)
 
 _GRAMMARS: dict[str, Language] = {
-    "javascript": _JS, "typescript": _TS, "tsx": _TSX, "php": _PHP, "python": _PY,
+    "javascript": _JS, "typescript": _TS, "tsx": _TSX, "python": _PY,
     "java": _JAVA, "kotlin": _KT, "go": _GO, "ruby": _RB, "cpp": _CPP, "c": _C,
     "swift": _SWIFT, "csharp": _CS,
 }
@@ -82,7 +77,6 @@ _RULE_LANGUAGE = {
     "javascript": "javascript",
     "typescript": "typescript",
     "tsx": "typescript",
-    "php": "php",
     "python": "python",
     "java": "java",
     "kotlin": "kotlin",
