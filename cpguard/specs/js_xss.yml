@@ -134,6 +134,9 @@ sanitizers:
   - escapeHtml
   - sanitizeHtml
   - DOMPurify.sanitize
+  # 모듈을 받는 지역 이름은 제각각이다(isoDompurify · purify · createDOMPurify(window)).
+  # HTML 정제기의 sanitize 메서드는 이름 자체가 약속이다 — 이 규칙(xss)에서만 인정한다.
+  - sanitize
   - encodeURIComponent
   - encodeURI
   - he.encode

@@ -43,6 +43,14 @@ CASES = [
     # 환경변수 소스 (저장소 스위치 아래 — 기본 켜짐)
     ("env-source-sqli", ".js", "js.sqli", "취약", EXPRESS % "  await db.query('SELECT * FROM t WHERE a = ' + process.env.USER_INPUT);"),
     ("argv-source-path", ".js", "js.path-traversal", "취약", EXPRESS % "  fs.readFileSync('/var/app/data/' + process.argv[2]);"),
+    # HTML 정제기 — 모듈을 받는 지역 이름은 제각각이다(isoDompurify · purify · …). 규칙엔
+    # `DOMPurify.sanitize` 만 있어 isomorphic-dompurify 를 쓴 안전 케이스 36건이 오탐이었다.
+    ("xss-sanitize-method", ".js", "js.xss", "안전",
+     EXPRESS % "  const iso = require('isomorphic-dompurify'); const p = iso.sanitize(req.query.q); res.send('<div>' + p + '</div>');"),
+    ("xss-unsanitized-control", ".js", "js.xss", "취약",
+     EXPRESS % "  const p = String(req.query.q); res.send('<div>' + p + '</div>');"),
+    ("html-sanitize-is-not-sql-sanitizer", ".js", "js.sqli", "취약",   # HTML 정제는 SQL 을 씻지 않는다
+     EXPRESS % "  const iso = require('isomorphic-dompurify'); const p = iso.sanitize(req.query.q); await db.query('SELECT * FROM t WHERE a = ' + p);"),
 ]
 
 
