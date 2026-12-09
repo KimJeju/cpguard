@@ -185,7 +185,7 @@
 
     <!-- 상위 탐지 규칙 -->
     <div class="card" style="margin:0">
-      <h2>상위 탐지 규칙</h2>
+      <h2>{% if stats.std_name %}상위 탐지 항목 <span class="muted" style="font-weight:400;font-size:12px">{{ stats.std_name }} 기준</span>{% else %}상위 탐지 규칙{% endif %}</h2>
       {% if stats.top_rules %}
         {% for rid, n in stats.top_rules %}
         <div class="rule-bar">

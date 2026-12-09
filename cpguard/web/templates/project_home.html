@@ -174,8 +174,8 @@
       <div class="prio">
         <span class="sev-ico"><i class="sd sd-{{ f.severity }}"></i></span>
         <div style="flex:1;min-width:0">
-          {# SCA 탐지는 규칙 id 가 전부 같다. 구분되는 것은 컴포넌트와 CVE 다. #}
-          <a href="{% url 'detail' latest.pk %}#f{{ f.id }}">{% if f.category == "dependency" and f.matched_value %}{{ f.matched_value }}{% else %}{{ f.rule_id }}{% endif %}</a>
+          {# 이름은 뷰가 정한다: 컴포넌트·CVE, 점검 기준의 항목명, 없으면 규칙 id #}
+          <a href="{% url 'detail' latest.pk %}#f{{ f.id }}" title="{{ f.rule_id }}">{{ f.name }}</a>
           {% if prev and f.fp in new_fps %}<span class="newtag">NEW</span>{% endif %}
           <span class="muted" style="font-size:12px"> · {{ f.cwe }}</span>
           <div class="loc">{{ f.file }}:{{ f.line }}</div>
@@ -236,7 +236,7 @@
       </div>
     </div>
     <div class="chart">
-      <h3>상위 규칙 <span class="muted-c" style="font-weight:400">(클릭 = 필터)</span></h3>
+      <h3>{% if std_name %}상위 항목{% else %}상위 규칙{% endif %} <span class="muted-c" style="font-weight:400">(클릭 = 필터)</span></h3>
       <div id="chart-rules"></div>
     </div>
     <div class="chart">
@@ -252,7 +252,7 @@
     <span class="chip c-medium" data-sev="medium">중간</span>
     <span class="chip c-low" data-sev="low">낮음</span>
     <span class="chip c-info" data-sev="info">정보</span>
-    <select id="f-rule"><option value="">규칙 전체</option></select>
+    <select id="f-rule"><option value="">{% if std_name %}항목 전체{% else %}규칙 전체{% endif %}</option></select>
     <select id="f-cat"><option value="">종류 전체</option></select>
     <input class="search" id="f-q" type="search" placeholder="파일·규칙·CWE 검색" autocomplete="off">
     <span id="f-count" class="muted" style="margin-left:auto"></span>
@@ -261,7 +261,7 @@
   <div style="overflow-x:auto">
     <table class="ftable">
       <thead><tr>
-        <th data-sort="severity">위험도</th><th data-sort="rule_id">규칙</th>
+        <th data-sort="severity">위험도</th><th data-sort="rule_id"{% if std_name %} title="{{ std_name }}"{% endif %}>{% if std_name %}점검항목{% else %}규칙{% endif %}</th>
         <th>CWE / OWASP</th><th data-sort="file">위치</th><th>종류</th><th>LLM</th>
       </tr></thead>
       <tbody id="f-rows"><tr><td colspan="6" class="muted" style="padding:16px">불러오는 중…</td></tr></tbody>
@@ -296,10 +296,14 @@
   </table>
 </div>
 
+{{ std_names|json_script:"std-names" }}
 <script>
 (function () {
   var PK = {{ latest.pk }};
   var DETAIL = "{% url 'detail' latest.pk %}";        // .../scan/<pk>/
+  // 진단 때 고른 점검 기준의 CWE → 항목명. 있으면 규칙 ID 대신 그 이름으로 부른다.
+  var STDN = JSON.parse(document.getElementById('std-names').textContent);
+  function nameOf(rule, cwe) { return STDN[String(cwe || '').toUpperCase()] || rule; }
   var cs = getComputedStyle(document.documentElement);
   // 일부 WebView 는 getComputedStyle 로 CSS 커스텀 속성을 빈 문자열로 돌려준다.
   // 그 경우 SVG 도넛 색이 무효화돼 안 보이므로 폴백 색을 둔다(막대는 CSS var 라 무관).
@@ -358,10 +362,10 @@
     if(!rows.length){ el.innerHTML='<div class="muted-c" style="font-size:12px">없음</div>'; return; }
     var max = rows[0][1] || 1;
     rows.forEach(function(r){
-      var label=r[0], n=r[1];
+      var label=r[0], n=r[1], shown = opt.filterKey==='rule' ? nameOf(r[0], r[2]) : r[0];
       var row=document.createElement('div'); row.className='barrow';
       if(opt.filterKey && state[opt.filterKey]===label) row.className+=' on';
-      row.innerHTML='<span class="lbl" title="'+label+'">'+label+'</span>'+
+      row.innerHTML='<span class="lbl" title="'+label+'">'+shown+'</span>'+
         '<span class="track"><span class="fill" style="width:'+Math.max(4,Math.round(n/max*100))+'%'+
         (opt.color?';background:'+opt.color:'')+'"></span></span><span class="cnt">'+n+'</span>';
       if(opt.filterKey){ row.addEventListener('click', function(){
@@ -382,7 +386,7 @@
       renderBars('chart-cwe', d.top_cwe||[], {color:col('--high')});
       // 규칙·종류 셀렉트 채우기
       var rs=document.getElementById('f-rule');
-      (d.top_rules||[]).forEach(function(r){ var o=document.createElement('option'); o.value=r[0]; o.textContent=r[0]+' ('+r[1]+')'; rs.appendChild(o); });
+      (d.top_rules||[]).forEach(function(r){ var o=document.createElement('option'); o.value=r[0]; o.textContent=nameOf(r[0], r[2])+' ('+r[1]+')'; rs.appendChild(o); });
       var cs2=document.getElementById('f-cat');
       (d.by_category||[]).forEach(function(r){ var o=document.createElement('option'); o.value=r[0]; o.textContent=(CAT_LABEL[r[0]]||r[0])+' ('+r[1]+')'; cs2.appendChild(o); });
     });
@@ -408,7 +412,7 @@
           var vd = r.verdict? '<span class="badge v-'+r.verdict+'">'+r.verdict+'</span>':'<span class="muted-c">—</span>';
           return '<tr class="frow" data-idx="'+r.idx+'">'+
             '<td>'+badge(r.severity)+'</td>'+
-            '<td class="rid">'+r.rule_id+'</td>'+
+            '<td class="rid" title="'+r.rule_id+'">'+nameOf(r.rule_id, r.cwe)+'</td>'+
             '<td>'+(r.cwe||'')+owasp+'</td>'+
             '<td class="loc">'+r.file+':'+r.line+'</td>'+
             '<td class="muted-c">'+(CAT_LABEL[r.category]||r.category||'')+'</td>'+

@@ -631,11 +631,13 @@
       "조치완료 판정": "Mark as fixed", "보류 판정": "Mark as deferred",
       "이 탐지를 AI 에게 설명 요청": "Ask the AI to explain this finding",
       "규칙·파일·CWE 로 이동": "Go to a rule, file or CWE",
-      "하단 분석 패널 접기 / 펼치기": "Collapse / expand the bottom panel", "이 도움말": "This help"
+      "하단 분석 패널 접기 / 펼치기": "Collapse / expand the bottom panel", "이 도움말": "This help",
+      "상위 탐지 항목": "Top checklist items", "항목 전체": "All items", "상위 항목": "Top items", "점검항목": "Checklist item"
     };
     var PAT = [
       [/^필터 (\d+)개 적용 중$/, "$1 filters active"],
       [/^기준 (\d+)개$/, "$1 standards"],
+      [/^(.+) 기준$/, "per $1"],
       [/^탐지\s+(\d+)건$/, "$1 findings"],
       [/^탐지\s+(\d+)건\s*·\s*(.+)$/, "$1 findings · $2"],
       [/^(\d+)\s*건$/, "$1"],

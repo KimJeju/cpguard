@@ -367,6 +367,23 @@ def _run_scan_job(job_id: str, workdir: Path, zip_name: str,
             connection.close()
 
 
+def _std_names(std, lang: str = "ko") -> dict[str, str]:
+    """CWE → 그 기준이 부르는 점검항목명. 검토 화면이 기준을 고르면 이름을 바꿔 부르듯,
+    홈과 프로젝트 홈도 같은 이름으로 읽히게 한다. 기준이 없으면 빈 사전(= 규칙 ID 그대로)."""
+    if std is None:
+        return {}
+    en = lang == "en"
+    # 한 CWE 가 여러 항목에 걸리면 Standard.item_for 처럼 앞 항목이 이긴다
+    return {c: (f"{it.code} " if std.show_code else "") + (it.name_en if en else it.name)
+            for it in reversed(std.items) for c in it.cwes}
+
+
+def _scan_std(scan):
+    """그 스캔을 볼 때 쓸 기준 — 진단 때 고른 첫 번째."""
+    from .. import standards
+    return next((s for s in map(standards.get, scan.standard_ids) if s), None)
+
+
 def _base_context(lang: str = "ko") -> dict:
     from ..triage import available
     scans = list(Scan.objects.all()[:60])
@@ -389,12 +406,22 @@ def _base_context(lang: str = "ko") -> dict:
             agg[k] = agg.get(k, 0) + v
         total += s.finding_count
         new_total += s.new_count
-    from django.db.models import Count
+    from collections import Counter
+
+    from django.db.models import Count, Max
     from .models import FindingRow
     latest_ids = [s.id for s in latest.values()]
-    rule_agg = {r["rule_id"]: r["n"] for r in
-                FindingRow.objects.filter(scan_id__in=latest_ids)
-                .values("rule_id").annotate(n=Count("id")).order_by("-n")[:8]}
+    # 프로젝트들이 가장 많이 쓴 기준의 항목명으로 부른다. 여러 규칙이 한 항목에 모이면
+    # (java.sqli · js.sqli → SQL 삽입) 합쳐서 센다. 기준이 없으면 규칙 ID 그대로.
+    picked = Counter(st.id for st in map(_scan_std, latest.values()) if st)
+    from .. import standards as _sm
+    top_std = _sm.get(picked.most_common(1)[0][0]) if picked else None
+    names = _std_names(top_std, lang)
+    rule_agg: dict[str, int] = {}
+    for r in (FindingRow.objects.filter(scan_id__in=latest_ids)
+              .values("rule_id").annotate(n=Count("id"), c=Max("cwe"))):
+        key = names.get((r["c"] or "").upper(), r["rule_id"])
+        rule_agg[key] = rule_agg.get(key, 0) + r["n"]
     stats = {
         "total": total,
         "sev": agg,
@@ -405,6 +432,7 @@ def _base_context(lang: str = "ko") -> dict:
         "new_total": new_total,
         "top_rules": sorted(rule_agg.items(), key=lambda x: -x[1])[:8],
         "top_rules_max": max(rule_agg.values()) if rule_agg else 1,
+        "std_name": (top_std.name_en if lang == "en" else top_std.name) if top_std else "",
     }
     sev_labels = [("critical", "심각 Critical"), ("high", "높음 High"),
                   ("medium", "중간 Medium"), ("low", "낮음 Low"), ("info", "정보 Info")]
@@ -801,19 +829,20 @@ def export_pdf_guide(request, pk: int):
 
 def scan_summary_api(request, pk: int):
     """스캔 집계(위험도·상위 규칙·상위 파일) — DB 집계라 5만 건도 즉답."""
-    from django.db.models import Count
+    from django.db.models import Count, Max
     from .models import FindingRow
     get_object_or_404(Scan, pk=pk)
     qs = FindingRow.objects.filter(scan_id=pk)
     sev = {r["severity"]: r["n"] for r in qs.values("severity").annotate(n=Count("id"))}
-    rules = qs.values("rule_id").annotate(n=Count("id")).order_by("-n")[:15]
+    rules = qs.values("rule_id").annotate(n=Count("id"), c=Max("cwe")).order_by("-n")[:15]
     files = qs.values("file").annotate(n=Count("id")).order_by("-n")[:15]
     cats = qs.exclude(category="").values("category").annotate(n=Count("id")).order_by("-n")
     cwes = qs.exclude(cwe="").values("cwe").annotate(n=Count("id")).order_by("-n")[:12]
     verdicts = qs.exclude(verdict="").values("verdict").annotate(n=Count("id")).order_by("-n")
     return JsonResponse({
         "total": qs.count(), "severity": sev,
-        "top_rules": [[r["rule_id"], r["n"]] for r in rules],
+        # 세 번째 값은 그 규칙의 CWE — 화면이 점검 기준의 항목명을 붙이는 데 쓴다
+        "top_rules": [[r["rule_id"], r["n"], r["c"] or ""] for r in rules],
         "top_files": [[r["file"], r["n"]] for r in files],
         "by_category": [[r["category"], r["n"]] for r in cats],
         "top_cwe": [[r["cwe"], r["n"]] for r in cwes],
@@ -1506,6 +1535,12 @@ def project_home(request, name: str):
     priority = [f for f in latest.findings if not audit.get(str(f["id"]))]
     priority.sort(key=lambda f: (0 if f.get("fp") in new_fps else 1,
                                  sev_order.get(f["severity"], 9), f["file"]))
+    std = _scan_std(latest)
+    std_names = _std_names(std, _lang(request))
+    for f in priority[:8]:
+        # SCA 탐지는 규칙 id 가 전부 같다. 구분되는 것은 컴포넌트와 CVE 다.
+        f["name"] = (f["matched_value"] if f.get("category") == "dependency" and f.get("matched_value")
+                     else std_names.get((f.get("cwe") or "").upper(), f["rule_id"]))
 
     # 추세: 오래된 것 → 최신 (최대 12회)
     trend = [{"pk": s.pk, "when": s.created_at, "total": s.finding_count,
@@ -1520,6 +1555,8 @@ def project_home(request, name: str):
         "counts": latest.open_severity_counts,
         "audit_summary": latest.audit_summary,
         "priority": priority[:8],
+        "std_names": std_names,
+        "std_name": (std.name_en if _lang(request) == "en" else std.name) if std else "",
         "new_count": len(diff["new"]),
         "resolved_count": len(diff["resolved"]),
         "new_fps": new_fps,

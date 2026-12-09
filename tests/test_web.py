@@ -306,7 +306,7 @@ def test_secrets_only_skips_dataflow():
 def test_dashboard_shows_stats():
     c = Client()
     body = c.get("/").content.decode("utf-8")
-    assert "위험도 분포" in body and "상위 탐지 규칙" in body   # 대시보드 위젯
+    assert "위험도 분포" in body and "상위 탐지" in body      # 대시보드 위젯(기준이 있으면 "항목", 없으면 "규칙")
     assert "총 탐지" in body                                    # 상태 타일
 
 
@@ -646,6 +646,29 @@ def test_issue_names_follow_the_selected_standard():
     d = c.get(f"/scan/{pk}/api/standard?std={sid}", SERVER_NAME="127.0.0.1").json()
     hit = [i for i in d["items"] if i["n"] > 0]
     assert hit and all(i["name"] and i["cwes"] for i in hit)   # 이름·CWE 가 있어야 바꿔 부를 수 있다
+
+
+def test_home_and_project_home_use_the_standard_item_names():
+    """진단 때 기준을 골랐으면 홈과 프로젝트 홈도 규칙 ID 대신 그 기준의 항목명으로 부른다."""
+    from cpguard import standards as _std
+    from cpguard.web.models import Scan
+    c = Client()
+    z = _zip_bytes({"app/server.js":
+                    "app.get('/p', function(req,res){ const h=req.query.h; child_process.exec(h); });"})
+    z.name = "stdnames.zip"
+    c.post("/scan/", {"archive": z, "standards": "mois"}, follow=True)
+    scan = Scan.objects.first()
+    assert scan.standard_ids == ["mois"]
+    item = _std.get("mois").item_for("CWE-78")          # 명령 주입
+    home = c.get(f"/project/{scan.project or scan.name}/", SERVER_NAME="127.0.0.1").content.decode()
+    assert item.name in home and 'id="std-names"' in home
+    # 집계 API 는 규칙마다 CWE 를 같이 줘서 화면이 이름을 붙일 수 있다
+    top = c.get(f"/scan/{scan.pk}/api/summary", SERVER_NAME="127.0.0.1").json()["top_rules"]
+    assert ["js.command-injection", "CWE-78"] in [[r[0], r[2]] for r in top]
+    # 홈은 프로젝트들이 가장 많이 쓴 기준을 따른다 — 테스트 DB 의 다른 스캔에 좌우되므로 집계 함수로 확인
+    from cpguard.web.views import _std_names
+    assert _std_names(_std.get("mois"))["CWE-78"] == item.name
+    assert _std_names(None) == {}
 
 
 def test_severity_badges_come_out_most_severe_first():
