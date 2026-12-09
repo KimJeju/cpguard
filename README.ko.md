@@ -262,19 +262,21 @@ openpyxl(xlsx) · SARIF 2.1.0 · LLM SDK(anthropic/openai/google-genai) · pytes
 
 | 코퍼스 | 언어 | 지표 대상 | 재현율 | 정밀도 | 점수 |
 |---|---|---:|---:|---:|---:|
+| C# Vulnerability Test Suite | C# | 33,024 | 97.2% | 97.7% | **0.941** |
 | OWASP Benchmark v1.2 | Java | 1,572 | 95.8% | 88.7% | **0.826** |
-| C# Vulnerability Test Suite | C# | 33,024 | 84.3% | 91.4% | **0.732** |
-| OWASP Benchmark for Python | Python | 346 | 82.1% | 83.3% | **0.717** |
+| BenchProctor (express / koa) | JavaScript | 2,200 | 90.9% | 90.6% | **0.815** |
 | BenchProctor (httplib / standalone) | C++ | 800 | ~79% | 100% | **0.79** |
+| BenchProctor (express_ts / nestjs) | TypeScript | 2,200 | ~85% | ~91% | **0.76** |
+| OWASP Benchmark for Python | Python | 346 | 82.1% | 83.3% | **0.717** |
 | BenchProctor (gin / net_http) | Go | 2,000 | ~80% | ~85% | **0.66** |
 | BenchProctor (standalone) | C | 500 | 52.0% | 100% | **0.520** |
-| BenchProctor (express / koa) | JavaScript | 2,200 | ~66% | ~78% | **0.47** |
-| BenchProctor (express_ts / nestjs) | TypeScript | 2,200 | ~62% | ~79% | **0.45** |
 | BenchProctor (rails / sinatra) | Ruby | 2,400 | ~56% | ~81% | **0.43** |
 | PHP Vulnerability test suite | PHP | 31,824 | 47.0% | 66.4% | **0.369** |
 
-그대로 읽으면 이렇습니다. **Java·C++·Python·C#·Go 는 실무에 쓸 수준, C·JS/TS·Ruby 는
-쓸 만한 수준, PHP 는 아직 부족합니다.**
+그대로 읽으면 이렇습니다. **C#·Java·JS/TS·C++·Python·Go 는 실무에 쓸 수준, C·Ruby 는
+쓸 만한 수준, PHP 는 아직 부족합니다.** C# 수치는 형태 하나를 알아보면 수천 건이 한꺼번에
+움직이는 생성 코퍼스에서 나온 것이라, 실제 코드의 측정치가 아니라 그 생성기의 형태를 얼마나
+읽는지로 봐야 합니다.
 
 **DB·파일에서 읽은 값은 기본적으로 사용자 입력으로 봅니다** — 2차 주입과 저장형 XSS 가
 여기서 나옵니다. `--trust-stored-data` 로 끌 수 있습니다. 이 기본값은 취향이 아니라
