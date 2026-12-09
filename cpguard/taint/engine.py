@@ -1321,13 +1321,57 @@ def _label_of(s: ir.Node, ctx: Ctx) -> str | None:
     return None
 
 
+_LOGIC_OPS = frozenset({"&&", "||", "and", "or"})
+
+
+def _is_check(node: ir.Node, ctx: Ctx) -> bool:
+    """이 식이 검사 결과(참/거짓)인가. 비교·논리식이거나 규칙이 아는 검사 호출만 인정한다.
+    `const v = data.trim(); if (!v) return;` 의 trim 처럼 값을 돌려주는 호출은 검사가 아니다 —
+    그것까지 검사로 읽으면 빈 값 확인이 data 를 씻는다."""
+    if isinstance(node, ir.Unary) and node.op in ("!", "not"):
+        return True
+    if isinstance(node, ir.Binary):
+        return node.op in _BOOL_OPS or node.op in _LOGIC_OPS
+    if isinstance(node, ir.Call):
+        cp = path_of(node.callee) or (node.callee.prop if isinstance(node.callee, ir.Member) else "")
+        return bool(cp) and (cp.rpartition(".")[2] in ctx.rule.validators
+                             or _is_sanitizer(cp, ctx.rule, node, ctx))
+    return False
+
+
+def _flag_test(test: ir.Node, flags: dict[str, ir.Node], ctx: Ctx) -> tuple[ir.Node, bool]:
+    """`if (blocked)` · `if (!ok)` 의 이름을, 같은 블록에서 그것을 정의한 검사식으로 읽는다.
+
+    (검사식, 부정 여부). 검사 결과를 변수에 담으면 조건에는 이름만 남아 무엇을 검사했는지
+    보이지 않는다 — 실제 코드의 가드 절반이 이 모양이다. 해당 없으면 (원래 조건, False).
+    """
+    node, neg = test, False
+    if isinstance(node, ir.Unary) and node.op in ("!", "not") and len(node.children) == 1:
+        node, neg = node.children[0], True
+    if isinstance(node, ir.Ident):
+        d = flags.get(node.name)
+        if d is not None and _is_check(d, ctx):
+            return d, neg
+    return test, False
+
+
 def _run(stmts: list[ir.Node], env: dict[str, Trace], ctx: Ctx) -> dict[str, Trace]:
     """문 리스트를 분석하고 끝난 시점의 오염 상태를 돌려준다."""
     # 전방 goto: `goto L;` 시점의 상태를 `L:` 에서 합류시킨다 — 그 사이 구간(검증·정제)을
     # 건너뛸 수 있다는 뜻이다. 모르고 선형으로 읽으면 건너뛴 검증이 오염을 씻어 버린다
     # (SARD C# 의 goto 변형이 그랬다). 같은 블록 안의 라벨만 본다(뒤로 가는 goto 는 없음).
     pending: dict[str, list[dict[str, Trace]]] = {}
+    # 검사 결과를 담아 둔 이름 → 그 검사식. `const blocked = …; if (blocked) return;` 처럼
+    # 조건에 이름만 남는 가드를 읽는 데 쓴다(_flag_test). 같은 블록 안에서만 유효하다.
+    flags: dict[str, ir.Node] = {}
+    prev: ir.Node | None = None
     for s in stmts:
+        if flags and isinstance(prev, (ir.If, ir.Loop)):
+            # 중첩 블록에서 다시 대입된 이름은 더 이상 그 검사의 결과가 아니다.
+            for n in _iter_deep(prev):
+                if isinstance(n, ir.Assign) and isinstance(n.target, ir.Ident):
+                    flags.pop(n.target.name, None)
+        prev = s
         if (label := _goto_target(s, ctx)) is not None:
             pending.setdefault(label, []).append(dict(env))
         elif (label := _label_of(s, ctx)) is not None:
@@ -1338,6 +1382,8 @@ def _run(stmts: list[ir.Node], env: dict[str, Trace], ctx: Ctx) -> dict[str, Tra
             _run_function(s, ctx)
 
         elif isinstance(s, ir.Assign):
+            if isinstance(s.target, ir.Ident):
+                flags[s.target.name] = s.value
             _check_sinks(s.value, env, ctx)
             _check_assign_sink(s, env, ctx)
             _run_nested(s.value, ctx, env)
@@ -1387,13 +1433,15 @@ def _run(stmts: list[ir.Node], env: dict[str, Trace], ctx: Ctx) -> dict[str, Tra
                 continue
             env = _bind_inline(s.test, env, ctx)
             # 조건이 검증한 경로는 참 분기에서만 오염을 뺀다(경로 민감도 최소판).
-            guarded = _guarded_paths(s.test, ctx)
+            gtest, gneg = _flag_test(s.test, flags, ctx)
+            # 부정된 플래그(`if (!ok) { … }`)의 참 분기는 실패한 쪽이다 — 거기서는 지우지 않는다.
+            guarded = _guarded_paths(s.test if gneg else gtest, ctx)
             then_env = _run(s.then, _drop_guarded(dict(env), guarded), ctx)
             else_env = _run(s.orelse, dict(env), ctx)
             if _always_exits(s.then):
                 # 참 분기가 돌아가 버리면 그 안의 상태는 이어지지 않는다. 그리고 그
                 # 분기가 "형태가 잘못됐으면 거부"였다면, 이어지는 코드에서는 검증된 값이다.
-                clean = _validated_paths(s.test, ctx) | _rejected_paths(s.test)
+                clean = _validated_paths(gtest, ctx) | _rejected_paths(gtest)
                 env = _drop_guarded(else_env, clean | _derived_origins(else_env, clean))
             else:
                 env = _merge(then_env, else_env)

@@ -156,6 +156,9 @@ def _stmt(node: TSNode, file: str):
     if t == "statement_block":
         return _block(node.named_children, file)
 
+    if t == "try_statement":
+        return _try(node, file)
+
     # 문인지 표현식인지 애매하면 표현식으로 시도 (최종적으로 Opaque 로 접힘)
     return _expr(node, file)
 
@@ -293,6 +296,36 @@ def _param(node: TSNode, file: str) -> ir.Param:
         name_node = kids[0] if kids else node
     return ir.Param(loc=loc_of(name_node, file), name=text_of(name_node),
                     annotations=_decorators(node))
+
+
+def _try(node: TSNode, file: str) -> list[ir.Node]:
+    """try { A } catch (e) { B } finally { C }  →  [A…, If(예외) { B }, C…]
+
+    접어 두면(Opaque) 안의 대입이 통째로 사라진다 — try 안에서 시작한 오염을 놓치고,
+    `try { host = new URL(x).hostname } catch { 거부 }` 뒤의 검증도 host 와 x 의 유래가
+    끊겨 듣지 않는다. 본문은 그대로 펼친다. catch 는 돌 수도 안 돌 수도 있는 가지(If)로
+    둔다 — 이어 붙이면 `catch { x = '' }` 가 항상 실행되는 것처럼 보여 오염을 지운다.
+    # ponytail: catch 는 try 본문이 끝난 상태에서 시작한다고 본다. 본문 중간에서 던져진
+    # 경우(앞의 대입만 실행됨)는 구분하지 않는다 — 문제가 되면 본문 전 상태와 합류시킨다.
+    """
+    out: list[ir.Node] = []
+    body = child_by_field(node, "body")
+    if body is not None:
+        out += _block(body.named_children, file)
+    handler = child_by_field(node, "handler")
+    if handler is not None:
+        hbody = child_by_field(handler, "body")
+        param = child_by_field(handler, "parameter")
+        test = ir.Opaque(loc=loc_of(param if param is not None else handler, file),
+                         kind="catch_clause", children=[])
+        out.append(ir.If(loc=loc_of(handler, file), test=test,
+                         then=_block(hbody.named_children, file) if hbody is not None else [],
+                         orelse=[]))
+    fin = child_by_field(node, "finalizer")
+    if fin is not None:
+        fbody = child_by_field(fin, "body")
+        out += _block((fbody if fbody is not None else fin).named_children, file)
+    return out
 
 
 def _decorator_name(dec: TSNode) -> str | None:
