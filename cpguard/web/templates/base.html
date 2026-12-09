@@ -13,8 +13,8 @@
   :root{  /* dark (기본) — 모던 IDE: near-black, 헤어라인, 인디고 단일 액센트 */
     color-scheme:dark;
     --bg:#0a0a0b; --panel:#111214; --panel-2:#0e0f11; --sunken:#070708;
-    --line:#1f2024; --line-2:#161719; --hover:#161719; --sel:#181a2b; --elev:#1c1d21;
-    --fg:#eceef1; --muted:#8a8f98; --ln:#484d57; --accent:#7c86ff; --on-accent:#0a0a12;
+    --line:#2b2d34; --line-2:#1d1e23; --hover:#191a1e; --sel:#1b1e36; --elev:#1c1d21;
+    --fg:#eceef1; --muted:#a4a9b4; --ln:#666c78; --accent:#7c86ff; --on-accent:#0a0a12;
     --crit:#ff6b6b; --high:#ffa657; --med:#e3c04a; --low:#5fd39a;
     --t-kw:#b3a0ff; --t-str:#8fd6a8; --t-com:#5a616e; --t-num:#f0956a; --t-fn:#7f9fff;
     --overlay:rgba(0,0,0,.6); --shadow:rgba(0,0,0,.6);
@@ -22,7 +22,7 @@
   }
   /* ---- HIG: 타입 스케일 · 간격(8pt) · 반경 · 엘리베이션 (테마 무관) ---- */
   :root{
-    --fs-display:28px; --fs-title:19px; --fs-headline:14.5px; --fs-body:13.5px; --fs-caption:12px;
+    --fs-display:28px; --fs-title:20px; --fs-headline:15.5px; --fs-body:14px; --fs-caption:12.5px;
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
     --radius:0px; --radius-sm:0px;
     /* 플랫: 카드는 그림자 없이 헤어라인. 그림자는 팝오버/메뉴 등 뜨는 레이어에만. */
@@ -35,7 +35,7 @@
     color-scheme:light;
     --bg:#ffffff; --panel:#ffffff; --panel-2:#fafafa; --sunken:#f6f6f7;
     --line:#e6e6e8; --line-2:#efeff1; --hover:#f4f4f5; --sel:#edeeff; --elev:#f0f0f2;
-    --fg:#0e0e10; --muted:#6b7280; --ln:#c2c6cd; --accent:#5b45d6; --on-accent:#ffffff;
+    --fg:#0e0e10; --muted:#565c68; --ln:#c2c6cd; --accent:#5b45d6; --on-accent:#ffffff;
     --crit:#dc2626; --high:#c2410c; --med:#a16207; --low:#15803d;
     --t-kw:#8250df; --t-str:#0a7a3f; --t-com:#9ca3af; --t-num:#b45309; --t-fn:#2563eb;
     --overlay:rgba(20,20,22,.28); --shadow:rgba(17,17,20,.08);
@@ -45,7 +45,7 @@
     color-scheme:dark;
     --bg:#1e1e1e; --panel:#252526; --panel-2:#2d2d2d; --sunken:#1e1e1e;
     --line:#333333; --line-2:#2a2a2a; --hover:#2a2d2e; --sel:#094771; --elev:#37373d;
-    --fg:#d4d4d4; --muted:#858585; --ln:#858585; --accent:#007acc; --on-accent:#ffffff;
+    --fg:#d4d4d4; --muted:#a0a0a0; --ln:#858585; --accent:#007acc; --on-accent:#ffffff;
     --crit:#f14c4c; --high:#ff8c00; --med:#cca700; --low:#89d185;
     --t-kw:#569cd6; --t-str:#ce9178; --t-com:#6a9955; --t-num:#b5cea8; --t-fn:#dcdcaa;
     --overlay:rgba(0,0,0,.5); --shadow:rgba(0,0,0,.55);
@@ -85,7 +85,7 @@
   .logo span{color:var(--accent)}
   .logo svg{color:var(--accent)}
   .tag{color:var(--muted);font-size:var(--fs-caption)}
-  main{max-width:1120px;margin:0 auto;padding:var(--sp-6) var(--sp-5) 60px}
+  main{max-width:1200px;margin:0 auto;padding:var(--sp-6) var(--sp-5) 60px}
   /* 분석 화면처럼 화면을 꽉 채우는 페이지를 위해 body 를 세로 flex 로 둔다 */
   body.app{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   body.app main{max-width:none;margin:0;padding:0;flex:1;min-height:0}
@@ -96,8 +96,8 @@
   h2{margin:0 0 var(--sp-3);font-size:var(--fs-headline);font-weight:600;letter-spacing:-.005em}
   table{width:100%;border-collapse:collapse}
   th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
-  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
-  .badge{display:inline-block;padding:2px 7px;border-radius:0;font-size:11px;font-weight:600;letter-spacing:.1px}
+  th{color:var(--muted);font-weight:600;font-size:12.5px}
+  .badge{display:inline-block;padding:2px 7px;border-radius:0;font-size:11.5px;font-weight:600;letter-spacing:.1px}
   .critical{background:color-mix(in srgb,var(--crit) 15%,transparent);color:var(--crit)}
   .high{background:color-mix(in srgb,var(--high) 15%,transparent);color:var(--high)}
   .medium{background:color-mix(in srgb,var(--med) 15%,transparent);color:var(--med)}
@@ -169,6 +169,18 @@
   .mi:hover .mi-ic{color:var(--accent)}
   .mi kbd{margin-left:auto;font-family:Consolas,monospace;font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:0;padding:0 4px}
   .mi-sep{height:1px;background:var(--line);margin:5px 6px}
+  /* 넓은 화면: 메뉴를 햄버거 뒤에 숨기지 않고 상단에 펼친다. 같은 링크 DOM 을 CSS 로만 눕힌다. */
+  @media (min-width:1280px){
+    header .tag,.menu-btn,.menu-pop .mi-sep,.menu-pop .mi kbd,.menu-pop a .mi-ic{display:none}
+    .menu{order:1} .drag-spacer{order:2} header > .tsep,#lang-toggle,#theme-sel,#winctl{order:3}
+    .menu-pop,.menu-pop[hidden]{display:flex;position:static;min-width:0;padding:0;border:0;box-shadow:none;
+      background:transparent;align-items:center;gap:2px;margin-left:10px}
+    .menu-pop .mi{width:auto;padding:6px 10px;color:var(--muted)}
+    .menu-pop .mi:hover{color:var(--fg)}
+    .menu-pop .mi[aria-current]{color:var(--fg);box-shadow:inset 0 -2px 0 var(--accent)}
+    .menu-pop button.mi{order:-1;font-size:0;gap:0;padding:6px 7px}
+  }
+  .mi[aria-current]{color:var(--accent)}
 </style>
 <style>
 /* ---- 공용 확인·알림 창 ----
@@ -218,8 +230,8 @@
       <a class="mi" href="/settings/"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2.2"/><circle cx="9" cy="16" r="2.2"/></svg></span>설정 · LLM</a>
       <a class="mi" href="/guide/"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9a1 1 0 0 1 1 1v15a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 3v14"/></svg></span>사용 가이드</a>
       <div class="mi-sep"></div>
-      <button class="mi" id="mi-back"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></span>뒤로 <kbd>Alt+←</kbd></button>
-      <button class="mi" id="mi-fwd"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg></span>앞으로 <kbd>Alt+→</kbd></button>
+      <button class="mi" id="mi-back" title="뒤로 (Alt+←)"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></span>뒤로 <kbd>Alt+←</kbd></button>
+      <button class="mi" id="mi-fwd" title="앞으로 (Alt+→)"><span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg></span>앞으로 <kbd>Alt+→</kbd></button>
     </div>
   </div>
   <span class="tsep"></span>
@@ -304,6 +316,11 @@
       document.addEventListener('click', close);
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     }
+    // 지금 어느 화면인지 메뉴에 표시한다. 프로젝트 홈은 포트폴리오 아래로 본다.
+    var here = location.pathname.indexOf('/project/') === 0 ? '/projects/' : location.pathname + location.search;
+    [].forEach.call(document.querySelectorAll('#menu-pop a.mi'), function (a) {
+      if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page');
+    });
     var back = document.getElementById('mi-back'), fwd = document.getElementById('mi-fwd');
     if (back) back.onclick = function () { close(); history.back(); };
     if (fwd) fwd.onclick = function () { close(); history.forward(); };
@@ -598,9 +615,27 @@
       "기본: claude-opus-5 (비우면 기본 사용)": "Default: claude-opus-5 (blank uses default)",
       "OPENAI_API_KEY 값 입력": "Enter OPENAI_API_KEY value", "기본: gpt-4o (비우면 기본 사용)": "Default: gpt-4o (blank uses default)",
       "GEMINI_API_KEY 값 입력": "Enter GEMINI_API_KEY value", "기본: gemini-3.6-flash (비우면 기본 사용)": "Default: gemini-3.6-flash (blank uses default)",
-      "wrkspc_ 로 시작하는 ID (이름 'Default' 아님)": "ID starting with wrkspc_ (not the name 'Default')"
+      "wrkspc_ 로 시작하는 ID (이름 'Default' 아님)": "ID starting with wrkspc_ (not the name 'Default')",
+      // ── 2026-12 UI 개편: 상단 메뉴 · 새 진단 · 검토 화면 ──
+      "뒤로 (Alt+←)": "Back (Alt+←)", "앞으로 (Alt+→)": "Forward (Alt+→)",
+      "프로젝트 zip 을 여기에 끌어다 놓거나 눌러서 고르세요": "Drop project zips here, or click to choose",
+      "zip 여러 개, 또는 프로젝트 zip 들을 담은 zip 하나를 올리면 각각 진단합니다": "Several zips, or one zip holding project zips, are each scanned separately",
+      "진단 옵션": "Scan options", "시크릿·설정만": "secrets and config only",
+      "눌러서 그 위험도만 보기 (다시 누르면 해제)": "Click to show only that severity (click again to clear)",
+      "판정을 마친 이슈 수": "Issues that have a verdict",
+      "단축키": "Shortcuts", "단축키 보기": "Show shortcuts", "판정": "Verdict",
+      "필터 · 묶음 기준": "Filters · grouping", "초기화": "Reset",
+      "다음 단계": "next step", "이전 단계": "previous step",
+      "다음 / 이전 이슈": "Next / previous issue", "데이터 흐름 다음 / 이전 단계": "Next / previous data-flow step",
+      "취약 확정 판정": "Mark as confirmed", "오탐 판정": "Mark as false positive",
+      "조치완료 판정": "Mark as fixed", "보류 판정": "Mark as deferred",
+      "이 탐지를 AI 에게 설명 요청": "Ask the AI to explain this finding",
+      "규칙·파일·CWE 로 이동": "Go to a rule, file or CWE",
+      "하단 분석 패널 접기 / 펼치기": "Collapse / expand the bottom panel", "이 도움말": "This help"
     };
     var PAT = [
+      [/^필터 (\d+)개 적용 중$/, "$1 filters active"],
+      [/^기준 (\d+)개$/, "$1 standards"],
       [/^탐지\s+(\d+)건$/, "$1 findings"],
       [/^탐지\s+(\d+)건\s*·\s*(.+)$/, "$1 findings · $2"],
       [/^(\d+)\s*건$/, "$1"],

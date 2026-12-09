@@ -1443,6 +1443,8 @@ def detail(request, pk: int):
         "rule_counts": scan.rule_counts,
         "file_counts": scan.file_counts[:40],
         "total": total,
+        # 판정을 마친 건수 — 검토 화면의 진행 막대
+        "audited": sum(1 for v in audit.values() if v),
         "shown": len(findings),
         "truncated": truncated,
         # 진단 시 고른 기준 — 검토 화면의 기준 셀렉트를 여기에 맞춘다

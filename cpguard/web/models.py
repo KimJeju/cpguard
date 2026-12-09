@@ -181,11 +181,16 @@ class Scan(models.Model):
         closed = [int(k) for k, v in self.audit.items() if v in CLOSED_AUDIT]
         if self.finding_count and not self.rows.exists():
             a = self.audit                                    # 인덱스 이전에 만든 스캔
-            return dict(Counter(f["severity"] for f in self.findings
-                                if a.get(str(f["id"])) not in CLOSED_AUDIT))
-        qs = self.rows.exclude(idx__in=closed) if closed else self.rows
-        return {r["severity"]: r["n"] for r in
-                qs.values("severity").annotate(n=models.Count("id"))}
+            counts = dict(Counter(f["severity"] for f in self.findings
+                                  if a.get(str(f["id"])) not in CLOSED_AUDIT))
+        else:
+            qs = self.rows.exclude(idx__in=closed) if closed else self.rows
+            counts = {r["severity"]: r["n"] for r in
+                      qs.values("severity").annotate(n=models.Count("id"))}
+        # 심각한 순으로 돌려준다 — 화면마다 배지 순서가 제각각이면 볼 때마다 찾아야 한다.
+        order = ("critical", "high", "medium", "low", "info")
+        return dict(sorted(counts.items(),
+                           key=lambda kv: order.index(kv[0]) if kv[0] in order else len(order)))
 
     @property
     def audit_summary(self) -> dict[str, int]:

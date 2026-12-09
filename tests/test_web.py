@@ -616,6 +616,41 @@ def test_workbench_ships_the_live_count_hooks():
     assert "applyAuditDelta" in html           # 판정 시 증감
 
 
+def test_workbench_keeps_the_list_and_the_verdict_within_reach():
+    """필터는 접혀 있고(검색만 밖), 판정 버튼은 스크롤 밖 고정 영역에 있고, 감사 진행이 보인다."""
+    c = Client()
+    pk = _seed_scan(c)
+    html = c.get(f"/scan/{pk}/", SERVER_NAME="127.0.0.1").content.decode()
+    q, fold, sev = html.index('id="q"'), html.index('id="morefilt"'), html.index('id="fsev"')
+    assert q < fold < sev                       # 검색은 접힌 영역 앞, 셀렉트는 그 안
+    assert html.index('id="detail"') < html.index('id="verdict"')
+    assert 'id="stepper"' in html and "renderStepper" in html
+    assert 'id="keys-ov"' in html and 'id="p-aud"' in html
+    # 판정하면 진행 막대의 초기값이 따라온다
+    c.post(f"/scan/{pk}/audit/", {"index": 0, "status": "fixed"})
+    html = c.get(f"/scan/{pk}/", SERVER_NAME="127.0.0.1").content.decode()
+    # 같은 프로젝트의 앞선 스캔에서 판정을 이어받을 수 있어 건수는 모델에서 읽는다
+    from cpguard.web.models import Scan
+    n = sum(1 for v in Scan.objects.get(pk=pk).audit.values() if v)
+    assert n >= 1 and f'id="c-aud">{n}<' in html
+
+
+def test_severity_badges_come_out_most_severe_first():
+    from cpguard.web.models import Scan
+    c = Client()
+    counts = list(Scan.objects.get(pk=_seed_scan(c)).open_severity_counts)
+    order = ["critical", "high", "medium", "low", "info"]
+    assert counts == [s for s in order if s in counts]
+
+
+def test_home_puts_the_upload_first():
+    c = Client()
+    _seed_scan(c)
+    body = c.get("/", SERVER_NAME="127.0.0.1").content.decode()
+    assert body.index('id="drop"') < body.index("위험도 분포")
+    assert 'id="opts"' in body and 'name="standards"' in body
+
+
 def _nested_zip(inner: dict[str, dict[str, str]], extra: dict[str, str] | None = None) -> io.BytesIO:
     """zip 안에 zip 을 넣은 아카이브. extra 는 zip 이 아닌 동봉 파일."""
     outer = io.BytesIO()

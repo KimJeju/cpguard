@@ -37,6 +37,23 @@
   .empty-hint { color: var(--muted); font-size: 13px; padding: 8px 0; }
   .secrets-toggle { border: 1px solid var(--line); border-radius:0; padding: 10px 12px; background: var(--panel-2); }
   @media (max-width: 720px) { .tiles { grid-template-columns: repeat(2, 1fr); } .grid2 { grid-template-columns: 1fr; } }
+  /* ---- 새 진단: 이 화면에서 가장 먼저 하는 일 ---- */
+  .upform { display:flex; gap:12px; align-items:stretch; margin-top:14px }
+  .drop { position:relative; flex:1; display:flex; flex-direction:column; justify-content:center; gap:4px;
+          min-height:92px; padding:16px 20px; border:1.5px dashed var(--ln); background:var(--panel-2); cursor:pointer;
+          transition:border-color .12s, background .12s }
+  .drop input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
+  .drop b { font-size:var(--fs-headline); font-weight:600 }
+  .drop:hover, .drop.over, .drop:focus-within { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 9%,var(--panel-2)) }
+  .drop.has { border-style:solid; border-color:var(--accent) }
+  .btn.start { font-size:var(--fs-headline); padding:0 30px }
+  .opts { margin-top:14px }
+  .opts > summary, .fold > summary { cursor:pointer; user-select:none; font-weight:600 }
+  .opts > summary:hover, .fold > summary:hover { color:var(--accent) }
+  .fold > summary h2 { display:inline; margin:0 }
+  .fold[open] > summary { margin-bottom:var(--sp-3) }
+  tr.rowlink { cursor:pointer } tr.rowlink:hover td { background:var(--hover) }
+  @media (max-width: 720px) { .upform { flex-direction:column } .btn.start { padding:12px } }
   /* 업로드 로딩 오버레이 — 진단 시작 후 진행 페이지로 넘어가기 전 대기 표시 */
   .loading-ov { position:fixed; inset:0; z-index:200; display:none; align-items:center; justify-content:center;
     background:var(--overlay) }
@@ -59,60 +76,22 @@
 {% block content %}
   {% if error %}<div class="err">{{ error }}</div>{% endif %}
 
-  <!-- 상태 타일 -->
-  <div class="tiles">
-    <div class="tile accent"><div class="tn">{{ stats.total }}</div><div class="tl">총 탐지 (프로젝트별 최신)</div></div>
-    <div class="tile crit"><div class="tn">{{ stats.crit_high }}</div><div class="tl">심각 · 높음</div></div>
-    <div class="tile"><div class="tn">{{ stats.projects }}</div><div class="tl">프로젝트 · 스캔 {{ stats.scans }}회</div></div>
-    <div class="tile {% if stats.new_total %}crit{% else %}good{% endif %}"><div class="tn">{% if stats.new_total %}+{{ stats.new_total }}{% else %}0{% endif %}</div><div class="tl">최근 신규</div></div>
-  </div>
-
-  <div class="grid2" style="margin-bottom:16px">
-    <!-- 위험도 분포 -->
-    <div class="card" style="margin:0">
-      <h2>위험도 분포</h2>
-      {% if stats.total %}
-        {% for r in sev_rows %}
-        <div class="dbar">
-          <span class="lab"><span class="dot s-{{ r.key }}"></span>{{ r.label }}</span>
-          <span class="track"><span class="fill s-{{ r.key }}" style="width:{% widthratio r.n stats.sev_max 100 %}%"></span></span>
-          <span class="n">{{ r.n }}</span>
-        </div>
-        {% endfor %}
-      {% else %}
-        <p class="empty-hint">아직 스캔 결과가 없습니다. 아래에서 프로젝트를 올려 진단을 시작하세요.</p>
-      {% endif %}
-    </div>
-
-    <!-- 상위 탐지 규칙 -->
-    <div class="card" style="margin:0">
-      <h2>상위 탐지 규칙</h2>
-      {% if stats.top_rules %}
-        {% for rid, n in stats.top_rules %}
-        <div class="rule-bar">
-          <div class="rn"><code>{{ rid }}</code><div class="rt" style="width:{% widthratio n stats.top_rules_max 100 %}%"></div></div>
-          <div class="rc">{{ n }}</div>
-        </div>
-        {% endfor %}
-      {% else %}
-        <p class="empty-hint">데이터가 쌓이면 가장 많이 나온 규칙이 여기 정렬됩니다.</p>
-      {% endif %}
-    </div>
-  </div>
-
   <!-- 업로드 -->
   <div class="card">
     <h2>{% if secrets_mode %}시크릿·설정 빠른 점검{% else %}프로젝트 업로드{% endif %}</h2>
     <p class="muted">소스 프로젝트를 zip 으로 올리면 자동으로 해제해 진단합니다.
        지원: <code>.js</code> <code>.ts</code> <code>.py</code> <code>.java</code> <code>.kt</code> <code>.go</code> <code>.rb</code> <code>.cpp</code> <code>.c</code> <code>.swift</code> <code>.cs</code>
-       {% if not secrets_mode %}(데이터 흐름 + 패턴 두 축){% else %}(패턴 축만 — 하드코딩 비밀정보·개인정보·설정 점검){% endif %}
-       <br><span style="font-size:12px">여러 프로젝트를 한 번에: zip 여러 개를 선택하거나, 프로젝트 zip 들을 담은 zip 하나를 올리면 각각 진단합니다.</span></p>
+       {% if not secrets_mode %}(데이터 흐름 + 패턴 두 축){% else %}(패턴 축만 — 하드코딩 비밀정보·개인정보·설정 점검){% endif %}</p>
 
-    <form id="scanform" method="post" action="{% url 'upload' %}" enctype="multipart/form-data"
-          style="display:flex;gap:12px;align-items:center;margin-top:14px">
+    <form id="scanform" method="post" action="{% url 'upload' %}" enctype="multipart/form-data" class="upform">
       {% csrf_token %}
-      <input id="archive" type="file" name="archive" accept=".zip" multiple required style="color:var(--muted);flex:1">
-      <button class="btn" type="submit">진단 시작</button>
+      <!-- 파일 입력이 영역 전체를 덮는다 — 끌어다 놓기는 브라우저 기본 동작 그대로 쓴다 -->
+      <label class="drop" id="drop">
+        <input id="archive" type="file" name="archive" accept=".zip" multiple required>
+        <b>프로젝트 zip 을 여기에 끌어다 놓거나 눌러서 고르세요</b>
+        <span class="muted">zip 여러 개, 또는 프로젝트 zip 들을 담은 zip 하나를 올리면 각각 진단합니다</span>
+      </label>
+      <button class="btn start" type="submit">진단 시작</button>
     </form>
 
     <div id="filewrap" hidden style="margin-top:12px">
@@ -123,7 +102,9 @@
       <ul id="filelist" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px"></ul>
     </div>
 
-    <fieldset style="margin-top:16px;border:1px solid var(--line);padding:10px 14px 12px">
+    <details class="opts" id="opts"{% if secrets_mode %} open{% endif %}>
+      <summary>진단 옵션 <span class="muted" id="optsum"></span></summary>
+    <fieldset style="margin-top:10px;border:1px solid var(--line);padding:10px 14px 12px">
       <legend class="muted" style="font-size:12px;padding:0 6px">점검 기준 — 어떤 레퍼런스로 판정할지 (복수 선택)</legend>
       <div style="display:flex;gap:16px;flex-wrap:wrap">
         {% for s in standards %}
@@ -173,7 +154,51 @@
         {% if providers %}LLM 사용 가능: {{ providers|join:", " }}{% else %}LLM 키 없음 — <a href="{% url 'settings' %}">설정</a>에서 추가{% endif %}
       </span>
     </div>
+    </details>
   </div>
+
+  {% if stats.scans %}
+  <!-- 상태 타일 -->
+  <div class="tiles">
+    <div class="tile accent"><div class="tn">{{ stats.total }}</div><div class="tl">총 탐지 (프로젝트별 최신)</div></div>
+    <div class="tile crit"><div class="tn">{{ stats.crit_high }}</div><div class="tl">심각 · 높음</div></div>
+    <div class="tile"><div class="tn">{{ stats.projects }}</div><div class="tl">프로젝트 · 스캔 {{ stats.scans }}회</div></div>
+    <div class="tile {% if stats.new_total %}crit{% else %}good{% endif %}"><div class="tn">{% if stats.new_total %}+{{ stats.new_total }}{% else %}0{% endif %}</div><div class="tl">최근 신규</div></div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:16px">
+    <!-- 위험도 분포 -->
+    <div class="card" style="margin:0">
+      <h2>위험도 분포</h2>
+      {% if stats.total %}
+        {% for r in sev_rows %}
+        <div class="dbar">
+          <span class="lab"><span class="dot s-{{ r.key }}"></span>{{ r.label }}</span>
+          <span class="track"><span class="fill s-{{ r.key }}" style="width:{% widthratio r.n stats.sev_max 100 %}%"></span></span>
+          <span class="n">{{ r.n }}</span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty-hint">아직 스캔 결과가 없습니다. 아래에서 프로젝트를 올려 진단을 시작하세요.</p>
+      {% endif %}
+    </div>
+
+    <!-- 상위 탐지 규칙 -->
+    <div class="card" style="margin:0">
+      <h2>상위 탐지 규칙</h2>
+      {% if stats.top_rules %}
+        {% for rid, n in stats.top_rules %}
+        <div class="rule-bar">
+          <div class="rn"><code>{{ rid }}</code><div class="rt" style="width:{% widthratio n stats.top_rules_max 100 %}%"></div></div>
+          <div class="rc">{{ n }}</div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty-hint">데이터가 쌓이면 가장 많이 나온 규칙이 여기 정렬됩니다.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
 
   {% if projects %}
   <div class="card">
@@ -181,7 +206,7 @@
     <table>
       <tr><th>프로젝트</th><th>최근 스캔</th><th>탐지</th><th>신규 / 해결</th><th>위험도 분포</th><th></th></tr>
       {% for s in projects %}
-      <tr>
+      <tr class="rowlink" data-href="{% url 'project_home' s.project|default:s.name %}">
         <td><a href="{% url 'project_home' s.project|default:s.name %}"><b>{{ s.project|default:s.name }}</b></a></td>
         <td class="muted">{{ s.created_at|date:"Y-m-d H:i" }}</td>
         <td><b>{{ s.finding_count }}</b></td>
@@ -274,8 +299,8 @@
     {% endif %}
   </div>
 
-  <div class="card">
-    <h2>탐지 범위</h2>
+  <details class="card fold">
+    <summary><h2>탐지 범위</h2></summary>
     <table>
       <tr><th>축</th><th>대상 언어</th><th>점검 항목</th></tr>
       <tr>
@@ -294,7 +319,7 @@
         <td class="muted">알려진 취약점(CVE) 매칭 · 컴포넌트 목록(SBOM, 부록 E) · 라이선스(잠금파일이 값을 들고 있는 npm·composer)</td>
       </tr>
     </table>
-  </div>
+  </details>
 
 <div class="loading-ov" id="loading-ov">
   <div class="loading-box">
@@ -335,6 +360,7 @@
   function sync() { input.files = dt.files; render(); }
   function render() {
     var n = dt.files.length; wrap.hidden = (n === 0);
+    document.getElementById('drop').classList.toggle('has', n > 0);
     var tot = 0; for (var i = 0; i < n; i++) tot += dt.files[i].size;
     sum.textContent = '선택한 파일 ' + n + '개 · ' + fmt(tot);
     list.innerHTML = '';
@@ -358,5 +384,33 @@
   });
   if (clr) clr.addEventListener('click', function () { dt = new DataTransfer(); sync(); });
 })();
+
+// 끌어다 놓는 중임을 보여 준다(놓는 처리 자체는 파일 입력의 기본 동작).
+(function () {
+  var drop = document.getElementById('drop');
+  if (!drop) return;
+  ['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function () { drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function () { drop.classList.remove('over'); }); });
+})();
+
+// 접힌 옵션이 지금 어떤 상태인지 요약에 적는다 — 펼치지 않아도 무엇으로 도는지 보이게.
+(function () {
+  var box = document.getElementById('opts'), sum = document.getElementById('optsum');
+  if (!box) return;
+  function on(name) { var e = document.querySelector('[name="' + name + '"][form="scanform"]'); return e && e.checked; }
+  function draw() {
+    var parts = ['기준 ' + document.querySelectorAll('[name="standards"]:checked').length + '개'];
+    if (on('secrets_only')) parts.push('시크릿·설정만');
+    if (on('triage')) parts.push('LLM 트리아지');
+    if (on('sca')) parts.push('SCA');
+    sum.innerHTML = '— ' + parts.map(function (p) { return '<span>' + p + '</span>'; }).join(', ');  // 조각별로 감싸야 영문 사전이 맞는다
+  }
+  box.addEventListener('change', draw); draw();
+})();
+
+// 프로젝트 행 어디를 눌러도 그 프로젝트로 간다(행 안의 링크·버튼은 제 동작대로).
+[].forEach.call(document.querySelectorAll('tr.rowlink'), function (tr) {
+  tr.addEventListener('click', function (e) { if (!e.target.closest('a,button,input')) location.href = tr.dataset.href; });
+});
 </script>
 {% endblock %}

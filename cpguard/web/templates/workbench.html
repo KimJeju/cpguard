@@ -14,7 +14,7 @@
   .pane { display:flex; flex-direction:column; min-width:0; min-height:0; overflow:hidden }
   .pane-head { padding:7px 12px; border-bottom:1px solid var(--line); background:var(--panel);
                display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:0 0 auto }
-  .pane-head h3 { margin:0; font-size:11.5px; letter-spacing:.5px; text-transform:uppercase; color:var(--muted) }
+  .pane-head h3 { margin:0; font-size:12.5px; font-weight:600; color:var(--muted) }
   .pane-body { overflow:auto; flex:1; min-height:0 }
   .gutter { background:transparent; cursor:col-resize; position:relative }
   .gutter:hover, .gutter.drag { background:color-mix(in srgb,var(--accent) 35%,transparent) }
@@ -24,39 +24,75 @@
   .bottom { height:var(--bh); display:flex; flex-direction:column; border-top:1px solid var(--line); flex:0 0 auto; min-height:0 }
   .bottom.hidden { display:none }
   .tabs { display:flex; gap:2px; padding:0 8px; background:var(--panel); border-bottom:1px solid var(--line); flex:0 0 auto; align-items:center }
-  .tab { padding:7px 12px; font-size:11.5px; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; user-select:none }
+  .tab { padding:7px 12px; font-size:12.5px; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; user-select:none }
   .tab.on { color:var(--fg); border-bottom-color:var(--accent) }
   .tab-body { flex:1; overflow:auto; min-height:0; display:none }
   .tab-body.on { display:block }
 
   /* ---- 요약 바 ---- */
   .summary { display:flex; gap:6px; align-items:center; padding:6px 12px; border-bottom:1px solid var(--line);
-             background:var(--panel-2); flex-wrap:wrap; font-size:12px; flex:0 0 auto }
+             background:var(--panel-2); flex-wrap:wrap; font-size:12.5px; flex:0 0 auto }
   .summary .name { font-weight:650 } .summary .sep { color:var(--line) }
   /* 위험도 도트 (이모지 대체 · 모던 IDE) */
   .sd { display:inline-block; width:8px; height:8px; border-radius:50%; vertical-align:middle; flex:0 0 auto }
   .sd-critical{ background:var(--crit) } .sd-high{ background:var(--high) } .sd-medium{ background:var(--med) }
   .sd-low{ background:var(--low) } .sd-info{ background:var(--muted) }
   .tf-ic { color:var(--ln); font-size:11px }
-  .crumb { color:var(--muted); font-size:11.5px; font-family:Consolas,monospace; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0 }
+  .crumb { color:var(--muted); font-size:12px; font-family:Consolas,monospace; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0 }
   .crumb b { color:var(--fg) }
+
+  /* 위험도 배지가 곧 필터 */
+  #c-sev .badge { cursor:pointer; border:1px solid transparent; margin-right:3px }
+  #c-sev .badge:hover, #c-sev .badge.on { border-color:currentColor }
+  #c-sev.filtered .badge:not(.on) { opacity:.4 }
+  .prog { display:inline-flex; align-items:center; gap:6px }
+  .prog progress { width:84px; height:6px; accent-color:var(--low) }
+
+  /* ---- 필터 접기: 검색만 늘 보이고 나머지는 접어 목록에 자리를 준다 ---- */
+  .morefilt { width:100% }
+  .morefilt > summary { cursor:pointer; user-select:none; font-size:12px; color:var(--muted); display:flex; align-items:center; gap:8px; list-style:none; min-height:24px }
+  .morefilt > summary::-webkit-details-marker { display:none }
+  .morefilt > summary::before { content:'\25B8' } .morefilt[open] > summary::before { content:'\25BE' }
+  .morefilt > summary:hover { color:var(--fg) }
+  .morefilt > summary.active { color:var(--accent); font-weight:600 }
+  .morefilt > summary .toolbtn { margin-left:auto; padding:1px 8px }
+  .morefilt .filters { margin-top:6px }
+  .pane-foot { flex:0 0 auto; display:flex; gap:6px; align-items:center; padding:7px 12px; border-top:1px solid var(--line); background:var(--panel) }
+  .pane-foot select { flex:1; min-width:0; background:var(--sunken); color:var(--fg); border:1px solid var(--line); padding:5px 8px; font-size:12.5px; font-family:inherit }
+
+  /* ---- 흐름 단계 띠: 입력이 싱크까지 가는 길을 코드 위에 눕혀 보여 준다 ---- */
+  .stepper { display:flex; align-items:center; padding:7px 12px; border-bottom:1px solid var(--line); background:var(--panel-2);
+             overflow-x:auto; flex:0 0 auto; white-space:nowrap }
+  .stepper[hidden] { display:none }
+  .st { display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border:1px solid var(--line); background:var(--panel);
+        color:var(--muted); font-size:12px; cursor:pointer; font-family:inherit; flex:0 0 auto }
+  .st b { color:var(--fg) } .st span { font-family:Consolas,monospace; font-size:11.5px }
+  .st:hover { border-color:var(--accent); color:var(--fg) }
+  .st.st-source { border-color:color-mix(in srgb,var(--med) 65%,var(--line)) }
+  .st.st-sink { border-color:color-mix(in srgb,var(--crit) 65%,var(--line)) }
+  .st.cur { background:var(--sel); color:var(--fg); border-color:var(--accent); box-shadow:inset 0 -2px 0 var(--accent) }
+  .stepper > i { flex:0 0 16px; height:1px; background:var(--ln) }
+  .stepper .sthint { margin-left:auto; padding-left:14px; color:var(--muted); font-size:11.5px; flex:0 0 auto }
+
+  .keys { border-collapse:collapse; width:100% } .keys td { padding:5px 0; font-size:12.5px; border:0 }
+  .keys td:first-child { width:130px; white-space:nowrap }
 
   /* ---- 탐색기 ---- */
   .filters { display:flex; flex-direction:column; gap:6px; width:100% }
   .filters input:not([type=checkbox]), .filters select { width:100%; background:var(--sunken); color:var(--fg); border:1px solid var(--line);
-       border-radius:0; padding:5px 8px; font-size:12px; font-family:inherit }
+       border-radius:0; padding:5px 8px; font-size:12.5px; font-family:inherit }
   .group { border-bottom:1px solid var(--line) }
-  .group-hd { padding:5px 12px; font-size:11px; font-weight:700; color:var(--muted); background:var(--panel-2); cursor:pointer;
+  .group-hd { padding:6px 12px; font-size:12px; font-weight:700; color:var(--muted); background:var(--panel-2); cursor:pointer;
               display:flex; justify-content:space-between; user-select:none }
   .group.closed .issue { display:none }
   /* 체크박스를 왼쪽에 두고 두 줄이 그 오른쪽에 쌓이게 한다. 두 줄은 여전히 .issue 의
      직계 자식이라 아래의 말줄임 규칙이 그대로 걸린다. */
   .issue { display:grid; grid-template-columns:auto 1fr; column-gap:8px; align-items:start;
-           padding:6px 12px 6px 12px; border-bottom:1px solid var(--line-2); cursor:pointer; font-size:12px; line-height:1.45 }
+           padding:7px 12px; border-bottom:1px solid var(--line-2); cursor:pointer; font-size:13px; line-height:1.45 }
   .issue .pick { grid-row:1 / span 2; align-self:center }
   .issue:hover { background:var(--hover) } .issue.sel { background:var(--sel); box-shadow:inset 3px 0 0 var(--accent) }
   .issue > div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-  .issue .rid { font-weight:700 } .issue .loc { color:var(--muted); font-size:11px; font-family:Consolas,monospace }
+  .issue .rid { font-weight:700 } .issue .loc { color:var(--muted); font-size:11.5px; font-family:Consolas,monospace }
   /* 감사 상태별 행 배경 — 확정 옅은빨강 · 오탐 주황 · 조치완료 옅은초록 · 보류 옅은노랑 */
   .issue.a-confirmed      { background:color-mix(in srgb, var(--crit) 14%, transparent) }
   .issue.a-false_positive { background:color-mix(in srgb, var(--high) 22%, transparent) }
@@ -69,7 +105,7 @@
   .nclose { flex:0 0 auto; background:transparent; border:1px solid transparent; color:inherit; opacity:.6;
             cursor:pointer; font-size:16px; line-height:1; padding:0 6px; margin:-2px -6px 0 0 }
   .nclose:hover { opacity:1; border-color:currentColor }
-  .sev { display:inline-block; font-size:10.5px; font-weight:800; margin-right:5px; letter-spacing:.3px }
+  .sev { display:inline-block; font-size:11px; font-weight:800; margin-right:5px; letter-spacing:.3px }
   .sev-critical { color:var(--crit) } .sev-high { color:var(--high) } .sev-medium { color:var(--med) } .sev-low { color:var(--accent) } .sev-info { color:var(--muted) }
   .newtag { font-size:10px; font-weight:800; background:var(--accent); color:var(--on-accent); border-radius:0; padding:0 5px; margin-left:6px; vertical-align:middle }
   .fptag { font-size:10px; font-weight:800; background:var(--elev); color:var(--med); border-radius:0; padding:0 5px; margin-left:6px; vertical-align:middle }
@@ -94,20 +130,21 @@
   table.ft td.mono { font-family:Consolas,monospace; font-size:11.5px; color:var(--muted) }
 
   /* ---- 코드 뷰어 ---- */
-  .code { font-family:Consolas,"D2Coding",monospace; font-size:12.5px; line-height:1.6 }
+  .code { font-family:Consolas,"D2Coding",monospace; font-size:13px; line-height:1.6 }
   .code table { border-collapse:collapse; width:100% }
   .code td.ln { width:1%; text-align:right; padding:0 10px 0 12px; color:var(--ln); user-select:none; white-space:nowrap; border-right:1px solid var(--line) }
   .code td.gut { width:1%; padding:0 4px; font-size:10px; text-align:center }
   .code td.src { padding:0 12px; white-space:pre }
   .code tr.hl-sink { background:color-mix(in srgb,var(--crit) 16%,transparent) } .code tr.hl-source { background:color-mix(in srgb,var(--med) 16%,transparent) } .code tr.hl-step { background:color-mix(in srgb,var(--accent) 14%,transparent) }
   .code tr.cur td.ln { color:var(--accent); font-weight:700 } .code tr.cur { outline:1px solid color-mix(in srgb,var(--accent) 50%,transparent) }
-  .badge-step { font-size:10px; padding:0 5px; border-radius:0; margin-left:8px; background:var(--elev); color:var(--muted) }
+  .badge-step { font-size:11px; padding:0 6px; border-radius:0; margin-left:10px; background:var(--elev); color:var(--fg); font-family:inherit }
+  .hl-sink .badge-step { background:color-mix(in srgb,var(--crit) 40%,transparent) } .hl-source .badge-step { background:color-mix(in srgb,var(--med) 40%,transparent) }
 
   /* ---- 인스펙터 ---- */
-  .kv { display:grid; grid-template-columns:84px 1fr; gap:4px 10px; font-size:12px; padding:12px }
+  .kv { display:grid; grid-template-columns:84px 1fr; gap:5px 10px; font-size:13px; padding:12px }
   .kv dt { color:var(--muted) } .kv dd { margin:0; word-break:break-all }
   .flow { border-top:1px solid var(--line) }
-  .flow-step { padding:6px 12px; border-bottom:1px solid var(--line-2); cursor:pointer; font-size:12px }
+  .flow-step { padding:6px 12px; border-bottom:1px solid var(--line-2); cursor:pointer; font-size:12.5px }
   .flow-step:hover { background:var(--hover) } .flow-step.cur { background:var(--sel) }
   .flow-step .k { display:inline-block; width:78px; color:var(--muted); font-size:11px } .flow-step code { font-size:11.5px }
   /* ---- 체크박스 공통 ---- */
@@ -122,15 +159,22 @@
   /* 버튼에 붙는 단축키 표시 */
   .kb { display:inline-block; margin-left:5px; padding:0 4px; font-size:10px; line-height:14px;
         border:1px solid var(--line); border-radius:2px; color:var(--muted) }
-  .ab.on .kb { border-color:var(--on-accent); color:var(--on-accent) }
+  .ab.on .kb { border-color:var(--c); color:var(--fg) }
   /* 5개를 flex-wrap 으로 흘리면 폭이 제각각이고 마지막 하나만 아래 줄에 남는다.
      2열 격자로 고정한다 — 판정 4개가 q w / e r 자판 배열과 그대로 겹쳐 눈이 덜 헤맨다.
      '미확인'(해제)은 성격이 달라 맨 위에 한 줄로 뺀다. */
-  .audit-btns { display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:10px 12px 0; border-top:1px solid var(--line) }
-  .ab { display:flex; align-items:center; justify-content:center; gap:2px; min-width:0; padding:7px 8px;
-        font-size:11.5px; border-radius:0; border:1px solid var(--line); background:transparent; color:var(--muted); cursor:pointer }
-  .ab[data-audit=""] { grid-column:1 / -1 }
-  .ab:hover { border-color:var(--accent); color:var(--fg) } .ab.on { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:700 }
+  .audit-btns { display:grid; grid-template-columns:1fr 1fr; gap:6px }
+  .ab { display:flex; align-items:center; justify-content:center; gap:2px; min-width:0; padding:9px 8px; --c:var(--muted);
+        font-size:13px; border-radius:0; border:1px solid var(--line); background:transparent; color:var(--fg); cursor:pointer; font-family:inherit }
+  .ab::before { content:''; width:8px; height:8px; background:var(--c); margin-right:7px; flex:0 0 auto }
+  .ab[data-audit=confirmed] { --c:var(--crit) } .ab[data-audit=false_positive] { --c:var(--high) }
+  .ab[data-audit=fixed] { --c:var(--low) } .ab[data-audit=deferred] { --c:var(--med) }
+  .ab[data-audit=""] { grid-column:1 / -1; --c:var(--ln); padding:6px 8px }
+  .ab:hover { border-color:var(--c) } .ab.on { background:color-mix(in srgb,var(--c) 26%,transparent); border-color:var(--c); font-weight:700 }
+  /* 판정은 인스펙터 아래에 붙여 둔다 — 흐름이 길어도 스크롤 밖으로 밀려나지 않게 */
+  .verdict { flex:0 0 auto; border-top:1px solid var(--line); background:var(--panel); padding:10px 12px }
+  .verdict[hidden] { display:none }
+  .verdict-hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px; color:var(--muted) }
   /* ---- 일괄 판정 확인 창 ---- */
   .modal-ov { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; z-index:60;
               align-items:center; justify-content:center }
@@ -157,7 +201,7 @@
   .note-save:disabled { opacity:.5; cursor:default }
   .note-status { font-size:11.5px; color:var(--muted) }
   .empty { padding:28px 16px; color:var(--muted); text-align:center; font-size:13px }
-  .toolbtn { background:transparent; border:1px solid var(--line); color:var(--muted); border-radius:0; padding:3px 8px; font-size:11.5px; cursor:pointer; text-decoration:none; white-space:nowrap }
+  .toolbtn { background:transparent; border:1px solid var(--line); color:var(--muted); border-radius:0; padding:4px 9px; font-size:12px; cursor:pointer; text-decoration:none; white-space:nowrap }
   .toolbtn:hover { border-color:var(--accent); color:var(--fg); text-decoration:none } .toolbtn.on { color:var(--fg); border-color:var(--accent) }
   .export { position:relative }
   .export > summary { list-style:none; display:inline-block }
@@ -233,7 +277,9 @@
   <span class="sep">|</span>
   <span title="오탐·보류·조치완료로 판정하면 즉시 줄어듭니다">조치대상 <b id="c-open">{{ scan.open_count }}</b></span>
   <span class="muted" title="스캔이 찾은 최초 건수 — 감사로 바뀌지 않습니다">/ 최초 {{ total }}</span>
-  <span id="c-sev">{% for sev, n in counts.items %}<span class="badge {{ sev }}">{{ sev|upper }} {{ n }}</span>{% endfor %}</span>
+  <span id="c-sev" title="눌러서 그 위험도만 보기 (다시 누르면 해제)">{% for sev, n in counts.items %}<span class="badge {{ sev }}" data-sev="{{ sev }}">{{ sev|upper }} {{ n }}</span>{% endfor %}</span>
+  <span class="sep">|</span>
+  <span class="prog" title="판정을 마친 이슈 수">감사 <b id="c-aud">{{ audited }}</b>/{{ total }}<progress id="p-aud" max="{{ total|default:1 }}" value="{{ audited }}"></progress></span>
   {% if prev %}
     <span class="sep">|</span>
     <span class="badge v-true_positive" title="이전 스캔({{ prev.created_at|date:'m-d H:i' }}) 대비">신규 +{{ scan.new_count }}</span>
@@ -241,7 +287,7 @@
     {% if carried %}<span class="badge" title="지문이 같은 이슈의 지난 판정·의견을 그대로 가져왔습니다">판정 승계 {{ carried }}</span>{% endif %}
   {% endif %}
   <span style="margin-left:auto;display:flex;gap:6px;align-items:center">
-    <span class="muted" style="font-size:11px"><kbd>Ctrl</kbd>+<kbd>P</kbd> 이동 · <kbd>j</kbd>/<kbd>k</kbd> 이슈 · <kbd>n</kbd>/<kbd>p</kbd> 단계 · <kbd>Esc</kbd> 패널</span>
+    <button class="toolbtn" id="help-btn" title="단축키 보기">단축키 <kbd>?</kbd></button>
     <button class="toolbtn" id="tgl-left" title="탐색기 접기/펼치기">◧</button>
     <button class="toolbtn" id="tgl-bottom" title="분석 패널">▭</button>
     <button class="toolbtn" id="tgl-right" title="인스펙터 접기/펼치기">◨</button>
@@ -287,6 +333,10 @@
       </span>
       <div class="filters">
         <input id="q" type="search" placeholder="규칙·파일·메시지·CWE 필터">
+      </div>
+      <details class="morefilt" id="morefilt">
+        <summary><span id="fcount">필터 · 묶음 기준</span><button type="button" class="toolbtn" id="freset" hidden>초기화</button></summary>
+        <div class="filters">
         <div style="display:flex;gap:6px">
           <select id="fsev">
             <option value="">위험도 전체</option><option value="critical">critical</option><option value="high">high</option>
@@ -322,8 +372,8 @@
         <label class="muted cb-label">
           <input type="checkbox" class="cb" id="hideAudited"> <span>감사 완료 숨기기</span>
         </label>
-      </div>
-      <div class="filters" style="padding-top:0">
+        </div>
+        <div class="filters">
         <!-- 검색창과 두 셀렉트를 한 줄에 두면 패널 폭에서 입력칸이 눌려 글자가 안 보인다.
              입력을 제 줄로 올리고 조건 셀렉트는 아래 줄에 나란히 둔다. -->
         <input id="fflow" type="search" style="width:100%"
@@ -341,22 +391,21 @@
           </select>
         </div>
       </div>
-      <div class="filters" style="padding-top:0">
-        <div style="display:flex;gap:6px;align-items:center">
-          <select id="bulkstate" title="지금 목록에 보이는 이슈 전부를 한 번에 판정합니다">
-            <option value="">일괄 판정…</option>
-            <option value="confirmed">취약 확정</option>
-            <option value="false_positive">오탐</option>
-            <option value="fixed">조치완료</option>
-            <option value="deferred">보류</option>
-            <option value="none">감사 해제</option>
-          </select>
-          <button class="toolbtn" id="bulkgo">적용</button>
-          <span class="muted" id="bulkhint" style="font-size:11px"></span>
-        </div>
-      </div>
+      </details>
     </div>
     <div class="pane-body" id="tree"></div>
+    <div class="pane-foot">
+      <select id="bulkstate" title="지금 목록에 보이는 이슈 전부를 한 번에 판정합니다">
+        <option value="">일괄 판정…</option>
+        <option value="confirmed">취약 확정</option>
+        <option value="false_positive">오탐</option>
+        <option value="fixed">조치완료</option>
+        <option value="deferred">보류</option>
+        <option value="none">감사 해제</option>
+      </select>
+      <button class="toolbtn" id="bulkgo">적용</button>
+      <span class="muted" id="bulkhint" style="font-size:11px"></span>
+    </div>
   </div>
   <div class="gutter" id="g-left"></div>
 
@@ -371,6 +420,7 @@
           <button class="toolbtn" id="goto-line" title="줄 이동">줄 이동</button>
         </span>
       </div>
+      <div class="stepper" id="stepper" hidden></div>
       <div class="pane-body code" id="code"><div class="empty">왼쪽에서 이슈를 선택하세요.</div></div>
     </div>
     <div class="gutter-h" id="g-bottom"></div>
@@ -409,6 +459,7 @@
   <div class="pane" id="right">
     <div class="pane-head"><h3>상세</h3></div>
     <div class="pane-body" id="detail"><div class="empty">선택된 이슈가 없습니다.</div></div>
+    <div class="verdict" id="verdict" hidden></div>
   </div>
 </div>
 </div>
@@ -438,6 +489,14 @@
   </div>
 </div>
 
+<div class="modal-ov" id="keys-ov">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="keys-title">
+    <h4 id="keys-title">단축키</h4>
+    <div class="body"><table class="keys" id="keys-body"></table></div>
+    <div class="foot"><button id="keys-close" class="primary">닫기</button></div>
+  </div>
+</div>
+
 <div id="ctxm"></div>
 
 {{ findings|json_script:"data-findings" }}
@@ -463,10 +522,15 @@
   const SEV_BADGE_ORDER = ['critical', 'high', 'medium', 'low', 'info'];
   function renderCounts() {
     el('c-open').textContent = openCount;
-    el('c-sev').innerHTML = SEV_BADGE_ORDER.filter(s => openSev[s])
-      .map(s => `<span class="badge ${s}">${s.toUpperCase()} ${openSev[s]}</span>`).join('');
+    // 배지가 위험도 필터를 겸한다. 걸려 있는 위험도는 건수가 0 이어도 남겨 둬야 풀 수 있다.
+    el('c-sev').innerHTML = SEV_BADGE_ORDER.filter(s => openSev[s] || ws.sev === s)
+      .map(s => `<span class="badge ${s}${ws.sev === s ? ' on' : ''}" data-sev="${s}">${s.toUpperCase()} ${openSev[s] || 0}</span>`).join('');
+    el('c-sev').classList.toggle('filtered', !!ws.sev);
   }
+  let audCount = {{ audited }};
   function applyAuditDelta(f, before, after) {
+    const da = (after ? 1 : 0) - (before ? 1 : 0);
+    if (da) { audCount += da; el('c-aud').textContent = audCount; el('p-aud').value = audCount; }
     const wasOpen = !CLOSED_AUDIT.has(before || '');
     const nowOpen = !CLOSED_AUDIT.has(after || '');
     if (wasOpen === nowOpen) return;
@@ -572,7 +636,29 @@
     }
     ws._stdInit = true;
     el('fstd').value = ws.std || '';
+    el('morefilt').open = !!ws.filtOpen;
+    renderCounts();
   }
+  el('morefilt').ontoggle = () => { ws.filtOpen = el('morefilt').open; saveWS(); };
+  el('c-sev').onclick = e => {
+    const b = e.target.closest('[data-sev]'); if (!b) return;
+    ws.sev = ws.sev === b.dataset.sev ? '' : b.dataset.sev;
+    applyWS(); saveWS(); renderTree();
+  };
+  // 접힌 필터가 목록을 줄이고 있으면 그 사실이 보여야 한다 — 몇 개가 걸렸는지와 한 번에 푸는 버튼.
+  const FILT_DEFAULT = { sev: '', cat: '', fnew: '', audit: 'all', item: '', hideAudited: false, flowq: '' };
+  function syncFilt() {
+    const n = Object.keys(FILT_DEFAULT).filter(k => (ws[k] || FILT_DEFAULT[k]) !== FILT_DEFAULT[k]).length;
+    el('fcount').textContent = n ? `필터 ${n}개 적용 중` : '필터 · 묶음 기준';
+    el('fcount').parentElement.classList.toggle('active', n > 0);
+    el('freset').hidden = !n;
+  }
+  el('freset').onclick = e => {
+    e.preventDefault();                       // summary 안의 버튼 — 접기/펼치기는 건드리지 않는다
+    Object.assign(ws, FILT_DEFAULT); FLOW_RE = null;
+    el('fitem').value = ''; setItemCwes();
+    applyWS(); saveWS(); renderTree();
+  };
 
   // 끌어서 크기 조절
   function drag(gutter, onMove) {
@@ -707,6 +793,7 @@
 
   // ---------- 좌: 목록 / 표 ----------
   function renderTree() {
+    syncFilt();
     if (LARGE) return renderLargeReset();
     const items = visible();
     if (ws.view === 'files') return renderFiles(items);
@@ -829,7 +916,8 @@
     el('center-title').textContent = '소스';
     if (!key) { el('code').innerHTML = `<div class="empty">원본을 보관하지 않은 파일입니다.<br><code>${esc(file)}</code></div>`; return; }
     const marks = new Map();
-    if (f) f.steps.forEach(s => { if (findSource(s.file) === key) marks.set(s.line, s.kind); });
+    // 한 줄에 여러 단계가 걸리는 일이 흔하다(읽고 바로 대입) — 덮어쓰지 않고 모아 둔다.
+    if (f) f.steps.forEach((s, i) => { if (findSource(s.file) === key) marks.set(s.line, [...(marks.get(s.line) || []), { kind: s.kind, n: i + 1 }]); });
     // 이 파일에 있는 다른 이슈의 위치도 여백(gutter)에 표시 — 클릭하면 그 이슈로
     const others = new Map();
     for (const x of FINDINGS) if (findSource(x.file) === key && (!f || x.id !== f.id)) others.set(x.line, x);
@@ -837,11 +925,11 @@
     const lang = langFromFile(key);
     let html = '<table>';
     lines.forEach((ln, i) => {
-      const no = i + 1, kind = marks.get(no), cls = [];
-      if (kind === 'sink') cls.push('hl-sink'); else if (kind === 'source' || kind === 'param') cls.push('hl-source'); else if (kind) cls.push('hl-step');
+      const no = i + 1, mk = marks.get(no) || [], kinds = mk.map(m => m.kind), cls = [];
+      if (kinds.includes('sink')) cls.push('hl-sink'); else if (kinds.includes('source') || kinds.includes('param')) cls.push('hl-source'); else if (mk.length) cls.push('hl-step');
       if (no === line) cls.push('cur');
       const o = others.get(no);
-      html += `<tr class="${cls.join(' ')}" id="L${no}"><td class="ln">${no}</td><td class="gut">${o ? `<span data-jump="${o.id}" data-mark="${o.id}" style="cursor:pointer">${SEV_ICON[o.severity]}</span>` : ''}</td><td class="src">${hl(ln, lang)}${kind ? `<span class="badge-step">${esc(kind)}</span>` : ''}</td></tr>`;
+      html += `<tr class="${cls.join(' ')}" id="L${no}"><td class="ln">${no}</td><td class="gut">${o ? `<span data-jump="${o.id}" data-mark="${o.id}" style="cursor:pointer">${SEV_ICON[o.severity]}</span>` : ''}</td><td class="src">${hl(ln, lang)}${mk.length ? `<span class="badge-step">${mk.map(m => (f.steps.length > 1 ? m.n + ' ' : '') + esc(m.kind)).join(' · ')}</span>` : ''}</td></tr>`;
     });
     el('code').innerHTML = html + '</table>';
     el('code').querySelectorAll('[data-jump]').forEach(n => n.onclick = () => select(Number(n.dataset.jump)));
@@ -855,7 +943,19 @@
   el('goto-line').onclick = () => { const n = Number(prompt('줄 번호')); if (n && curFile) showFile(curFile, n, FINDINGS.find(x => x.id === sel)); };
 
   // ---------- 우: 인스펙터 ----------
+  function renderStepper(f) {
+    const box = el('stepper');
+    box.hidden = f.steps.length < 2;
+    if (box.hidden) return;
+    box.innerHTML = f.steps.map((s, i) =>
+      `<button class="st${s.kind === 'sink' ? ' st-sink' : (s.kind === 'source' || s.kind === 'param') ? ' st-source' : ''}${i === curStep ? ' cur' : ''}" data-step="${i}" title="${esc(s.code)}">`
+      + `<b>${i + 1}</b>${esc(s.kind)}<span>${i && f.steps[i - 1].file === s.file ? '' : esc(s.file.split('/').pop())}:${s.line}</span></button>`).join('<i></i>')
+      + '<span class="sthint"><kbd>n</kbd> 다음 단계 <kbd>p</kbd> 이전 단계</span>';
+    box.querySelectorAll('[data-step]').forEach(n => n.onclick = () => gotoStep(f, Number(n.dataset.step)));
+    const cur = box.querySelector('.cur'); if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
   function renderDetail(f) {
+    renderStepper(f);
     const v = f.verdict ? `<span class="badge v-${f.verdict}">${esc(f.verdict)}</span>${f.confidence != null ? ` <span class="muted">${(f.confidence * 100).toFixed(0)}%</span>` : ''}` : '<span class="muted">미실행</span>';
     let html = `<dl class="kv">
       <dt>위험도</dt><dd>${sevTag(f.severity)}</dd>
@@ -872,17 +972,18 @@
       <dt>LLM</dt><dd>${v}</dd>${f.triage_reason ? `<dt>근거</dt><dd class="muted">${esc(f.triage_reason)}</dd>` : ''}</dl>`;
     html += `<div class="flow"><div class="pane-head"><h3>데이터 흐름 (${f.steps.length}단계)</h3></div>`;
     f.steps.forEach((s, i) => { html += `<div class="flow-step${i === curStep ? ' cur' : ''}" data-step="${i}"><span class="k">${esc(s.kind)}</span><code>${esc(s.file.split('/').pop())}:${s.line}</code><div class="muted" style="margin-top:3px"><code>${esc(s.code)}</code></div></div>`; });
-    html += '</div><div class="audit-btns">';
+    html += '</div>';
+    let vh = '<div class="verdict-hd"><span>판정</span>'
+      + `<label class="cb-label"><input type="checkbox" class="cb" id="gonext"${GONEXT ? ' checked' : ''}> 판정 후 다음 이슈로</label></div>`
+      + '<div class="audit-btns">';
     for (const [k, label] of Object.entries(AUDIT_LABEL)) {
       const key = AUDIT_KEYS[k];
-      html += `<button class="ab${(f.audit || '') === k ? ' on' : ''}" data-audit="${k}"`
+      vh += `<button class="ab${(f.audit || '') === k ? ' on' : ''}" data-audit="${k}"`
         + `${key ? ` title="단축키 ${key.toUpperCase()}"` : ''}>${label}`
         + `${key ? `<span class="kb">${key}</span>` : ''}</button>`;
     }
-    html += '</div>';
-    html += `<label class="muted cb-label" style="justify-content:flex-end;margin:6px 12px 8px 0">`
-      + `<input type="checkbox" class="cb" id="gonext"${GONEXT ? ' checked' : ''}> 판정 후 다음 이슈로</label>`;
-    html += `<div id="hist" class="muted" style="font-size:11.5px"></div>`;
+    el('verdict').innerHTML = vh + '</div>'; el('verdict').hidden = false;
+    html += `<div id="hist" class="muted" style="font-size:11.5px;padding:0 12px"></div>`;
     // 감사자 의견 메모 — 값은 .value 로 넣어 HTML 로 렌더되지 않게 한다(평문 취급).
     html += `<div class="note-box"><label>감사자 의견</label>`
       + `<textarea id="note-input" placeholder="이 이슈에 대한 판단 근거·메모를 적으세요 (평문)"></textarea>`
@@ -890,7 +991,7 @@
       + `<span class="note-status" id="note-status"></span></div></div>`;
     el('detail').innerHTML = html;
     el('detail').querySelectorAll('.flow-step').forEach(n => n.onclick = () => gotoStep(f, Number(n.dataset.step)));
-    el('detail').querySelectorAll('.ab').forEach(n => n.onclick = () => setAudit(f, n.dataset.audit, el('gonext') && el('gonext').checked));
+    el('verdict').querySelectorAll('.ab').forEach(n => n.onclick = () => setAudit(f, n.dataset.audit, el('gonext') && el('gonext').checked));
     const ta = el('note-input'); ta.value = f.audit_note || '';   // HTML 아님 — 평문 값 주입
     const save = el('note-save'), st = el('note-status');
     ta.oninput = () => { st.textContent = ''; };
@@ -1232,8 +1333,20 @@
   // 켜져 있는 게 기본 상태다. e.code 는 입력기·자판 배열과 무관하게 같은 자리를 가리킨다.
   const physKey = e => (e.code && /^Key[A-Z]$/.test(e.code))
     ? e.code.slice(3).toLowerCase() : String(e.key || '').toLowerCase();
+  // 단축키 도움말 — 판정 키는 AUDIT_KEYS 에서 그대로 읽어 실제 동작과 어긋나지 않게 한다.
+  el('keys-body').innerHTML = [
+    ['j / k · ↑ / ↓', '다음 / 이전 이슈'], ['n / p', '데이터 흐름 다음 / 이전 단계'],
+    ...Object.entries(AUDIT_KEYS).map(([k, key]) => [key, AUDIT_LABEL[k] + ' 판정']),
+    ['Enter', '이 탐지를 AI 에게 설명 요청'], ['Ctrl + P', '규칙·파일·CWE 로 이동'],
+    ['Esc', '하단 분석 패널 접기 / 펼치기'], ['?', '이 도움말'],
+  ].map(([k, d]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(d)}</td></tr>`).join('');
+  const toggleKeys = on => el('keys-ov').classList.toggle('on', on);
+  el('help-btn').onclick = () => toggleKeys(true);
+  el('keys-close').onclick = () => toggleKeys(false);
+  el('keys-ov').onclick = e => { if (e.target === el('keys-ov')) toggleKeys(false); };
   document.addEventListener('keydown', e => {
     const inField = ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName) && e.target.id !== 'pal-in';
+    if (el('keys-ov').classList.contains('on')) { if (e.key === 'Escape' || e.key === '?' || e.key === 'Enter') { e.preventDefault(); toggleKeys(false); } return; }
     // Ctrl+P / Ctrl+Shift+F — 커맨드 팔레트(전역 이동). 팔레트 입력은 자체 keydown 이 처리.
     if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'p' || (e.shiftKey && e.key.toLowerCase() === 'f'))) { e.preventDefault(); openPalette(); return; }
     // 공용 알림·확인 창이 떠 있으면 그쪽이 먼저다(그 창은 캡처 단계에서 키를 가져간다).
@@ -1246,6 +1359,7 @@
     if (el('palette').classList.contains('on')) return;
     if (e.key === 'Escape') { if (inField) { e.target.blur(); return; } ws.bottom = !ws.bottom; applyWS(); saveWS(); return; }
     if (inField) { if (e.key === 'Enter' && e.target.id === 'q') { const v = visible(); if (v.length) select(v[0].id); } return; }
+    if (e.key === '?') { e.preventDefault(); toggleKeys(true); return; }
     // j/k 는 "화면에 보이는 목록" 순서를 탄다. 대량 모드의 좌측 목록은 서버 페이지(LG.rows)라
     // 임베드 배열(visible())과 순서·내용이 다르다 — 그걸 타면 엉뚱한 이슈로 튄다.
     const items = LARGE ? LG.rows.map(r => ({ id: r.idx })) : visible(); if (!items.length) return;
