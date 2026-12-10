@@ -68,8 +68,7 @@ cpguard serve
 ```
 
 **Windows 설치본.** 파이썬 없이 쓰려면 [Releases](https://github.com/KimJeju/cpguard/releases)
-에서 `CPGuard-Setup-0.2.0.exe` 를 받습니다. 관리자 권한이 필요 없고 인터넷 없이 설치됩니다.
-설치본은 v0.2.0 기준이라, 그 뒤에 들어간 C# 지원과 이 문서의 화면은 소스 설치에만 있습니다.
+에서 `CPGuard-Setup-0.3.0.exe` 를 받습니다. 관리자 권한이 필요 없고 인터넷 없이 설치됩니다.
 
 ## 무엇을 찾나
 
@@ -243,7 +242,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: cpguard
-        uses: KimJeju/cpguard@v0.2.0
+        uses: KimJeju/cpguard@v0.3.0
         with:
           path: '.'
           fail-on: 'high'      # high 이상이면 실패. none 이면 게이트하지 않음
@@ -357,9 +356,10 @@ Python 3.11 이상, tree-sitter, Django(서버 렌더링), reportlab, openpyxl, 
 
 ## 로드맵
 
-v0.2.0 이후 main 에 들어간 것: C# 지원(규칙 11개), JavaScript 와 TypeScript 분석 개편, 검토
-화면 개편, 점검 기준에 맞춘 이슈 이름. PHP 는 정답지 점수가 0.369 로 실무 수준에 못 미쳐
-지원을 내렸습니다.
+v0.3.0 에서 C#(0.245 → 0.941), Ruby(0.4 대 → 0.882), JavaScript 와 TypeScript(0.4 대 → 0.75 ~ 0.82)
+분석을 고쳤고, 검토 화면을 개편했고, 점검 기준에 맞춰 이슈 이름을 부르게 했습니다. PHP 는
+정답지 점수가 0.369 로 실무 수준에 못 미쳐 지원을 내렸습니다. 전체 내용은
+[릴리스 노트](packaging/RELEASE_v0.3.0.md)에 있습니다.
 
 다음 과제:
 

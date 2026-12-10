@@ -71,10 +71,9 @@ To work in the UI, start the dashboard. A browser opens; drop a project zip onto
 cpguard serve
 ```
 
-**Windows installer.** To run without Python, download `CPGuard-Setup-0.2.0.exe` from
+**Windows installer.** To run without Python, download `CPGuard-Setup-0.3.0.exe` from
 [Releases](https://github.com/KimJeju/cpguard/releases). It needs no administrator rights and
-installs without internet access. The installer is v0.2.0, so C# support and the screens shown
-here are only in a source install for now.
+installs without internet access.
 
 ## What it finds
 
@@ -255,7 +254,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: cpguard
-        uses: KimJeju/cpguard@v0.2.0
+        uses: KimJeju/cpguard@v0.3.0
         with:
           path: '.'
           fail-on: 'high'      # fail on high or above; 'none' disables the gate
@@ -371,9 +370,10 @@ Built with Python 3.11+, tree-sitter, Django (server-rendered), reportlab, openp
 
 ## Roadmap
 
-On main since v0.2.0: C# support (11 rules), a reworked JavaScript and TypeScript analysis, a
-reworked workbench, and findings named by the selected standard. PHP support was dropped
-because its benchmark score of 0.369 was not good enough for real use.
+v0.3.0 reworked the analysis for C# (0.245 to 0.941), Ruby (about 0.4 to 0.882) and JavaScript
+and TypeScript (about 0.4 to 0.75 to 0.82), rebuilt the workbench, and named findings by the
+selected standard. PHP support was dropped because its benchmark score of 0.369 was not good
+enough for real use. The full list is in the [release notes](packaging/RELEASE_v0.3.0.md).
 
 Next:
 

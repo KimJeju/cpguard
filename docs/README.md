@@ -16,6 +16,6 @@
 - [bench/README.md](../bench/README.md) 정확도 측정 방법, 결과, 개선 기록, 한계
 - [bench/tools/README.md](../bench/tools/README.md) 점수가 움직인 원인을 찾는 보조 도구
 - [worklog/](../worklog) 날짜별 작업 기록
-- [packaging/RELEASE_v0.2.0.md](../packaging/RELEASE_v0.2.0.md) v0.2.0 릴리스 노트
+- 릴리스 노트: [v0.3.0](../packaging/RELEASE_v0.3.0.md), [v0.2.0](../packaging/RELEASE_v0.2.0.md)
 
 `img/` 에는 README 가 쓰는 스크린샷과 구조도가 있습니다.
