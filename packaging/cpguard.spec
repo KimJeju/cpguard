@@ -31,7 +31,11 @@ datas += [
 import re as _re
 _loader = (Path(SPECPATH).parent / "cpguard" / "parse" / "loader.py").read_text(encoding="utf-8")
 _grammars = sorted(set(_re.findall(r"^import (tree_sitter\w*)", _loader, _re.M)))
-assert len(_grammars) >= 12, f"tree-sitter 문법을 못 찾았다: {_grammars}"
+# 개수를 숫자로 적어 두면 언어를 빼거나 더할 때마다 틀린다(PHP 를 내린 뒤 12 가 남아 빌드가 멈췄다).
+# 의존성 목록이 정본이다 · loader 가 임포트하는 문법 수가 pyproject 의 문법 패키지 수와 같아야 한다.
+_deps = _re.findall(r'^\s*"(tree-sitter-[\w-]+)"',
+                    (Path(SPECPATH).parent / "pyproject.toml").read_text(encoding="utf-8"), _re.M)
+assert _grammars and len(_grammars) == len(_deps), f"tree-sitter 문법이 의존성과 어긋난다: {_grammars} vs {_deps}"
 for mod in ["tree_sitter"] + _grammars:
     binaries += collect_dynamic_libs(mod)
     datas += collect_data_files(mod)
